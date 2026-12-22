@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동글단백 먹기 명상 | PlainWhite</title>
+<meta name="description" content="5분 동안 동글단백을 천천히 맛보는 먹기 명상 가이드">
+<meta name="theme-color" content="#f6f1ea">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header><a href="../"><img src="../images/logo.webp" alt="PlainWhite" width="26" height="28"><span>동글단백</span></a><a href="../">처음으로</a></header>
+<main>
+<h1>동글단백 먹기 명상</h1>
+<p class="lead" id="lead">5분 동안 화면의 안내를 보며 천천히 따라 해 보세요.</p>
+<div class="card" id="ready"><h3>준비해 주세요</h3>
+<ul><li>동글단백 1포와 물 또는 따뜻한 차 한 잔</li><li>등을 펴고 바르게 앉을 수 있는 의자</li></ul></div>
+<div class="card warn"><p><strong>한 번에 한두 알씩</strong>, 꼭 앉아서 드세요. 음식을 삼키기 어렵거나 사레가 자주 들린다면 혼자 따라 하지 말고 의료진과 먼저 상담하세요.</p></div>
+<div class="card guide" id="guide">
+<div class="ball" aria-hidden="true"></div>
+<p class="now" id="now" aria-live="polite">준비되면 시작 버튼을 눌러 주세요</p>
+<div class="bar"><i id="bar"></i></div>
+<div class="clock"><span id="cur">0:00</span><span id="end">5:00</span></div>
+<button class="btn" id="play">시작</button>
+<button class="btn sub" id="reset" hidden>처음부터 다시</button>
+</div>
+<h2>안내 글 전체 보기</h2>
+<div class="card"><ol id="script"></ol></div>
+<audio id="audio" preload="none"></audio>
+<script>
+// 녹음 파일이 준비되면 이 폴더에 넣고 파일 이름을 적으세요. 예: 'eating-meditation-v1.mp3'
+// 비어 있으면 소리 없이 글 안내와 5분 타이머로 진행됩니다.
+const AUDIO_FILE = '';
+// [시작 시각(초), 안내 글] - 녹음에 맞춰 시각을 조정하세요.
+const STEPS = [
+  [0, '편안하게 앉아 어깨의 힘을 풀어 보세요.'],
+  [30, '아직 먹지 않아요. 편안하게 숨을 쉬며 숨결을 느껴 보세요.'],
+  [75, '동글단백을 손바닥에 올리고 색과 모양을 바라보세요.'],
+  [98, '향을 맡고, 손끝으로 동그란 촉감을 느껴 보세요.'],
+  [120, '한 알을 입에 넣고 천천히 씹으며 첫맛을 느껴 보세요.'],
+  [155, '맛이 어떻게 달라지는지 살피고, 다 씹은 뒤 천천히 삼키세요.'],
+  [185, '물이나 차를 한 모금 마시고 잠시 쉬어 보세요.'],
+  [210, '다시 한 알을 천천히 맛보세요. 처음과 무엇이 다른가요?'],
+  [255, '입안을 비우고 물을 한 모금 마신 뒤, 몸의 느낌을 살펴보세요.'],
+  [280, '오늘 나를 위해 쓴 시간에 고마움을 전해 보세요.'],
+];
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+let total = 300, elapsed = 0, startedAt = 0, playing = false, timer, lock;
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+if (AUDIO_FILE) {
+  audio.src = AUDIO_FILE;
+  $('lead').textContent = '안내 음성을 들으며 천천히 따라 해 보세요.';
+  audio.onloadedmetadata = () => { total = audio.duration; $('end').textContent = mmss(total); };
+  audio.onended = done;
+}
+STEPS.forEach(([, text]) => { const li = document.createElement('li'); li.textContent = text; $('script').append(li); });
+const position = () => AUDIO_FILE ? audio.currentTime : elapsed + (playing ? (Date.now() - startedAt) / 1000 : 0);
+function say(text) { if ($('now').textContent !== text) $('now').textContent = text; }
+function draw() {
+  const t = Math.min(position(), total);
+  $('cur').textContent = mmss(t);
+  $('bar').style.width = (t / total * 100) + '%';
+  if (!AUDIO_FILE && t >= total) return done();
+  say(STEPS.filter(s => s[0] <= t).pop()[1]);
+}
+async function keepAwake() { try { lock = await navigator.wakeLock.request('screen'); } catch { /* 지원하지 않는 기기 */ } }
+function setPlaying(on) {
+  playing = on;
+  $('guide').classList.toggle('playing', on);
+  clearInterval(timer);
+  if (on) { timer = setInterval(draw, 250); keepAwake(); } else if (lock) { lock.release(); lock = null; }
+}
+function done() {
+  elapsed = 0; setPlaying(false);
+  if (AUDIO_FILE) audio.currentTime = 0;
+  $('bar').style.width = '100%'; $('cur').textContent = mmss(total);
+  say('수고하셨어요. 편안한 하루 보내세요.');
+  $('play').textContent = '한 번 더 하기'; $('reset').hidden = true;
+}
+$('play').onclick = async () => {
+  if (playing) {
+    elapsed = position(); setPlaying(false); audio.pause();
+    $('play').textContent = '이어서 하기'; $('reset').hidden = false;
+    return;
+  }
+  if (AUDIO_FILE) {
+    try { await audio.play(); } catch { say('소리를 재생하지 못했어요. 아래 안내 글을 보며 따라 해 주세요.'); return; }
+  }
+  startedAt = Date.now(); setPlaying(true); draw();
+  $('play').textContent = '잠시 멈춤'; $('reset').hidden = true;
+  $('guide').scrollIntoView({ block: 'center' });
+};
+$('reset').onclick = () => {
+  elapsed = 0; if (AUDIO_FILE) audio.currentTime = 0;
+  $('cur').textContent = '0:00'; $('bar').style.width = '0';
+  say('준비되면 시작 버튼을 눌러 주세요'); $('play').textContent = '시작'; $('reset').hidden = true;
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) keepAwake(); });
+</script>
+</main>
+<footer>동글단백은 일반식품이며 질병의 예방이나 치료를 위한 제품이 아닙니다. 건강 상태에 관한 궁금증은 한의사나 의사와 상담하세요.</footer>
+</div>
+</body>
+</html>
