@@ -1,15 +1,16 @@
 // 환자 테이블 컴포넌트
 
 import { useNavigate } from 'react-router-dom';
-import type { Patient } from '../lib/types';
+import type { InbodyRecord, Patient } from '../lib/types';
 import { STATUS_STYLES } from '../lib/constants';
 import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
 
 interface PatientTableProps {
   patients: Patient[];
+  inbodyRecords: InbodyRecord[];
 }
 
-export function PatientTable({ patients }: PatientTableProps) {
+export function PatientTable({ patients, inbodyRecords }: PatientTableProps) {
   const navigate = useNavigate();
 
   return (
@@ -27,18 +28,22 @@ export function PatientTable({ patients }: PatientTableProps) {
         </thead>
         <tbody>
           {patients.map((patient) => {
-            // 단백질 변화 아이콘
-            const proteinTrend = patient.proteinChange > 0 ? 'up' :
-                                 patient.proteinChange < 0 ? 'down' : 'neutral';
+            // 이 환자의 인바디 기록 (오래된 순) 중 가장 최근 기록과 그 직전 기록
+            const records = inbodyRecords
+              .filter((r) => r.patientId === patient.id)
+              .sort((a, b) => a.testedAt.localeCompare(b.testedAt));
+            const latest = records.at(-1);
+            const previous = records.at(-2);
 
-            // 최신 인바디 기록에서 단백질량 가져오기 (임시로 계산)
-            const proteinValue = (10 + Math.random() * 2).toFixed(1);
+            // 직전 검사와 비교한 단백질 변화 (비교할 기록이 없으면 표시 안 함)
+            const proteinDiff = latest && previous ? latest.protein - previous.protein : null;
+            const proteinTrend =
+              proteinDiff === null ? null : proteinDiff > 0 ? 'up' : proteinDiff < 0 ? 'down' : 'neutral';
 
-            // 인바디 점수 (임시)
-            const inbodyScore = Math.floor(70 + Math.random() * 10);
-
-            // 날짜 포맷
-            const lastTestDate = new Date(patient.lastTestDate).toLocaleDateString('ko-KR');
+            // 기록이 없으면 "-"
+            const proteinValue = latest ? latest.protein.toFixed(1) : '-';
+            const inbodyScore = latest ? latest.score : '-';
+            const lastTestDate = latest ? new Date(latest.testedAt).toLocaleDateString('ko-KR') : '-';
 
             const statusStyle = STATUS_STYLES[patient.status];
 
@@ -49,11 +54,18 @@ export function PatientTable({ patients }: PatientTableProps) {
                 className="border-b border-border hover:bg-surface cursor-pointer transition-colors"
               >
                 <td className="px-3 sm:px-6 py-4">
-                  <div className="text-sm font-medium text-ink">{patient.name}</div>
+                  <div className="text-sm font-medium text-ink">
+                    {patient.name}
+                    {latest?.isRandom && (
+                      <span className="ml-1.5 whitespace-nowrap text-[11px] font-normal px-1.5 py-0.5 rounded bg-pink/10 text-pink">
+                        랜덤 기록
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-muted mt-0.5">{patient.age}세 · {patient.gender}</div>
                   {/* 휴대폰에서는 숨긴 칸의 내용을 이름 아래에 표시 */}
                   <div className="md:hidden text-xs text-muted mt-0.5">
-                    {patient.takingDays}일 복용 · 인바디 {inbodyScore}점
+                    {patient.takingDays}일 복용 · 인바디 {latest ? `${inbodyScore}점` : '-'}
                   </div>
                   <div className="md:hidden text-xs text-muted mt-0.5">검사 {lastTestDate}</div>
                 </td>
