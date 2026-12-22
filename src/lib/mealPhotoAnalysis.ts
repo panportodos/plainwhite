@@ -7,7 +7,8 @@
 import type { MealRecord } from './types';
 
 const API_KEY_STORAGE = 'dambaek_claude_api_key';
-const MODEL = 'claude-opus-5-5';
+// 비용 절약을 위해 가장 저렴한 모델 사용 (토큰 단가가 이전 Opus 모델의 1/40)
+const MODEL = 'claude-haiku-5-5';
 
 // ---------- API 키 관리 ----------
 
@@ -147,13 +148,11 @@ export async function analyzeMealPhoto(file: File): Promise<MealAnalysis> {
 
   let response;
   try {
-    response = await client.beta.messages.create({
+    response = await client.messages.create({
       model: MODEL,
-      max_tokens: 16000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default', // 안전 정책으로 거절되면 다른 모델이 이어서 처리
+      max_tokens: 8000, // 사진 한 장이 쓸 수 있는 답변 토큰의 상한
       output_config: {
-        effort: 'medium',
+        effort: 'low', // 생각하는 양을 줄여 토큰 절약
         format: { type: 'json_schema', schema: ANALYSIS_SCHEMA },
       },
       system: SYSTEM_PROMPT,

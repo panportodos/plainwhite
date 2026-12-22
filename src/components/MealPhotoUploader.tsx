@@ -58,6 +58,7 @@ export function MealPhotoUploader({
   const [items, setItems] = useState<PhotoItem[]>([]);
   const [activeWorkers, setActiveWorkers] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [skipped, setSkipped] = useState(0); // 이미 넣은 사진이라 건너뛴 수
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasKey = !!getApiKey();
 
@@ -116,9 +117,13 @@ export function MealPhotoUploader({
 
   const addFiles = (files: FileList | null) => {
     if (!files) return;
-    const added: PhotoItem[] = Array.from(files)
-      .filter((f) => f.type.startsWith('image/'))
-      .map((file) => {
+    // 같은 사진을 두 번 분석하면 비용과 단백질이 두 번 계산되므로 건너뜀
+    const fileKey = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
+    const seen = new Set(items.map((it) => fileKey(it.file)));
+    const images = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    const fresh = images.filter((f) => !seen.has(fileKey(f)));
+    setSkipped(images.length - fresh.length);
+    const added: PhotoItem[] = fresh.map((file) => {
         const taken = new Date(file.lastModified || Date.now());
         return {
           id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2, 8)}`,
@@ -235,6 +240,10 @@ export function MealPhotoUploader({
         <ImagePlus size={28} />
         <span className="text-sm">사진 선택 (여러 장 가능) 또는 여기로 끌어다 놓기</span>
       </button>
+
+      {skipped > 0 && (
+        <p className="text-xs text-muted mt-2">이미 넣은 사진 {skipped}장은 건너뛰었습니다.</p>
+      )}
 
       {/* 사진 목록 */}
       {items.length > 0 && (
