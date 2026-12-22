@@ -1,4 +1,4 @@
-// 식단 사진 여러 장 업로드 → AI가 단백질량 추정 → 확인·수정 후 저장
+// 식단 사진을 넣으면 → AI가 자동으로 단백질량 추정 → 확인·수정 후 저장
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -15,6 +15,7 @@ import type { MealRecord } from '../lib/types';
 
 type MealType = MealRecord['mealType'];
 const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
+const MAX_PARALLEL = 3; // 동시에 분석할 최대 사진 수
 const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
 
 interface PhotoItem {
@@ -55,20 +56,63 @@ export function MealPhotoUploader({
   onClose: () => void;
 }) {
   const [items, setItems] = useState<PhotoItem[]>([]);
-  const [running, setRunning] = useState(false);
+  const [activeWorkers, setActiveWorkers] = useState(0);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasKey = !!getApiKey();
+
+  // 분석 순서를 기다리는 사진들과, 지금 일하고 있는 작업 수
+  const queueRef = useRef<PhotoItem[]>([]);
+  const workersRef = useRef(0);
+  const running = activeWorkers > 0;
 
   // 화면을 떠날 때 미리보기 URL 정리
   const itemsRef = useRef(items);
   useEffect(() => {
     itemsRef.current = items;
   }, [items]);
-  useEffect(() => () => itemsRef.current.forEach((it) => URL.revokeObjectURL(it.previewUrl)), []);
+  useEffect(
+    () => () => {
+      queueRef.current = []; // 화면을 닫으면 아직 보내지 않은 사진은 분석하지 않음
+      itemsRef.current.forEach((it) => URL.revokeObjectURL(it.previewUrl));
+    },
+    [],
+  );
 
   const updateItem = (id: string, patch: Partial<PhotoItem>) =>
     setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+
+  // 대기 줄에서 사진을 하나씩 꺼내 분석 (줄이 빌 때까지)
+  const runWorker = async () => {
+    workersRef.current += 1;
+    setActiveWorkers(workersRef.current);
+    let it: PhotoItem | undefined;
+    while ((it = queueRef.current.shift())) {
+      const { id, file } = it;
+      updateItem(id, { status: 'analyzing', error: undefined });
+      try {
+        const analysis = await analyzeMealPhoto(file);
+        updateItem(id, { status: 'done', analysis, protein: analysis.nutrition.protein });
+      } catch (e) {
+        updateItem(id, { status: 'error', error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+    workersRef.current -= 1;
+    setActiveWorkers(workersRef.current);
+  };
+
+  // 사진을 대기 줄에 넣고, 최대 MAX_PARALLEL장까지 동시에 분석
+  const analyze = (targets: PhotoItem[]) => {
+    queueRef.current.push(...targets);
+    const needed = Math.min(MAX_PARALLEL - workersRef.current, queueRef.current.length);
+    for (let i = 0; i < needed; i++) void runWorker();
+  };
+
+  const retryFailed = () => {
+    const failed = items.filter((it) => it.status === 'error');
+    failed.forEach((it) => updateItem(it.id, { status: 'pending', error: undefined }));
+    analyze(failed);
+  };
 
   const addFiles = (files: FileList | null) => {
     if (!files) return;
@@ -87,9 +131,11 @@ export function MealPhotoUploader({
         };
       });
     setItems((prev) => [...prev, ...added]);
+    if (hasKey) analyze(added); // 사진을 넣는 즉시 자동 분석
   };
 
   const removeItem = (id: string) => {
+    queueRef.current = queueRef.current.filter((it) => it.id !== id);
     setItems((prev) => {
       const target = prev.find((it) => it.id === id);
       if (target) URL.revokeObjectURL(target.previewUrl);
@@ -97,28 +143,8 @@ export function MealPhotoUploader({
     });
   };
 
-  // 아직 분석하지 않은(또는 실패한) 사진을 3장씩 동시에 분석
-  const analyzeAll = async () => {
-    const targets = items.filter((it) => it.status === 'pending' || it.status === 'error');
-    if (targets.length === 0) return;
-    setRunning(true);
-    const queue = [...targets];
-    const worker = async () => {
-      while (queue.length > 0) {
-        const it = queue.shift()!;
-        updateItem(it.id, { status: 'analyzing', error: undefined });
-        try {
-          const analysis = await analyzeMealPhoto(it.file);
-          updateItem(it.id, { status: 'done', analysis, protein: analysis.nutrition.protein });
-        } catch (e) {
-          updateItem(it.id, { status: 'error', error: e instanceof Error ? e.message : String(e) });
-        }
-      }
-    };
-    await Promise.all([worker(), worker(), worker()]);
-    setRunning(false);
-  };
-
+  const errorCount = items.filter((it) => it.status === 'error').length;
+  const waitingCount = items.filter((it) => it.status === 'pending' || it.status === 'analyzing').length;
   const doneItems = items.filter((it) => it.status === 'done' && it.analysis?.isFood);
 
   // 업로드한 사진들 기준 평균 (원장님이 수정한 단백질 값 반영)
@@ -167,7 +193,9 @@ export function MealPhotoUploader({
         </button>
       </div>
       <p className="text-xs text-muted mb-4">
-        식사 사진을 여러 장 올리면 AI가 음식과 양을 보고 단백질량을 추정합니다. 결과는 저장 전에 고칠 수 있습니다.
+        사진을 넣으면 AI가 바로 음식과 양을 보고 단백질량을 추정합니다. 결과는 저장 전에 고칠 수 있습니다.
+        <br />
+        사진은 넣는 즉시 Anthropic(Claude) 서버로 전송되니, 환자 얼굴이나 이름이 보이지 않는 사진만 넣어 주세요.
       </p>
 
       {!hasKey && (
@@ -314,14 +342,16 @@ export function MealPhotoUploader({
       {/* 버튼 */}
       {items.length > 0 && (
         <div className="flex gap-2 mt-4">
-          <button
-            onClick={analyzeAll}
-            disabled={running || !hasKey || !items.some((it) => it.status === 'pending' || it.status === 'error')}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
-          >
-            {running ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-            {running ? '분석 중…' : 'AI 분석 시작'}
-          </button>
+          {(running || errorCount > 0) && (
+            <button
+              onClick={retryFailed}
+              disabled={running || !hasKey}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
+            >
+              {running ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+              {running ? `자동 분석 중… (${waitingCount}장 남음)` : `실패한 사진 다시 분석 (${errorCount}장)`}
+            </button>
+          )}
           <button
             onClick={saveAll}
             disabled={running || saving || doneItems.length === 0}
