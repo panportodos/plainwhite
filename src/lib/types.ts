@@ -42,6 +42,7 @@ export interface MealRecord {
   };
   source?: 'manual' | 'ai-photo'; // 기록 방식 (AI 사진 분석이면 'ai-photo')
   aiFoods?: { name: string; amount: string; protein: number }[]; // AI가 찾은 음식 목록
+  people?: number; // 함께 먹은 총 인원 (환자 포함, 없으면 혼자)
 }
 
 // 식이 패턴 비중

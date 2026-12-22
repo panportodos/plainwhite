@@ -15,6 +15,7 @@ import type { MealRecord } from '../lib/types';
 
 type MealType = MealRecord['mealType'];
 const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
+const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8]; // 함께 먹은 총 인원 (환자 포함)
 const MAX_PARALLEL = 3; // 동시에 분석할 최대 사진 수
 const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
 
@@ -24,6 +25,7 @@ interface PhotoItem {
   previewUrl: string;
   date: string; // YYYY-MM-DD
   mealType: MealType;
+  people: number; // 함께 먹은 총 인원 (환자 포함)
   status: 'pending' | 'analyzing' | 'done' | 'error';
   analysis?: MealAnalysis;
   protein: number; // 원장님이 수정할 수 있는 최종 단백질 값
@@ -89,10 +91,10 @@ export function MealPhotoUploader({
     setActiveWorkers(workersRef.current);
     let it: PhotoItem | undefined;
     while ((it = queueRef.current.shift())) {
-      const { id, file } = it;
+      const { id, file, people } = it;
       updateItem(id, { status: 'analyzing', error: undefined });
       try {
-        const analysis = await analyzeMealPhoto(file);
+        const analysis = await analyzeMealPhoto(file, people);
         updateItem(id, { status: 'done', analysis, protein: analysis.nutrition.protein });
       } catch (e) {
         updateItem(id, { status: 'error', error: e instanceof Error ? e.message : String(e) });
@@ -107,6 +109,17 @@ export function MealPhotoUploader({
     queueRef.current.push(...targets);
     const needed = Math.min(MAX_PARALLEL - workersRef.current, queueRef.current.length);
     for (let i = 0; i < needed; i++) void runWorker();
+  };
+
+  // 인원을 바꾸면 1인분 양이 달라지므로, 이미 분석한 사진은 새 인원으로 다시 분석
+  const changePeople = (it: PhotoItem, people: number) => {
+    queueRef.current = queueRef.current.map((q) => (q.id === it.id ? { ...q, people } : q));
+    if (it.status === 'done' && it.analysis?.isFood && hasKey) {
+      updateItem(it.id, { people, status: 'pending' });
+      analyze([{ ...it, people }]);
+    } else {
+      updateItem(it.id, { people });
+    }
   };
 
   const retryFailed = () => {
@@ -131,6 +144,7 @@ export function MealPhotoUploader({
           previewUrl: URL.createObjectURL(file),
           date: toLocalDate(taken),
           mealType: guessMealType(taken),
+          people: 1,
           status: 'pending',
           protein: 0,
         };
@@ -178,6 +192,7 @@ export function MealPhotoUploader({
         nutrition: { ...a.nutrition, protein: it.protein },
         source: 'ai-photo',
         aiFoods: a.foods,
+        people: it.people,
       });
     }
     setSaving(false);
@@ -252,26 +267,42 @@ export function MealPhotoUploader({
             <div key={it.id} className="flex gap-3 border border-border rounded-lg p-3">
               <img src={it.previewUrl} alt="" className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-md shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <input
-                    type="date"
-                    value={it.date}
-                    onChange={(e) => updateItem(it.id, { date: e.target.value })}
-                    className="px-2 py-1 border border-border rounded text-xs"
-                  />
-                  <select
-                    value={it.mealType}
-                    onChange={(e) => updateItem(it.id, { mealType: e.target.value as MealType })}
-                    className="px-2 py-1 border border-border rounded text-xs"
-                  >
-                    {MEAL_TYPES.map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
+                <div className="flex items-start gap-2">
+                  <div className="flex flex-1 min-w-0 items-center gap-1.5 flex-wrap">
+                    <input
+                      type="date"
+                      value={it.date}
+                      onChange={(e) => updateItem(it.id, { date: e.target.value })}
+                      className="px-2 py-1 border border-border rounded text-xs"
+                    />
+                    <select
+                      value={it.mealType}
+                      onChange={(e) => updateItem(it.id, { mealType: e.target.value as MealType })}
+                      className="px-2 py-1 border border-border rounded text-xs"
+                    >
+                      {MEAL_TYPES.map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={it.people}
+                      onChange={(e) => changePeople(it, Number(e.target.value))}
+                      disabled={it.status === 'analyzing' || saving}
+                      aria-label="함께 먹은 인원 (환자 포함)"
+                      title="환자를 포함한 총 인원입니다. 바꾸면 1인분 기준으로 다시 분석합니다."
+                      className="px-2 py-1 border border-border rounded text-xs disabled:opacity-50"
+                    >
+                      {PEOPLE_OPTIONS.map((n) => (
+                        <option key={n} value={n}>
+                          {n}명 식사
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <button
                     onClick={() => removeItem(it.id)}
                     disabled={it.status === 'analyzing'}
-                    className="ml-auto text-muted hover:text-pink disabled:opacity-30"
+                    className="mt-1.5 shrink-0 text-muted hover:text-pink disabled:opacity-30"
                     aria-label="사진 빼기"
                   >
                     <Trash2 size={15} />

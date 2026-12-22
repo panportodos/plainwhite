@@ -85,6 +85,7 @@ const SYSTEM_PROMPT = `당신은 한의원에서 환자의 단백질 섭취를 �
 
 - 한국 가정식·외식 기준 1인분 분량과 식품의약품안전처 식품영양성분 DB 수준의 값을 기준으로 추정하세요.
 - 그릇·수저 크기, 남긴 양 등을 고려해 실제로 먹은 양을 추정하세요. 여러 사람 몫이 보이면 1인분만 계산하고 note에 적으세요.
+- 함께 먹은 인원이 주어지면 환자 1명이 먹은 양만 계산하세요. 찌개·고기·큰 접시처럼 나눠 먹는 음식은 인원수로 나누고, 개인 밥·국처럼 각자 먹는 음식은 나누지 말고 1명분만 넣으세요. foods의 amount와 protein도 1명분으로 쓰세요.
 - 단백질 보충제, 환(丸), 쉐이크, 두유 등 단백질 제품이 보이면 포장의 영양성분표를 읽을 수 있으면 그 값을 쓰세요.
 - foods의 protein 합계가 nutrition.protein과 같도록 하세요. 숫자는 소수점 첫째 자리까지만 쓰세요.
 - 음식이 아니거나 판단이 불가능하면 isFood를 false로, 영양소는 모두 0으로 하고 note에 이유를 쓰세요.
@@ -128,7 +129,8 @@ export async function makeThumbnail(file: File): Promise<string> {
 
 // ---------- Claude 호출 ----------
 
-export async function analyzeMealPhoto(file: File): Promise<MealAnalysis> {
+// people: 환자를 포함해 함께 먹은 총 인원 (1이면 혼자)
+export async function analyzeMealPhoto(file: File, people = 1): Promise<MealAnalysis> {
   const apiKey = getApiKey();
   if (!apiKey) {
     throw new Error('Claude API 키가 없습니다. 설정 > AI 분석 탭에서 먼저 입력해 주세요.');
@@ -161,7 +163,12 @@ export async function analyzeMealPhoto(file: File): Promise<MealAnalysis> {
           role: 'user',
           content: [
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageData } },
-            { type: 'text', text: '이 식사 사진의 음식, 양, 영양소를 추정해 주세요.' },
+            {
+              type: 'text',
+              text:
+                (people > 1 ? `이 식사는 환자를 포함해 총 ${people}명이 나눠 먹었습니다. ` : '') +
+                '이 식사 사진의 음식, 양, 영양소를 추정해 주세요.',
+            },
           ],
         },
       ],

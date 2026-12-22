@@ -322,6 +322,9 @@ function MealRecordCard({ record, onDelete }: { record: MealRecord; onDelete: ()
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted">{record.mealType}</span>
             <span className="text-xs text-muted">{time}</span>
+            {(record.people ?? 1) > 1 && (
+              <span className="text-xs text-muted">{record.people}명 식사</span>
+            )}
             {record.source === 'ai-photo' && (
               <span className="flex items-center gap-1 text-[11px] text-apricot">
                 <Sparkles size={11} /> AI 추정
