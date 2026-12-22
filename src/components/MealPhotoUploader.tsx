@@ -187,7 +187,7 @@ export function MealPhotoUploader({
   };
 
   return (
-    <div className="bg-white rounded-lg border border-apricot p-6">
+    <div className="bg-white rounded-lg border border-apricot p-4 sm:p-6">
       <div className="flex items-center justify-between mb-1">
         <h2 className="text-lg font-bold text-ink flex items-center gap-2">
           <Sparkles size={18} className="text-apricot" />
@@ -250,7 +250,7 @@ export function MealPhotoUploader({
         <div className="mt-4 space-y-3">
           {items.map((it) => (
             <div key={it.id} className="flex gap-3 border border-border rounded-lg p-3">
-              <img src={it.previewUrl} alt="" className="w-20 h-20 object-cover rounded-md shrink-0" />
+              <img src={it.previewUrl} alt="" className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-md shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <input
@@ -294,8 +294,8 @@ export function MealPhotoUploader({
                     <p className="text-xs text-muted mt-0.5">
                       {it.analysis.foods.map((f) => `${f.name} ${f.amount} (${f.protein}g)`).join(' · ')}
                     </p>
-                    <div className="flex items-center gap-2 mt-2">
-                      <span className="text-xs text-muted">단백질</span>
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <span className="text-xs text-muted whitespace-nowrap">단백질</span>
                       <input
                         type="number"
                         min={0}
@@ -306,7 +306,7 @@ export function MealPhotoUploader({
                       />
                       <span className="text-xs text-muted">g</span>
                       <span
-                        className={`text-[11px] px-2 py-0.5 rounded-full ml-auto ${
+                        className={`text-[11px] whitespace-nowrap px-2 py-0.5 rounded-full ml-auto ${
                           it.analysis.confidence === '높음'
                             ? 'bg-diet-good/10 text-diet-good'
                             : it.analysis.confidence === '보통'
@@ -350,7 +350,7 @@ export function MealPhotoUploader({
 
       {/* 버튼 */}
       {items.length > 0 && (
-        <div className="flex gap-2 mt-4">
+        <div className="flex flex-col sm:flex-row gap-2 mt-4">
           {(running || errorCount > 0) && (
             <button
               onClick={retryFailed}

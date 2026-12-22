@@ -22,58 +22,58 @@ export function Settings() {
         subtitle="시스템 설정 및 데이터를 관리합니다"
       />
 
-      <div className="p-8 max-w-[1200px]">
+      <div className="p-4 sm:p-8 max-w-[1200px]">
         {/* 탭 메뉴 */}
-        <div className="flex gap-2 mb-6 border-b border-border">
+        <div className="flex sm:gap-2 mb-6 border-b border-border overflow-x-auto">
           <button
             onClick={() => setSelectedTab('clinic')}
-            className={`px-4 py-3 text-sm font-medium transition-colors ${
+            className={`shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-3 text-sm font-medium transition-colors ${
               selectedTab === 'clinic'
                 ? 'text-navy border-b-2 border-navy'
                 : 'text-muted hover:text-ink'
             }`}
           >
             <div className="flex items-center gap-2">
-              <Building2 size={16} />
+              <Building2 size={16} className="hidden sm:block" />
               <span>한의원 정보</span>
             </div>
           </button>
           <button
             onClick={() => setSelectedTab('diet')}
-            className={`px-4 py-3 text-sm font-medium transition-colors ${
+            className={`shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-3 text-sm font-medium transition-colors ${
               selectedTab === 'diet'
                 ? 'text-navy border-b-2 border-navy'
                 : 'text-muted hover:text-ink'
             }`}
           >
             <div className="flex items-center gap-2">
-              <UsersIcon size={16} />
+              <UsersIcon size={16} className="hidden sm:block" />
               <span>체질별 음식</span>
             </div>
           </button>
           <button
             onClick={() => setSelectedTab('data')}
-            className={`px-4 py-3 text-sm font-medium transition-colors ${
+            className={`shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-3 text-sm font-medium transition-colors ${
               selectedTab === 'data'
                 ? 'text-navy border-b-2 border-navy'
                 : 'text-muted hover:text-ink'
             }`}
           >
             <div className="flex items-center gap-2">
-              <Database size={16} />
+              <Database size={16} className="hidden sm:block" />
               <span>데이터 관리</span>
             </div>
           </button>
           <button
             onClick={() => setSelectedTab('ai')}
-            className={`px-4 py-3 text-sm font-medium transition-colors ${
+            className={`shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-3 text-sm font-medium transition-colors ${
               selectedTab === 'ai'
                 ? 'text-navy border-b-2 border-navy'
                 : 'text-muted hover:text-ink'
             }`}
           >
             <div className="flex items-center gap-2">
-              <Sparkles size={16} />
+              <Sparkles size={16} className="hidden sm:block" />
               <span>AI 분석</span>
             </div>
           </button>
@@ -81,7 +81,7 @@ export function Settings() {
 
         {/* 한의원 정보 탭 */}
         {selectedTab === 'clinic' && (
-          <div className="bg-white border border-border rounded-card p-8">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-8">
             <div className="flex items-center gap-2 mb-6">
               <Building2 size={20} className="text-navy" />
               <h2 className="text-lg font-bold text-ink">한의원 정보</h2>
@@ -106,7 +106,7 @@ export function Settings() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-ink mb-2">전화번호</label>
                   <input
@@ -157,7 +157,7 @@ export function Settings() {
 
         {/* 데이터 관리 탭 */}
         {selectedTab === 'data' && (
-          <div className="bg-white border border-border rounded-card p-8">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-8">
             <div className="flex items-center gap-2 mb-6">
               <Database size={20} className="text-navy" />
               <h2 className="text-lg font-bold text-ink">데이터 관리</h2>
@@ -165,7 +165,7 @@ export function Settings() {
 
             <div className="space-y-6">
               {/* 데이터 초기화 경고 */}
-              <div className="bg-pink bg-opacity-10 border border-pink border-opacity-30 rounded-lg p-4">
+              <div className="bg-pink/10 border border-pink/30 rounded-lg p-4">
                 <div className="flex items-start gap-3">
                   <AlertCircle size={20} className="text-pink flex-shrink-0 mt-0.5" />
                   <div>
@@ -181,7 +181,7 @@ export function Settings() {
               {/* 데이터 통계 */}
               <div>
                 <h3 className="text-sm font-medium text-ink mb-3">현재 저장된 데이터</h3>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                   <div className="bg-surface rounded-lg p-4">
                     <div className="text-xs text-muted mb-1">환자 데이터</div>
                     <div className="text-2xl font-bold text-navy">8명</div>
@@ -200,7 +200,7 @@ export function Settings() {
               {/* 데이터 내보내기/가져오기 */}
               <div>
                 <h3 className="text-sm font-medium text-ink mb-3">데이터 백업 (Phase 2 예정)</h3>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button
                     disabled
                     className="px-4 py-2 border border-border rounded-lg text-sm text-muted bg-surface cursor-not-allowed"
@@ -243,7 +243,7 @@ export function Settings() {
 function DietSettingCard({ diet }: { diet: ConstitutionDiet }) {
   const color = CONSTITUTION_MAP[diet.constitution].color;
   return (
-    <div className="bg-white border border-border rounded-card p-6">
+    <div className="bg-white border border-border rounded-card p-4 sm:p-6">
       <div className="flex items-center gap-3 mb-4">
         <div
           className="w-10 h-10 rounded-full flex items-center justify-center text-lg font-medium"
@@ -266,7 +266,7 @@ function DietSettingCard({ diet }: { diet: ConstitutionDiet }) {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div>
           <label className="block text-sm font-medium text-ink mb-2">권장 음식</label>
           <textarea
@@ -313,7 +313,7 @@ function AiSettings() {
   const masked = (k: string) => (k.length > 12 ? `${k.slice(0, 10)}…${k.slice(-4)}` : '••••');
 
   return (
-    <div className="bg-white border border-border rounded-card p-8">
+    <div className="bg-white border border-border rounded-card p-4 sm:p-8">
       <div className="flex items-center gap-2 mb-2">
         <Sparkles size={20} className="text-navy" />
         <h2 className="text-lg font-bold text-ink">식단 사진 AI 분석</h2>
@@ -326,14 +326,14 @@ function AiSettings() {
       {saved && (
         <p className="text-sm text-diet-good mb-2">저장됨: {masked(getApiKey())}</p>
       )}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <input
           type="password"
           value={key}
           onChange={(e) => setKey(e.target.value)}
           placeholder="sk-ant-..."
           autoComplete="off"
-          className="flex-1 px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
+          className="w-full sm:w-auto sm:flex-1 px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
         />
         <button
           onClick={() => {

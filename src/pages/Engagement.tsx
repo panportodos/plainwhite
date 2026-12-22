@@ -81,14 +81,14 @@ export function Engagement() {
         subtitle="랭킹·챌린지로 복용을 습관으로 만들고, 커뮤니티와 위치 기반 추천으로 환자를 연결합니다"
       />
 
-      <div className="p-8 max-w-[1440px]">
+      <div className="p-4 sm:p-8 max-w-[1440px]">
         {/* 탭 */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-6 overflow-x-auto">
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               onClick={() => setSearchParams({ tab: key })}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${
+              className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm transition-colors ${
                 tab === key ? 'bg-navy text-white' : 'border border-border text-muted hover:bg-surface'
               }`}
             >
@@ -100,11 +100,11 @@ export function Engagement() {
 
         {/* ---------- 랭킹 · 챌린지 ---------- */}
         {tab === 'ranking' && (
-          <div className="grid grid-cols-3 gap-6">
-            <div className="col-span-2 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+            <div className="lg:col-span-2 space-y-6">
               {/* 이번 달 랭킹 */}
-              <div className="bg-white border border-border rounded-card p-6">
-                <div className="flex items-center justify-between mb-4">
+              <div className="bg-white border border-border rounded-card p-4 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div>
                     <h2 className="text-lg font-medium text-ink">이번 달 건강 포인트 랭킹</h2>
                     <p className="text-xs text-muted mt-1">
@@ -127,7 +127,7 @@ export function Engagement() {
                     <tr className="text-xs text-muted border-b border-border">
                       <th className="text-left font-normal py-2 w-12">순위</th>
                       <th className="text-left font-normal py-2">환자</th>
-                      <th className="text-left font-normal py-2">배지</th>
+                      <th className="hidden md:table-cell text-left font-normal py-2">배지</th>
                       <th className="text-right font-normal py-2">포인트</th>
                     </tr>
                   </thead>
@@ -156,10 +156,18 @@ export function Engagement() {
                                 순응도 {row.patient.adherenceRate}% · 단백질 {row.patient.proteinChange > 0 ? '+' : ''}
                                 {row.patient.proteinChange}kg
                               </div>
+                              {/* 휴대폰에서는 배지를 이름 아래에 표시 */}
+                              <div className="md:hidden flex gap-1 flex-wrap mt-1">
+                                {row.badges.map((b) => (
+                                  <span key={b.id} className="text-[11px] px-1.5 py-0.5 rounded-full bg-surface text-apricot-ink">
+                                    {b.emoji} {b.label}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3">
+                        <td className="hidden md:table-cell py-3">
                           <div className="flex gap-1 flex-wrap">
                             {row.badges.length === 0 && <span className="text-xs text-muted">-</span>}
                             {row.badges.map((b) => (
@@ -169,7 +177,7 @@ export function Engagement() {
                             ))}
                           </div>
                         </td>
-                        <td className="py-3 text-right">
+                        <td className="py-3 text-right whitespace-nowrap">
                           <span className="text-lg font-medium text-navy">{row.points}</span>
                           <span className="text-xs text-muted ml-1">P</span>
                         </td>
@@ -180,12 +188,12 @@ export function Engagement() {
               </div>
 
               {/* 진행 중 챌린지 */}
-              <div className="bg-white border border-border rounded-card p-6">
-                <div className="flex items-center justify-between mb-4">
+              <div className="bg-white border border-border rounded-card p-4 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <h2 className="text-lg font-medium text-ink">진행 중인 챌린지</h2>
                   <button className="px-4 py-2 bg-navy text-white rounded-lg text-sm">+ 챌린지 만들기</button>
                 </div>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {SAMPLE_CHALLENGES.map((c) => (
                     <div key={c.id} className="border border-border rounded-inner p-4 flex flex-col">
                       <div className="flex items-center gap-2 mb-1">
@@ -211,7 +219,7 @@ export function Engagement() {
 
             <div className="space-y-6">
               {/* 체질 팀 대항전 */}
-              <div className="bg-white border border-border rounded-card p-6">
+              <div className="bg-white border border-border rounded-card p-4 sm:p-6">
                 <h2 className="text-lg font-medium text-ink mb-1">체질 팀 대항전</h2>
                 <p className="text-xs text-muted mb-4">같은 체질끼리 한 팀, 팀 평균 포인트로 겨룹니다</p>
                 <div className="space-y-3">
@@ -238,7 +246,7 @@ export function Engagement() {
               </div>
 
               {/* 포인트 규칙 */}
-              <div className="bg-white border border-border rounded-card p-6">
+              <div className="bg-white border border-border rounded-card p-4 sm:p-6">
                 <h2 className="text-lg font-medium text-ink mb-3">포인트 · 배지 규칙</h2>
                 <ul className="text-sm space-y-1.5 mb-4">
                   {POINT_RULES.map((r) => (
@@ -259,7 +267,7 @@ export function Engagement() {
               </div>
 
               {/* 공개 설정 */}
-              <div className="bg-white border border-border rounded-card p-6">
+              <div className="bg-white border border-border rounded-card p-4 sm:p-6">
                 <h2 className="text-lg font-medium text-ink mb-1">공개 설정</h2>
                 <Toggle
                   checked={settings.rankingPublic}
@@ -275,9 +283,9 @@ export function Engagement() {
 
         {/* ---------- 커뮤니티 ---------- */}
         {tab === 'community' && (
-          <div className="grid grid-cols-3 gap-6">
-            <div className="col-span-2 bg-white border border-border rounded-card p-6">
-              <div className="flex items-center justify-between mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+            <div className="lg:col-span-2 bg-white border border-border rounded-card p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h2 className="text-lg font-medium text-ink">커뮤니티 피드</h2>
                 <span className="text-xs text-muted">{settings.communityEnabled ? '환자 앱에서 운영 중' : '운영 꺼짐'}</span>
               </div>
@@ -319,7 +327,7 @@ export function Engagement() {
             </div>
 
             <div className="space-y-6">
-              <div className="bg-white border border-border rounded-card p-6">
+              <div className="bg-white border border-border rounded-card p-4 sm:p-6">
                 <h2 className="text-lg font-medium text-ink mb-3">운영 현황</h2>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-surface rounded-inner p-3">
@@ -391,10 +399,10 @@ function LocationAndAds({
   };
 
   return (
-    <div className="grid grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
       {/* 설정 */}
-      <div className="col-span-2 space-y-6">
-        <div className="bg-white border border-border rounded-card p-6">
+      <div className="lg:col-span-2 space-y-6">
+        <div className="bg-white border border-border rounded-card p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-1">
             <Navigation size={18} className="text-navy" />
             <h2 className="text-lg font-medium text-ink">GPS 기반 한의원 추천</h2>
@@ -404,7 +412,7 @@ function LocationAndAds({
             환자도 관리를 이어갈 수 있습니다.
           </p>
           <Toggle checked={settings.locationRecommend} onChange={(v) => update({ locationRecommend: v })} label="환자 앱에 '내 주변 한의원' 표시" />
-          <div className="flex items-center gap-3 mt-3">
+          <div className="flex flex-wrap items-center gap-3 mt-3">
             <button onClick={useMyLocation} className="px-4 py-2 border border-border rounded-lg text-sm hover:bg-surface flex items-center gap-2">
               <MapPin size={15} /> {locating ? '위치 확인 중…' : '내 위치로 미리보기'}
             </button>
@@ -413,7 +421,7 @@ function LocationAndAds({
           {locError && <p className="text-xs text-pink mt-2">{locError}</p>}
         </div>
 
-        <div className="bg-white border border-border rounded-card p-6">
+        <div className="bg-white border border-border rounded-card p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-1">
             <Megaphone size={18} className="text-apricot" />
             <h2 className="text-lg font-medium text-ink">광고 슬롯</h2>

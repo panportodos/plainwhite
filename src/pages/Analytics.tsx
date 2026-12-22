@@ -95,12 +95,12 @@ export function Analytics() {
         subtitle="전체 환자의 통계 및 인사이트를 확인합니다"
       />
 
-      <div className="p-8 max-w-[1440px]">
+      <div className="p-4 sm:p-8 max-w-[1440px]">
         {/* 상단 통계 카드 */}
-        <div className="grid grid-cols-4 gap-6 mb-8">
-          <div className="bg-white border border-border rounded-card p-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6 mb-8">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-navy bg-opacity-10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-navy/10 flex items-center justify-center">
                 <Users size={20} className="text-navy" />
               </div>
               <div>
@@ -113,9 +113,9 @@ export function Analytics() {
             </div>
           </div>
 
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-apricot bg-opacity-10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-apricot/10 flex items-center justify-center">
                 <Activity size={20} className="text-apricot" />
               </div>
               <div>
@@ -126,9 +126,9 @@ export function Analytics() {
             <div className="text-xs text-muted">복용 습관 지표</div>
           </div>
 
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-pink bg-opacity-10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-pink/10 flex items-center justify-center">
                 <TrendingUp size={20} className="text-pink" />
               </div>
               <div>
@@ -141,9 +141,9 @@ export function Analytics() {
             </div>
           </div>
 
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-diet-good bg-opacity-10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-diet-good/10 flex items-center justify-center">
                 <Award size={20} className="text-diet-good" />
               </div>
               <div>
@@ -156,9 +156,9 @@ export function Analytics() {
         </div>
 
         {/* 차트 영역 */}
-        <div className="grid grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-6">
           {/* 체질별 환자 분포 (파이 차트) */}
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <h2 className="text-lg font-medium text-ink mb-4">체질별 환자 분포</h2>
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
@@ -168,7 +168,9 @@ export function Analytics() {
                   cy="50%"
                   labelLine={false}
                   label={(entry) => `${entry.name} (${entry.value}명)`}
-                  outerRadius={100}
+                  // 휴대폰에서는 이름표가 잘리지 않도록 원을 작게
+                  outerRadius={window.innerWidth < 360 ? 45 : window.innerWidth < 640 ? 65 : 100}
+                  fontSize={window.innerWidth < 640 ? 12 : undefined}
                   fill="#8884d8"
                   dataKey="value"
                 >
@@ -182,7 +184,7 @@ export function Analytics() {
           </div>
 
           {/* 복용 순응도 분포 (막대 차트) */}
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <h2 className="text-lg font-medium text-ink mb-4">복용 순응도 분포</h2>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={adherenceDistribution}>
@@ -217,7 +219,7 @@ export function Analytics() {
         </div>
 
         {/* 체질별 평균 단백질 증감 */}
-        <div className="bg-white border border-border rounded-card p-6">
+        <div className="bg-white border border-border rounded-card p-4 sm:p-6">
           <h2 className="text-lg font-medium text-ink mb-4">체질별 평균 단백질 증감</h2>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={proteinChangeByConstitution}>
@@ -255,7 +257,7 @@ export function Analytics() {
         </div>
 
         {/* 인사이트 섹션 */}
-        <div className="mt-6 bg-apricot bg-opacity-10 border border-apricot border-opacity-30 rounded-lg p-6">
+        <div className="mt-6 bg-apricot/10 border border-apricot/30 rounded-lg p-6">
           <h3 className="text-base font-bold text-apricot-ink mb-3">주요 인사이트</h3>
           <ul className="space-y-2 text-sm text-ink">
             <li className="flex items-start gap-2">

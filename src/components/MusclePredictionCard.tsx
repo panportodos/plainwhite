@@ -32,7 +32,7 @@ export function MusclePredictionCard({ patient, patientRecords, allPatients, all
 
   if (!prediction) {
     return (
-      <div className="bg-white border border-border rounded-card p-6 mb-6">
+      <div className="bg-white border border-border rounded-card p-4 sm:p-6 mb-6">
         <h2 className="text-lg font-medium text-ink mb-2">근육량 증가 예측</h2>
         <p className="text-sm text-muted">인바디를 1회 이상 측정하면 예측을 볼 수 있습니다.</p>
       </div>
@@ -62,8 +62,8 @@ export function MusclePredictionCard({ patient, patientRecords, allPatients, all
   const yMax = Math.ceil(Math.max(...allValues) + 1);
 
   return (
-    <div className="bg-white border border-border rounded-card p-6 mb-6">
-      <div className="flex items-start justify-between mb-4">
+    <div className="bg-white border border-border rounded-card p-4 sm:p-6 mb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-start justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2">
             <Sparkles size={18} className="text-apricot" />
@@ -79,9 +79,9 @@ export function MusclePredictionCard({ patient, patientRecords, allPatients, all
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         {/* 요약 숫자 */}
-        <div className="col-span-1 space-y-4">
+        <div className="lg:col-span-1 space-y-4">
           <div className="bg-surface rounded-inner p-4">
             <div className="text-xs text-muted mb-1">12주 후 골격근량 (예상)</div>
             <div className="flex items-baseline gap-2">
@@ -117,7 +117,7 @@ export function MusclePredictionCard({ patient, patientRecords, allPatients, all
         </div>
 
         {/* 실측 + 예측 그래프 */}
-        <div className="col-span-2">
+        <div className="lg:col-span-2">
           <ResponsiveContainer width="100%" height={280}>
             <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#ECE9E2" />

@@ -77,7 +77,7 @@ export function DietManagement() {
   return (
     <div className="min-h-screen bg-surface">
       {/* 상단 헤더 */}
-      <div className="bg-white border-b border-border px-8 py-6">
+      <div className="bg-white border-b border-border px-4 sm:px-8 py-6">
         <button
           onClick={() => navigate(`/patients/${id}`)}
           className="flex items-center gap-2 text-muted hover:text-ink mb-4"
@@ -86,11 +86,11 @@ export function DietManagement() {
           <span className="text-sm">환자 상세로 돌아가기</span>
         </button>
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <ConstitutionBadge constitution={patient.constitution} showLabel />
             <div>
-              <h1 className="text-2xl font-bold text-ink">{patient.name} 님의 식이 관리</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-ink">{patient.name} 님의 식이 관리</h1>
               <p className="text-sm text-muted mt-1">체질 맞춤 식단 가이드 및 기록</p>
             </div>
           </div>
@@ -105,12 +105,12 @@ export function DietManagement() {
         </div>
       </div>
 
-      <div className="p-8 max-w-[1200px] mx-auto">
-        <div className="grid grid-cols-2 gap-6">
+      <div className="p-4 sm:p-8 max-w-[1200px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
           {/* 왼쪽: 체질별 식이 가이드 */}
           <div className="space-y-6">
             {/* 식이 원칙 */}
-            <div className="bg-white rounded-lg border border-border p-6">
+            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
               <h2 className="text-lg font-bold text-ink mb-4">
                 {patient.constitution} 식이 원칙
               </h2>
@@ -120,7 +120,7 @@ export function DietManagement() {
             </div>
 
             {/* 권장 음식 */}
-            <div className="bg-white rounded-lg border border-border p-6">
+            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
               <h3 className="text-base font-bold text-ink mb-3 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-diet-good"></div>
                 권장 음식
@@ -129,7 +129,7 @@ export function DietManagement() {
                 {dietGuide.recommended.map((food) => (
                   <span
                     key={food}
-                    className="px-3 py-1.5 bg-diet-good bg-opacity-10 text-diet-good text-sm rounded-full"
+                    className="px-3 py-1.5 bg-diet-good/10 text-diet-good text-sm rounded-full"
                   >
                     {food}
                   </span>
@@ -138,7 +138,7 @@ export function DietManagement() {
             </div>
 
             {/* 절제 음식 */}
-            <div className="bg-white rounded-lg border border-border p-6">
+            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
               <h3 className="text-base font-bold text-ink mb-3 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-diet-caution"></div>
                 절제 음식
@@ -147,7 +147,7 @@ export function DietManagement() {
                 {dietGuide.restricted.map((food) => (
                   <span
                     key={food}
-                    className="px-3 py-1.5 bg-diet-caution bg-opacity-10 text-diet-caution text-sm rounded-full"
+                    className="px-3 py-1.5 bg-diet-caution/10 text-diet-caution text-sm rounded-full"
                   >
                     {food}
                   </span>
@@ -156,8 +156,8 @@ export function DietManagement() {
             </div>
           </div>
 
-          {/* 오른쪽: 오늘의 식단 기록 */}
-          <div className="space-y-6">
+          {/* 오른쪽: 오늘의 식단 기록 (휴대폰에서는 먼저 보이도록 위로) */}
+          <div className="space-y-6 order-first lg:order-none">
             {/* 사진 업로드 (AI 분석) */}
             {showUploader && id && (
               <MealPhotoUploader
@@ -171,8 +171,8 @@ export function DietManagement() {
             )}
 
             {/* 평균 단백질 섭취량 */}
-            <div className="bg-white rounded-lg border border-border p-6">
-              <div className="flex items-baseline justify-between mb-4">
+            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 mb-4">
                 <h2 className="text-lg font-bold text-ink">평균 단백질 섭취량</h2>
                 {proteinAverages.firstDate && (
                   <span className="text-xs text-muted">
@@ -214,7 +214,7 @@ export function DietManagement() {
             </div>
 
             {/* 영양소 요약 */}
-            <div className="bg-white rounded-lg border border-border p-6">
+            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
               <h2 className="text-lg font-bold text-ink mb-4">오늘의 영양소</h2>
 
               <div className="space-y-4">
@@ -275,7 +275,7 @@ export function DietManagement() {
             </div>
 
             {/* 식단 기록 목록 */}
-            <div className="bg-white rounded-lg border border-border p-6">
+            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold text-ink">식단 기록</h2>
                 <button

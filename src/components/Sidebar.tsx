@@ -1,4 +1,4 @@
-// 좌측 사이드바 컴포넌트
+// 메뉴 컴포넌트 (PC는 좌측 사이드바, 휴대폰·태블릿은 하단 탭)
 
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -21,7 +21,8 @@ export function Sidebar() {
   const location = useLocation();
 
   return (
-    <aside className="w-[220px] bg-white border-r border-border h-screen flex flex-col fixed left-0 top-0">
+    <>
+    <aside className="hidden lg:flex w-[220px] bg-white border-r border-border h-screen flex-col fixed left-0 top-0">
       {/* 로고 영역 */}
       <div className="p-6 border-b border-border">
         <div className="flex items-center gap-3">
@@ -72,5 +73,31 @@ export function Sidebar() {
         </div>
       </div>
     </aside>
+
+    {/* 휴대폰·태블릿 하단 탭 */}
+    <nav className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white border-t border-border pb-[env(safe-area-inset-bottom)]">
+      <ul className="grid grid-cols-5">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path);
+          return (
+            <li key={item.path}>
+              <Link
+                to={item.path}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-1 h-16 text-[11px] whitespace-nowrap ${
+                  isActive ? 'text-navy font-bold' : 'text-muted'
+                }`}
+              >
+                <Icon size={20} />
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+    </>
   );
 }

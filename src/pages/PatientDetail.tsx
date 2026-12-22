@@ -35,7 +35,7 @@ export function PatientDetail() {
 
   if (!patient) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <p className="text-muted">환자를 찾을 수 없습니다.</p>
       </div>
     );
@@ -92,7 +92,7 @@ export function PatientDetail() {
             </button>
 
             {showPatientDropdown && (
-              <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto">
+              <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-64 bg-white border border-border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto">
                 {allPatients.map((p) => (
                   <button
                     key={p.id}
@@ -126,10 +126,10 @@ export function PatientDetail() {
         }
       />
 
-      <div className="p-8 max-w-[1440px]">
+      <div className="p-4 sm:p-8 max-w-[1440px]">
         {/* 현재 선택된 검사 정보 */}
         {currentRecord && inbodyRecords.length > 1 && (
-          <div className="mb-4 flex items-center gap-2 text-sm">
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">선택된 검사:</span>
             <span className="font-medium text-ink">
               {biaTrendData[selectedRecordIndex ?? biaTrendData.length - 1]?.fullDate}
@@ -147,9 +147,9 @@ export function PatientDetail() {
         )}
 
         {/* 카드 1: 환자 기본 정보 */}
-        <div className="bg-white border border-border rounded-card p-6 mb-6">
+        <div className="bg-white border border-border rounded-card p-4 sm:p-6 mb-6">
           {/* 윗줄 4칸 */}
-          <div className="grid grid-cols-4 gap-6 mb-6 pb-6 border-b border-border">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6 mb-6 pb-6 border-b border-border">
             {/* 환자명 */}
             <div>
               <div className="text-xs text-muted mb-2">환자명</div>
@@ -180,7 +180,7 @@ export function PatientDetail() {
           </div>
 
           {/* 아랫줄 3칸 */}
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-3 gap-3 lg:gap-6">
             <div>
               <div className="text-xs text-muted mb-2">신장</div>
               <div className="text-base text-ink">{patient.height} cm</div>
@@ -201,9 +201,9 @@ export function PatientDetail() {
         </div>
 
         {/* 카드 2 + 3: 식이 패턴 매트릭스 + BIA 체성분 데이터 */}
-        <div className="grid grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-6">
           {/* 식이 패턴 매트릭스 */}
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-2 mb-4">
               <Utensils size={18} className="text-pink" />
               <h2 className="text-lg font-medium text-ink">식이 패턴 매트릭스</h2>
@@ -312,7 +312,7 @@ export function PatientDetail() {
           </div>
 
           {/* BIA 체성분 데이터 (현재 선택된 기록) */}
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-2 mb-4">
               <Activity size={18} className="text-navy" />
               <h2 className="text-lg font-medium text-ink">BIA 체성분 데이터</h2>
@@ -364,7 +364,7 @@ export function PatientDetail() {
 
         {/* 체성분 추이 그래프 */}
         {biaTrendData.length > 0 && (
-          <div className="bg-white border border-border rounded-card p-6 mb-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6 mb-6">
             <h2 className="text-lg font-medium text-ink mb-2">체성분 추이</h2>
             <p className="text-xs text-muted mb-4">
               그래프의 점을 클릭하면 해당 검사의 상세 데이터를 확인할 수 있습니다
@@ -522,14 +522,14 @@ export function PatientDetail() {
         <div className="flex gap-4">
           <button
             onClick={() => navigate(`/patients/${id}/diet`)}
-            className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-apricot text-apricot-ink rounded-lg hover:bg-opacity-90 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-3 sm:px-6 py-3 bg-apricot text-apricot-ink rounded-lg hover:bg-opacity-90 transition-colors"
           >
             <Utensils size={18} />
             <span className="font-medium">식이 관리</span>
           </button>
           <button
             onClick={() => navigate(`/patients/${id}/inbody`)}
-            className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-3 sm:px-6 py-3 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors"
           >
             <Activity size={18} />
             <span className="font-medium">인바디 스캔</span>

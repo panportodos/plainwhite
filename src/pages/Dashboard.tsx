@@ -46,9 +46,9 @@ export function Dashboard() {
         }
       />
 
-      <div className="p-8 max-w-[1440px]">
+      <div className="p-4 sm:p-8 max-w-[1440px]">
         {/* 요약 카드 4개 */}
-        <div className="grid grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6 mb-8">
           <StatCard
             label="관리 환자 수"
             value={stats.totalPatients}
@@ -75,9 +75,9 @@ export function Dashboard() {
         </div>
 
         {/* 차트 + 일정 */}
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
           {/* 전체 환자 평균 단백질량 추이 (2칸) */}
-          <div className="col-span-2 bg-white border border-border rounded-card p-6">
+          <div className="lg:col-span-2 bg-white border border-border rounded-card p-4 sm:p-6">
             <h2 className="text-lg font-medium text-ink mb-4">
               전체 환자 평균 단백질량 추이
             </h2>
@@ -127,7 +127,7 @@ export function Dashboard() {
           </div>
 
           {/* 오늘 일정 (1칸) */}
-          <div className="bg-white border border-border rounded-card p-6">
+          <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-2 mb-4">
               <Clock size={18} className="text-navy" />
               <h2 className="text-lg font-medium text-ink">오늘 일정</h2>

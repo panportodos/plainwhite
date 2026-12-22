@@ -10,7 +10,7 @@ interface TopbarProps {
 
 export function Topbar({ title, subtitle, actions }: TopbarProps) {
   return (
-    <div className="bg-white border-b border-border px-8 py-4">
+    <div className="bg-white border-b border-border px-4 sm:px-8 py-4">
       {/* 상단 라인: 한의원명·원장 / 알림·유저 */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2 text-xs text-muted">
@@ -32,15 +32,15 @@ export function Topbar({ title, subtitle, actions }: TopbarProps) {
             <div className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center text-xs font-medium">
               김
             </div>
-            <span className="text-sm text-ink">김한의 원장</span>
+            <span className="hidden sm:inline text-sm text-ink">김한의 원장</span>
           </div>
         </div>
       </div>
 
       {/* 페이지 제목 라인 */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-medium text-ink">{title}</h1>
+          <h1 className="text-xl sm:text-2xl font-medium text-ink">{title}</h1>
           {subtitle && (
             <p className="text-sm text-muted mt-1">{subtitle}</p>
           )}

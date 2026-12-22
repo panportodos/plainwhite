@@ -46,7 +46,7 @@ export function InbodyScan() {
   return (
     <div className="min-h-screen bg-surface">
       {/* 상단 헤더 */}
-      <div className="bg-white border-b border-border px-8 py-6">
+      <div className="bg-white border-b border-border px-4 sm:px-8 py-6">
         <button
           onClick={() => navigate(`/patients/${id}`)}
           className="flex items-center gap-2 text-muted hover:text-ink mb-4"
@@ -55,24 +55,24 @@ export function InbodyScan() {
           <span className="text-sm">환자 상세로 돌아가기</span>
         </button>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           <ConstitutionBadge constitution={patient.constitution} showLabel />
           <div>
-            <h1 className="text-2xl font-bold text-ink">{patient.name} 님의 인바디 스캔</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-ink">{patient.name} 님의 인바디 스캔</h1>
             <p className="text-sm text-muted mt-1">새로운 체성분 검사 결과를 입력합니다</p>
           </div>
         </div>
       </div>
 
-      <div className="p-8 max-w-[900px] mx-auto">
-        <div className="bg-white rounded-lg border border-border p-8">
+      <div className="p-4 sm:p-8 max-w-[900px] mx-auto">
+        <div className="bg-white rounded-lg border border-border p-4 sm:p-8">
           <div className="flex items-center gap-2 mb-6">
             <Activity size={20} className="text-navy" />
             <h2 className="text-lg font-bold text-ink">검사 결과 입력</h2>
           </div>
 
           {/* 안내 문구 */}
-          <div className="bg-apricot bg-opacity-10 border border-apricot border-opacity-30 rounded-lg p-4 mb-6">
+          <div className="bg-apricot/10 border border-apricot/30 rounded-lg p-4 mb-6">
             <p className="text-sm text-apricot-ink">
               <strong>Phase 1 안내:</strong> 현재는 수동 입력 방식입니다.
               Phase 2에서는 인바디 기기에서 자동으로 데이터를 불러오는 기능이 추가될 예정입니다.
@@ -80,7 +80,7 @@ export function InbodyScan() {
           </div>
 
           {/* 입력 폼 */}
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             {/* 체중 */}
             <div>
               <label className="block text-sm font-medium text-ink mb-2">
@@ -137,7 +137,7 @@ export function InbodyScan() {
                 value={formData.protein}
                 onChange={(e) => handleChange('protein', e.target.value)}
                 placeholder="예: 9.7"
-                className="w-full px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot bg-apricot bg-opacity-5"
+                className="w-full px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot bg-apricot/5"
               />
             </div>
 
@@ -232,7 +232,7 @@ export function InbodyScan() {
           {/* 참고: 이전 검사 결과 */}
           <div className="mt-8 pt-6 border-t border-border">
             <h3 className="text-sm font-medium text-muted mb-4">참고: 이전 검사 결과 ({patient.lastTestDate})</h3>
-            <div className="grid grid-cols-4 gap-4 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs">
               <div className="bg-surface rounded-lg p-3">
                 <div className="text-muted mb-1">골격근량</div>
                 <div className="text-ink font-medium">{patient.latestBia.skeletalMuscle} kg</div>
@@ -253,7 +253,7 @@ export function InbodyScan() {
           </div>
 
           {/* 저장 버튼 */}
-          <div className="flex gap-4 mt-8">
+          <div className="flex gap-3 sm:gap-4 mt-8">
             <button
               onClick={() => navigate(`/patients/${id}`)}
               className="flex-1 px-6 py-3 border border-border rounded-lg text-sm font-medium text-ink hover:bg-surface transition-colors"
@@ -262,7 +262,7 @@ export function InbodyScan() {
             </button>
             <button
               onClick={handleSave}
-              className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 px-3 sm:px-6 py-3 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors"
             >
               <Save size={18} />
               <span className="font-medium">검사 결과 저장</span>

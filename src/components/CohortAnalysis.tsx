@@ -46,8 +46,8 @@ export function CohortAnalysis({ patients, records }: Props) {
   ];
 
   return (
-    <div className="mt-6 bg-white border border-border rounded-card p-6">
-      <div className="flex items-start justify-between mb-5">
+    <div className="mt-6 bg-white border border-border rounded-card p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-start justify-between gap-3 mb-5">
         <div>
           <h2 className="text-lg font-medium text-ink">근육량 예측 모델 · 코호트 분석</h2>
           <p className="text-xs text-muted mt-1">
@@ -68,9 +68,9 @@ export function CohortAnalysis({ patients, records }: Props) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         {/* 히트맵 표 */}
-        <div className="col-span-2">
+        <div className="lg:col-span-2">
           <table className="w-full text-sm border-separate border-spacing-1">
             <thead>
               <tr>

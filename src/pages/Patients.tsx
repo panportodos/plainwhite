@@ -41,11 +41,11 @@ export function Patients() {
         }
       />
 
-      <div className="p-8 max-w-[1440px]">
+      <div className="p-4 sm:p-8 max-w-[1440px]">
         {/* 검색 및 필터 */}
-        <div className="mb-6 flex items-center gap-4">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           {/* 검색창 */}
-          <div className="flex-1 relative">
+          <div className="sm:flex-1 relative">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="text"
@@ -62,7 +62,7 @@ export function Patients() {
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   statusFilter === status
                     ? 'bg-navy text-white'
                     : 'bg-surface text-muted hover:bg-border'
