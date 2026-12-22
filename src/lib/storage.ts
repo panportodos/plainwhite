@@ -3,6 +3,7 @@
 
 import type { Patient, InbodyRecord, MealRecord, ScheduleItem } from './types';
 import { DEFAULT_ENGAGEMENT_SETTINGS, type EngagementSettings } from './engagement';
+import { makeRandomInbodyRecord } from './randomInbody';
 import { MOCK_PATIENTS, MOCK_INBODY_RECORDS, MOCK_MEAL_RECORDS, MOCK_SCHEDULE } from './mockData';
 
 const STORAGE_KEYS = {
@@ -67,6 +68,25 @@ export function saveInbodyRecord(record: InbodyRecord): void {
   const records = getInbodyRecords();
   records.push(record);
   localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(records));
+}
+
+// [임시] 모든 환자에게 시험용 랜덤 기록을 1건씩 붙임 (다시 누르면 이전 랜덤 기록을 교체)
+export function attachRandomInbodyRecords(): void {
+  const real = getInbodyRecords().filter(r => !r.isRandom);
+  const random = getAllPatients().map(p => {
+    const latest = real
+      .filter(r => r.patientId === p.id)
+      .sort((a, b) => a.testedAt.localeCompare(b.testedAt))
+      .at(-1);
+    return makeRandomInbodyRecord(p, latest);
+  });
+  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify([...real, ...random]));
+}
+
+// [임시] 시험용 랜덤 기록만 모두 삭제 (실제 기록은 그대로)
+export function removeRandomInbodyRecords(): void {
+  const real = getInbodyRecords().filter(r => !r.isRandom);
+  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(real));
 }
 
 // 식단 기록 관련

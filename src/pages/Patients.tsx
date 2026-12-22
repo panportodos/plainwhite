@@ -3,8 +3,13 @@
 import { useState, useMemo } from 'react';
 import { Topbar } from '../components/Topbar';
 import { PatientTable } from '../components/PatientTable';
-import { getAllPatients } from '../lib/storage';
-import { Search, UserPlus } from 'lucide-react';
+import {
+  attachRandomInbodyRecords,
+  getAllInbodyRecords,
+  getAllPatients,
+  removeRandomInbodyRecords,
+} from '../lib/storage';
+import { Dices, Search, Trash2, UserPlus } from 'lucide-react';
 import type { PatientStatus } from '../lib/types';
 
 export function Patients() {
@@ -13,6 +18,8 @@ export function Patients() {
 
   // 환자 데이터 로드
   const allPatients = useMemo(() => getAllPatients(), []);
+  const [inbodyRecords, setInbodyRecords] = useState(() => getAllInbodyRecords());
+  const hasRandom = inbodyRecords.some((r) => r.isRandom);
 
   // 검색 및 필터링
   const filteredPatients = useMemo(() => {
@@ -74,13 +81,44 @@ export function Patients() {
           </div>
         </div>
 
-        {/* 환자 수 표시 */}
-        <div className="mb-4 text-sm text-muted">
-          전체 {allPatients.length}명 중 {filteredPatients.length}명 표시
+        {/* 환자 수 표시 + [임시] 랜덤 기록 버튼 */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-muted">
+            전체 {allPatients.length}명 중 {filteredPatients.length}명 표시
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => {
+                attachRandomInbodyRecords();
+                setInbodyRecords(getAllInbodyRecords());
+              }}
+              className="flex items-center gap-1.5 px-3 py-2 border border-dashed border-pink text-pink rounded-lg text-sm whitespace-nowrap hover:bg-pink/5"
+            >
+              <Dices size={16} />
+              랜덤 기록으로 첨부
+            </button>
+            {hasRandom && (
+              <button
+                onClick={() => {
+                  removeRandomInbodyRecords();
+                  setInbodyRecords(getAllInbodyRecords());
+                }}
+                className="flex items-center gap-1.5 px-3 py-2 border border-border text-ink rounded-lg text-sm whitespace-nowrap hover:bg-surface"
+              >
+                <Trash2 size={16} />
+                랜덤 기록 지우기
+              </button>
+            )}
+          </div>
         </div>
+        {hasRandom && (
+          <p className="mb-4 text-xs text-pink">
+            시험용 랜덤 기록이 들어 있습니다. 실제 측정값이 아니며, 그래프·통계·예측에도 반영됩니다.
+          </p>
+        )}
 
         {/* 환자 테이블 */}
-        <PatientTable patients={filteredPatients} />
+        <PatientTable patients={filteredPatients} inbodyRecords={inbodyRecords} />
       </div>
     </div>
   );

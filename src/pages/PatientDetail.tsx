@@ -135,6 +135,9 @@ export function PatientDetail() {
               {biaTrendData[selectedRecordIndex ?? biaTrendData.length - 1]?.fullDate}
               {selectedRecordIndex === null && ' (최신)'}
             </span>
+            {currentRecord.isRandom && (
+              <span className="text-xs px-2 py-0.5 rounded bg-pink/10 text-pink">랜덤 기록 · 실제 측정값 아님</span>
+            )}
             {selectedRecordIndex !== null && (
               <button
                 onClick={() => setSelectedRecordIndex(null)}

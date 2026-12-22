@@ -24,6 +24,7 @@ export interface InbodyRecord {
   bodyWater: number; // 체수분 L
   visceralFat: number; // 내장지방 레벨
   score: number; // 인바디 점수
+  isRandom?: boolean; // [임시] 시험용 랜덤 기록이면 true (실제 측정값 아님)
 }
 
 // 식단 기록
