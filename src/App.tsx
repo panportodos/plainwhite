@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { Dashboard } from './pages/Dashboard';
 import { Patients } from './pages/Patients';
+import { NewPatient } from './pages/NewPatient';
 import { PatientDetail } from './pages/PatientDetail';
 import { DietManagement } from './pages/DietManagement';
 import { InbodyScan } from './pages/InbodyScan';
@@ -63,6 +64,7 @@ function ClinicRoutes() {
         <Routes key={version}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/patients" element={<Patients />} />
+          <Route path="/patients/new" element={<NewPatient />} />
           <Route path="/patients/:id" element={<PatientDetail />} />
           <Route path="/patients/:id/diet" element={<DietManagement />} />
           <Route path="/patients/:id/inbody" element={<InbodyScan />} />

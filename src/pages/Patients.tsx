@@ -1,18 +1,21 @@
 // 환자 관리 페이지
 
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Topbar } from '../components/Topbar';
 import { PatientTable } from '../components/PatientTable';
-import { getAllPatients } from '../lib/storage';
+import { getAllInbodyRecords, getAllPatients } from '../lib/storage';
 import { Search, UserPlus } from 'lucide-react';
 import type { PatientStatus } from '../lib/types';
 
 export function Patients() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<PatientStatus | '전체'>('전체');
 
   // 환자 데이터 로드
   const allPatients = useMemo(() => getAllPatients(), []);
+  const inbodyRecords = useMemo(() => getAllInbodyRecords(), []);
 
   // 검색 및 필터링
   const filteredPatients = useMemo(() => {
@@ -34,7 +37,10 @@ export function Patients() {
         title="환자 관리"
         subtitle="전체 환자를 조회하고 관리합니다"
         actions={
-          <button className="flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors">
+          <button
+            onClick={() => navigate('/patients/new')}
+            className="flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors"
+          >
             <UserPlus size={18} />
             <span className="text-sm font-medium">신규 환자</span>
           </button>
@@ -80,7 +86,7 @@ export function Patients() {
         </div>
 
         {/* 환자 테이블 */}
-        <PatientTable patients={filteredPatients} />
+        <PatientTable patients={filteredPatients} inbodyRecords={inbodyRecords} />
       </div>
     </div>
   );
