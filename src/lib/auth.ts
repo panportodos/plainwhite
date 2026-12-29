@@ -19,8 +19,8 @@ export const serverReady = supabase !== null;
 export const DEMO_ACCOUNT = {
   id: 'demo',
   password: 'demo1234',
-  clinicName: '담백한의원',
-  doctorName: '김담백',
+  clinicName: '단백한의원',
+  doctorName: '김단백',
 } as const;
 
 export interface Account {
