@@ -3,8 +3,32 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Activity, Save } from 'lucide-react';
-import { getPatientById } from '../lib/storage';
+import { getPatientById, saveInbodyRecord } from '../lib/storage';
 import { ConstitutionBadge } from '../components/ConstitutionBadge';
+
+// 입력 칸 이름 (안내 문구에 사용)
+const FIELD_LABELS = {
+  weight: '체중',
+  bmi: 'BMI',
+  skeletalMuscle: '골격근량',
+  protein: '단백질',
+  bodyFat: '체지방량',
+  bodyFatPercent: '체지방률',
+  bmr: '기초대사량',
+  bodyWater: '체수분',
+  visceralFat: '내장지방 레벨',
+  score: '인바디 점수',
+} as const;
+
+type FieldName = keyof typeof FIELD_LABELS;
+
+// 오늘 날짜 (사용자 컴퓨터 시간 기준, YYYY-MM-DD)
+function todayString(): string {
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${mm}-${dd}`;
+}
 
 export function InbodyScan() {
   const { id } = useParams<{ id: string }>();
@@ -12,6 +36,10 @@ export function InbodyScan() {
 
   // 환자 데이터
   const patient = useMemo(() => (id ? getPatientById(id) : null), [id]);
+
+  // 검사일 (기본값: 오늘)과 오류 안내
+  const [testedAt, setTestedAt] = useState(todayString);
+  const [error, setError] = useState('');
 
   // 폼 상태
   const [formData, setFormData] = useState({
@@ -28,15 +56,52 @@ export function InbodyScan() {
   });
 
   // 입력 핸들러
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: FieldName, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // 저장 핸들러 (현재는 mock, 실제로는 API 호출)
+  // 저장 핸들러: 입력값을 확인한 뒤 이 브라우저에 저장
   const handleSave = () => {
-    // TODO: Phase 2에서 API 연동
-    alert('인바디 검사 결과가 저장되었습니다.\n(Phase 2에서 실제 저장 기능 구현 예정)');
-    navigate(`/patients/${id}`);
+    if (!patient) return;
+
+    const fields = Object.keys(FIELD_LABELS) as FieldName[];
+    const invalid = fields.filter((field) => !(Number(formData[field]) > 0));
+    if (invalid.length > 0) {
+      setError(`0보다 큰 숫자를 입력해 주세요: ${invalid.map((f) => FIELD_LABELS[f]).join(', ')}`);
+      return;
+    }
+    if (Number(formData.bodyFatPercent) >= 100) {
+      setError('체지방률은 100보다 작아야 합니다.');
+      return;
+    }
+    if (!testedAt || testedAt > todayString()) {
+      setError('검사일을 오늘 또는 지난 날짜로 선택해 주세요.');
+      return;
+    }
+
+    try {
+      saveInbodyRecord({
+        id: `IB-${patient.id}-${Date.now()}`,
+        patientId: patient.id,
+        testedAt,
+        weight: Number(formData.weight),
+        skeletalMuscle: Number(formData.skeletalMuscle),
+        protein: Number(formData.protein),
+        bodyFat: Number(formData.bodyFat),
+        bodyFatPercent: Number(formData.bodyFatPercent),
+        bmi: Number(formData.bmi),
+        bmr: Number(formData.bmr),
+        bodyWater: Number(formData.bodyWater),
+        visceralFat: Number(formData.visceralFat),
+        score: Number(formData.score),
+      });
+    } catch {
+      setError('저장하지 못했습니다. 브라우저 저장 공간이 부족하거나 저장이 막혀 있을 수 있습니다.');
+      return;
+    }
+
+    alert('인바디 검사 결과가 이 브라우저에 저장되었습니다.');
+    navigate(`/patients/${patient.id}`);
   };
 
   if (!patient) {
@@ -81,6 +146,21 @@ export function InbodyScan() {
 
           {/* 입력 폼 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            {/* 검사일 */}
+            <div className="sm:col-span-2">
+              <label htmlFor="testedAt" className="block text-sm font-medium text-ink mb-2">
+                검사일 <span className="text-pink">*</span>
+              </label>
+              <input
+                id="testedAt"
+                type="date"
+                max={todayString()}
+                value={testedAt}
+                onChange={(e) => setTestedAt(e.target.value)}
+                className="w-full px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
+              />
+            </div>
+
             {/* 체중 */}
             <div>
               <label className="block text-sm font-medium text-ink mb-2">
@@ -251,6 +331,13 @@ export function InbodyScan() {
               </div>
             </div>
           </div>
+
+          {/* 오류 안내 */}
+          {error && (
+            <p role="alert" className="mt-8 text-sm text-pink">
+              {error}
+            </p>
+          )}
 
           {/* 저장 버튼 */}
           <div className="flex gap-3 sm:gap-4 mt-8">

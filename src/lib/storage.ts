@@ -51,11 +51,12 @@ export function savePatient(patient: Patient): void {
   localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(patients));
 }
 
-// 인바디 기록 관련
+// 인바디 기록 관련 (항상 검사일이 오래된 순서로 돌려줌 → 마지막이 최신 기록)
 export function getInbodyRecords(patientId?: string): InbodyRecord[] {
   initStorage();
   const data = localStorage.getItem(STORAGE_KEYS.INBODY);
   const records: InbodyRecord[] = data ? JSON.parse(data) : [];
+  records.sort((a, b) => a.testedAt.localeCompare(b.testedAt));
   return patientId ? records.filter(r => r.patientId === patientId) : records;
 }
 
@@ -63,10 +64,45 @@ export function getAllInbodyRecords(): InbodyRecord[] {
   return getInbodyRecords();
 }
 
+// 검사 결과를 저장하고, 환자 정보의 '최신 검사' 요약도 함께 맞춤
+// 저장 공간 부족 등으로 실패하면 원래대로 되돌리고 오류를 던짐
 export function saveInbodyRecord(record: InbodyRecord): void {
   const records = getInbodyRecords();
+  const before = JSON.stringify(records);
   records.push(record);
   localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(records));
+
+  const patient = getPatientById(record.patientId);
+  if (!patient) return;
+  try {
+    savePatient(withLatestInbody(patient, getInbodyRecords(patient.id)));
+  } catch (error) {
+    localStorage.setItem(STORAGE_KEYS.INBODY, before);
+    throw error;
+  }
+}
+
+// 검사일 순 기록에서 최신 검사값과 직전 검사 대비 단백질 변화를 환자 정보에 반영
+// (지난 날짜의 검사를 나중에 입력해도 최신 검사가 바뀌지 않음)
+function withLatestInbody(patient: Patient, records: InbodyRecord[]): Patient {
+  const latest = records.at(-1);
+  if (!latest) return patient;
+  const previous = records.at(-2);
+  return {
+    ...patient,
+    weight: latest.weight,
+    bmi: latest.bmi,
+    latestBia: {
+      skeletalMuscle: latest.skeletalMuscle,
+      bodyFat: latest.bodyFat,
+      bodyFatPercent: latest.bodyFatPercent,
+      bmr: latest.bmr,
+      bodyWater: latest.bodyWater,
+      visceralFat: latest.visceralFat,
+    },
+    proteinChange: previous ? Math.round((latest.protein - previous.protein) * 10) / 10 : 0,
+    lastTestDate: latest.testedAt,
+  };
 }
 
 // 식단 기록 관련
