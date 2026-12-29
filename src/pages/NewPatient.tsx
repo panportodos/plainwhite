@@ -101,7 +101,7 @@ export function NewPatient() {
         <h1 className="text-xl sm:text-2xl font-bold text-ink">신규 환자 등록</h1>
         <p className="text-sm text-muted mt-1">
           {isDemoAccount()
-            ? '예시 계정에서 등록한 환자는 이 브라우저에만 저장됩니다'
+            ? '예시 계정에서 등록한 환자는 이 브라우저에서만 보입니다'
             : '등록한 환자는 한의원 계정에 저장되어 다른 기기에서도 볼 수 있습니다'}
         </p>
       </div>

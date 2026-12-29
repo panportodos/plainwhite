@@ -2,12 +2,12 @@
 //
 // localStorage와 사용법(getItem, setItem)이 같습니다. 그래서 화면 코드는 저장 위치를 몰라도 됩니다.
 // - 실제 한의원: 로그인할 때 서버에서 모두 불러와 메모리에 두고, 바뀐 기록만 서버에 저장
-// - 예시 한의원: 가상 환자뿐이므로 이 브라우저의 localStorage에 저장
+// - 예시 한의원: 브라우저마다 따로 만든 익명 계정으로 서버에 저장. 서버에 연결하지 못하면 이 브라우저의 localStorage에 저장
 //
 // 환자 정보를 다루는 코드는 localStorage를 직접 쓰지 말고 storage.ts의 함수를 쓰세요.
 
 import { useSyncExternalStore } from 'react';
-import { supabase } from './supabase';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 const LIST_KINDS: Record<string, string> = {
   dambaek_patients: 'patient',
@@ -33,6 +33,8 @@ interface Change {
 export type SaveStatus = 'saved' | 'saving' | 'error';
 
 let mode: Mode = 'closed';
+let server: SupabaseClient | null = null; // 지금 로그인한 계정의 서버 연결
+let serverDemo = false; // 예시 계정이 서버를 쓰는 중
 let tables = new Map<string, Rows>(); // 종류 → 기록들
 let pending = new Map<string, Change>(); // 아직 서버에 저장하지 못한 변경
 let edits = 0; // 불러오는 사이에 바뀐 것이 있는지 확인하는 번호
@@ -64,13 +66,20 @@ export function openDemoStorage(): void {
   mode = 'demo';
 }
 
-export async function openServerStorage(): Promise<void> {
+export async function openServerStorage(client: SupabaseClient, demo = false): Promise<void> {
+  server = client;
   tables = await fetchAll();
+  serverDemo = demo;
   mode = 'server';
 }
 
+// 서버에 저장하는 중이면 그 연결, 이 브라우저에만 저장하는 중이면 null
+export const currentServer = () => (mode === 'server' ? server : null);
+
 export function closeStorage(): void {
   mode = 'closed';
+  server = null;
+  serverDemo = false;
   tables = new Map();
   pending = new Map();
   window.clearTimeout(retryTimer);
@@ -80,7 +89,7 @@ export function closeStorage(): void {
 async function fetchAll(): Promise<Map<string, Rows>> {
   const result = new Map<string, Rows>();
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase!
+    const { data, error } = await server!
       .from(TABLE)
       .select('kind, id, data')
       .order('created_at')
@@ -122,7 +131,7 @@ export async function fetchNewEntries(): Promise<boolean> {
   const kinds = ['patient', 'meal', 'inbody']; // 환자를 먼저 받아야 누구의 기록인지 알 수 있음
   const found: { kind: string; id: string; json: string }[] = [];
   for (const kind of kinds) {
-    const list = await supabase!
+    const list = await server!
       .from(TABLE)
       .select('id')
       .eq('kind', kind)
@@ -131,7 +140,7 @@ export async function fetchNewEntries(): Promise<boolean> {
     if (list.error) throw list.error;
     const missing = list.data.map((row) => row.id as string).filter((id) => !tables.get(kind)?.has(id));
     if (missing.length === 0) continue;
-    const rows = await supabase!.from(TABLE).select('id, data').eq('kind', kind).in('id', missing);
+    const rows = await server!.from(TABLE).select('id, data').eq('kind', kind).in('id', missing);
     if (rows.error) throw rows.error;
     for (const row of rows.data) found.push({ kind, id: row.id, json: JSON.stringify(row.data) });
   }
@@ -151,11 +160,11 @@ async function sendChanges(changes: Change[]): Promise<void> {
   // 식단 사진처럼 큰 기록이 있어 나눠서 보냄
   for (let i = 0; i < upserts.length; i += 50) {
     const rows = upserts.slice(i, i + 50).map((c) => ({ kind: c.kind, id: c.id, data: JSON.parse(c.json!) }));
-    const { error } = await supabase!.from(TABLE).upsert(rows, { onConflict: 'owner,kind,id' });
+    const { error } = await server!.from(TABLE).upsert(rows, { onConflict: 'owner,kind,id' });
     if (error) throw error;
   }
   for (const c of changes.filter((x) => x.json === null)) {
-    const { error } = await supabase!.from(TABLE).delete().eq('kind', c.kind).eq('id', c.id);
+    const { error } = await server!.from(TABLE).delete().eq('kind', c.kind).eq('id', c.id);
     if (error) throw error;
   }
 }
@@ -206,6 +215,8 @@ export const clinicStorage = {
     if (mode === 'demo') return localStorage.getItem(name);
     if (name === SETTINGS_NAME) return tables.get('settings')?.get(name) ?? null;
     const rows = tables.get(LIST_KINDS[name]);
+    // 예시 계정을 서버에서 처음 여는 때: 전에 이 브라우저에 저장한 예시 기록이 있으면 이어서 씀
+    if (!rows && serverDemo) return localStorage.getItem(name);
     return `[${rows ? [...rows.values()].join(',') : ''}]`;
   },
 
@@ -251,9 +262,10 @@ export async function clearClinicRecords(): Promise<void> {
   }
   if (mode !== 'server') throw new Error('로그인이 필요합니다.');
   if (!(await flushChanges())) throw new Error('저장하지 못한 변경이 있어 초기화할 수 없습니다.');
-  const { error } = await supabase!.from(TABLE).delete().neq('id', '');
+  const { error } = await server!.from(TABLE).delete().neq('id', '');
   if (error) throw new Error('서버에 연결하지 못해 초기화하지 못했습니다. 다시 시도해 주세요.');
   tables = new Map();
+  if (serverDemo) DEMO_NAMES.forEach((name) => localStorage.removeItem(name));
 }
 
 // 저장이 끝나기 전에 창을 닫으려 하면 브라우저가 한 번 더 물어보게 함

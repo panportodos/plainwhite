@@ -1,5 +1,5 @@
 // 인바디 QR 화면이 부르는 기능: 한의원 확인, 종이 읽기, 저장
-// 서버 쪽: supabase/migrations/20261229090000_inbody_intake.sql, supabase/functions/inbody-photo
+// 서버 쪽: supabase/migrations/20261229100000_inbody_intake.sql, supabase/functions/inbody-photo
 
 import type { SheetReading } from '../../supabase/functions/inbody-photo/sheet';
 import { dashed, FIELDS, type FieldKey, type SheetForm } from '../lib/inbodySheet';
@@ -7,10 +7,11 @@ import { prepareSheet } from '../lib/mealPhotoAnalysis';
 import { toLocalDate } from '../lib/mealTime';
 import { createQrPatient, findPerson } from '../lib/qrPatient';
 import type { InbodyRecord } from '../lib/types';
-import { call, demoPatients } from '../meal/intake';
+import { call, demoPatients, isTrialQr } from '../meal/intake';
 
 export const deskCode = new URLSearchParams(window.location.search).get('c') ?? '';
-const isDemo = deskCode === 'demo';
+const isDemo = deskCode === 'demo'; // 서버 없이 이 브라우저에만 저장하는 예시 화면
+export const isTrial = isTrialQr;
 
 const ERROR_TEXT: Record<string, string> = {
   unknown_code: '지금은 쓰지 않는 QR입니다. 담백보감 설정에서 새 QR을 확인해 주세요.',

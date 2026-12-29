@@ -13,6 +13,8 @@ export interface Intake {
 }
 
 export const intakeCode = new URLSearchParams(window.location.search).get('c');
+// 예시 계정에서 만든 체험용 QR인지
+export const isTrialQr = new URLSearchParams(window.location.search).has('demo') || intakeCode === 'demo';
 export const createIntake = (code: string): Intake => (code === 'demo' ? demoIntake : serverIntake(code));
 
 // ---------- 실제 한의원 ----------
@@ -50,7 +52,7 @@ const serverIntake = (code: string): Intake => ({
 });
 
 // ---------- 예시 한의원 ----------
-// 예시 계정은 서버를 쓰지 않으므로, 이 브라우저에 있는 예시 환자에게 저장함 (src/lib/storage.ts와 같은 이름)
+// 예시 계정이 서버에 연결하지 못했을 때 쓰는 화면. 이 브라우저에 있는 예시 환자에게 저장함 (src/lib/storage.ts와 같은 이름)
 
 export const demoPatients = () => JSON.parse(localStorage.getItem('dambaek_patients') ?? '[]') as Patient[];
 

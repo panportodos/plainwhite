@@ -14,7 +14,7 @@ create table if not exists public.inbody_intake_links (
 alter table public.inbody_intake_links enable row level security;
 revoke all on public.inbody_intake_links from anon, authenticated;
 
--- 언제 사진을 읽고(photo) 저장했는지(save)만 적어 두고 횟수 제한에 씀. owner가 비어 있으면 예시 화면. 2일이 지나면 지움
+-- 언제 사진을 읽고(photo) 저장했는지(save)만 적어 두고 횟수 제한에 씀. owner가 비어 있으면 예시 계정. 2일이 지나면 지움
 create table if not exists public.inbody_intake_log (
   id bigint generated always as identity primary key,
   owner uuid references auth.users (id) on delete cascade,
@@ -53,18 +53,23 @@ returns text language sql stable security definer set search_path = '' as $$
 $$;
 
 -- 서버 기능(inbody-photo): 사진을 읽기 전에 QR 번호와 횟수 확인
--- 하루(24시간)에 한의원마다 100장, 예시 화면 모두 합해 50장, 전체 300장까지
+-- 하루(24시간)에 한의원마다 100장, 전체 300장까지.
+-- 예시 계정은 누구나 얼마든지 만들 수 있으므로 모두 합해 50장까지
 create or replace function public.take_inbody_photo_slot(p_code text)
 returns text language plpgsql security definer set search_path = '' as $$
 declare
   target uuid;
   since timestamptz := now() - interval '1 day';
   clinic_limit int := 100;
+  is_demo boolean := p_code is not distinct from 'demo';
 begin
-  if p_code is distinct from 'demo' then
-    select owner into target from public.inbody_intake_links where code = p_code;
+  if not is_demo then
+    select l.owner, coalesce(u.is_anonymous, false) into target, is_demo
+      from public.inbody_intake_links l join auth.users u on u.id = l.owner where l.code = p_code;
     if target is null then return 'unknown_code'; end if;
-  else
+  end if;
+  if is_demo then
+    target := null;
     clinic_limit := 50;
   end if;
   perform pg_advisory_xact_lock(hashtext('inbody_photo'));

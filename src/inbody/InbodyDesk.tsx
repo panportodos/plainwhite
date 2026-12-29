@@ -1,12 +1,13 @@
 // 데스크 직원용 화면: 인바디 종이 찍기 → 읽은 숫자 확인 → 저장 (대시보드에 바로 나타남)
 
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, Images } from 'lucide-react';
+import { Camera, Check, FileText, Images } from 'lucide-react';
 import type { SheetReading } from '../../supabase/functions/inbody-photo/sheet';
 import emblem from '../assets/emblem.svg';
 import { BigButton } from '../meal/BigButton';
 import { SheetReview } from './SheetReview';
-import { clinicName, readSheet, saveSheet } from './desk';
+import { clinicName, isTrial, readSheet, saveSheet } from './desk';
+import { drawSampleSheet } from './sampleSheet';
 
 interface Sheet {
   key: string;
@@ -41,6 +42,11 @@ export function InbodyDesk() {
           </div>
           <span className="ml-auto text-sm text-muted">{clinic}</span>
         </header>
+        {isTrial && (
+          <p className="mt-6 border border-apricot rounded-lg px-4 py-3 text-base text-ink">
+            체험용 화면입니다. 실제 환자의 종이는 올리지 마세요.
+          </p>
+        )}
         <main className="mt-8">
           {blocked ? (
             <p role="alert" className="text-lg font-bold text-pink">
@@ -82,13 +88,16 @@ function TakePhoto({ savedName, onRead }: { savedName: string; onRead: (sheet: S
   const cameraRef = useRef<HTMLInputElement>(null);
   const albumRef = useRef<HTMLInputElement>(null);
 
-  const read = async (input: HTMLInputElement) => {
+  const pick = (input: HTMLInputElement) => {
     const file = input.files?.[0];
     input.value = '';
-    if (!file) return;
+    if (file) void read(() => Promise.resolve(file));
+  };
+  const read = async (getFile: () => Promise<File>) => {
     setBusy(true);
     setError('');
     try {
+      const file = await getFile();
       const reading = await readSheet(file);
       onRead({ key: crypto.randomUUID(), photoUrl: URL.createObjectURL(file), reading });
     } catch (e) {
@@ -107,14 +116,19 @@ function TakePhoto({ savedName, onRead }: { savedName: string; onRead: (sheet: S
       <h1 className="text-2xl leading-snug text-ink">{savedName ? '다음 인바디 종이를 찍어 주세요' : '인바디 종이를 찍어 주세요'}</h1>
       <p className="text-base text-ink">종이 전체가 나오도록 밝은 곳에서 위에서 똑바로 찍어 주세요.</p>
 
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void read(e.target)} />
-      <input ref={albumRef} type="file" accept="image/*" className="hidden" onChange={(e) => void read(e.target)} />
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pick(e.target)} />
+      <input ref={albumRef} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target)} />
       <BigButton disabled={busy} onClick={() => cameraRef.current?.click()}>
         <Camera className="w-7 h-7 shrink-0" /> {busy ? '숫자를 읽는 중…' : '종이 찍기'}
       </BigButton>
       <BigButton plain disabled={busy} onClick={() => albumRef.current?.click()}>
         <Images className="w-7 h-7 shrink-0" /> 앨범에서 고르기
       </BigButton>
+      {isTrial && (
+        <BigButton plain disabled={busy} onClick={() => void read(drawSampleSheet)}>
+          <FileText className="w-7 h-7 shrink-0" /> 예시 종이로 해 보기
+        </BigButton>
+      )}
       {busy && (
         <p role="status" className="text-base text-ink">
           화면을 끄지 말고 기다려 주세요.

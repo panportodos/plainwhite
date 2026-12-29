@@ -2,8 +2,8 @@
 
 import { Link } from 'react-router-dom';
 import { Activity, ChevronRight, ExternalLink } from 'lucide-react';
-import { isDemoAccount } from '../lib/auth';
 import { ageGender } from '../lib/birth';
+import { currentServer } from '../lib/clinicStorage';
 import { demoIntakeUrl, type IntakeStatus } from '../lib/mealIntake';
 import type { NewInbody } from '../lib/newInbody';
 
@@ -80,7 +80,7 @@ export function NewInbodyCard({ items, status, onOpen }: {
         </ul>
       )}
 
-      {isDemoAccount() ? (
+      {!currentServer() ? (
         <a
           href={demoIntakeUrl('inbody')}
           target="_blank"

@@ -8,27 +8,39 @@ import type { MealRecord } from '../lib/types';
 import { MealIntake } from './MealIntake';
 import { SavedMealList } from './SavedMealList';
 import { TextSize } from './TextSize';
-import { intakeCode } from './intake';
+import { intakeCode, isTrialQr } from './intake';
 import { loadMeals, storeMeals } from './savedMeals';
 import { analyzeTrialPhoto } from './trialAnalysis';
 
 export function MealTrial() {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-[640px] mx-auto px-4 sm:px-6 py-6">
+    <div className="relative min-h-screen bg-white">
+      {intakeCode && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 overflow-hidden">
+          <span className="emboss -top-52 -right-28 h-80 w-80" />
+        </div>
+      )}
+      <div className="relative max-w-[640px] mx-auto px-5 sm:px-6 py-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img src={emblem} alt="" className="w-9 h-9" />
             <div className="flex flex-col">
               <span className="text-[10px] font-medium tracking-[0.18em] text-ink">PLAINWHITE</span>
-              <span className="text-lg leading-6 font-bold tracking-tight text-ink">담백보감</span>
+              <span className="text-[18px] leading-6 font-bold tracking-tight text-ink">담백보감</span>
             </div>
           </div>
           {intakeCode && <TextSize />}
         </header>
         <main className="mt-8">
           {intakeCode ? (
-            <MealIntake code={intakeCode} />
+            <>
+              {isTrialQr && (
+                <p className="mb-6 rounded-xl border border-border px-4 py-3 text-base text-ink">
+                  체험용 화면입니다. 실제 이름 대신 가상의 이름을 적어 주세요.
+                </p>
+              )}
+              <MealIntake code={intakeCode} />
+            </>
           ) : (
             <>
               <h1 className="text-2xl sm:text-3xl leading-snug text-ink">

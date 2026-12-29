@@ -22,3 +22,12 @@ export const supabase =
         },
       })
     : null;
+
+// 예시 계정용 연결. 둘러보는 브라우저마다 서버에 익명 계정이 하나씩 생겨서, 서로의 기록은 보이지 않음.
+// 만든 QR을 계속 쓸 수 있도록 탭을 닫아도 익명 계정을 기억함
+export const demoSupabase =
+  url && key
+    ? createClient(url, key, {
+        auth: { storage: window.localStorage, storageKey: 'dambaek_demo_auth', detectSessionInUrl: false },
+      })
+    : null;

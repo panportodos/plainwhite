@@ -40,7 +40,7 @@ const SCHEMA = {
   required: ['isSheet', 'name', 'birthDate', 'age', 'gender', 'height', 'testedAt', 'values'],
   properties: {
     isSheet: { type: 'boolean', description: '체성분 검사 결과지 사진이면 true' },
-    name: orNull('string', '환자 이름. ID 칸에 사람 이름이 적혀 있을 때만'),
+    name: orNull('string', '환자 이름. 이름 칸이나 ID 칸에 사람 이름이 적혀 있을 때만'),
     birthDate: orNull('string', '생년월일 YYYY-MM-DD'),
     age: orNull('number', '나이'),
     gender: { anyOf: [{ type: 'string', enum: ['남', '여'] }, { type: 'null' }] },
