@@ -73,14 +73,18 @@ export function saveInbodyRecord(record: InbodyRecord): void {
 // [임시] 모든 환자에게 시험용 랜덤 기록을 1건씩 붙임 (다시 누르면 이전 랜덤 기록을 교체)
 export function attachRandomInbodyRecords(): void {
   const real = getInbodyRecords().filter(r => !r.isRandom);
-  const random = getAllPatients().map(p => {
+  const records = [...real];
+  getAllPatients().forEach(p => {
     const latest = real
       .filter(r => r.patientId === p.id)
       .sort((a, b) => a.testedAt.localeCompare(b.testedAt))
       .at(-1);
-    return makeRandomInbodyRecord(p, latest);
+    const random = makeRandomInbodyRecord(p, latest);
+    // 같은 날 실제 검사가 있으면 랜덤 기록을 그 앞에 넣어, 실제 기록이 최신으로 보이게 함
+    const index = records.findIndex(r => r.patientId === p.id && r.testedAt >= random.testedAt);
+    records.splice(index >= 0 ? index : records.length, 0, random);
   });
-  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify([...real, ...random]));
+  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(records));
 }
 
 // [임시] 시험용 랜덤 기록만 모두 삭제 (실제 기록은 그대로)
