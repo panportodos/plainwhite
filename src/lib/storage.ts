@@ -5,7 +5,8 @@ import { isDemoAccount } from './auth';
 import { clinicStorage as localStorage } from './clinicStorage';
 import type { Patient, InbodyRecord, MealRecord, ScheduleItem } from './types';
 import { DEFAULT_ENGAGEMENT_SETTINGS, type EngagementSettings } from './engagement';
-import { MOCK_PATIENTS, MOCK_INBODY_RECORDS, MOCK_MEAL_RECORDS, MOCK_SCHEDULE } from './mockData';
+import { todayString } from './careList';
+import { createDemoData, refreshDemoDates } from './demoDates';
 
 const STORAGE_KEYS = {
   PATIENTS: 'dambaek_patients',
@@ -14,21 +15,35 @@ const STORAGE_KEYS = {
   SCHEDULE: 'dambaek_schedule',
 } as const;
 
+// 예시 환자의 날짜를 맞춘 날 (하루에 한 번만 맞추기 위한 기억)
+let demoDatesFor = '';
+
 // 초기 데이터 로드 (예시 환자는 예시 한의원 계정에만 넣음)
 function initStorage() {
   if (!isDemoAccount()) return;
-  if (!localStorage.getItem(STORAGE_KEYS.PATIENTS)) {
-    localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(MOCK_PATIENTS));
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.INBODY)) {
-    localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(MOCK_INBODY_RECORDS));
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.MEALS)) {
-    localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(MOCK_MEAL_RECORDS));
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.SCHEDULE)) {
-    localStorage.setItem(STORAGE_KEYS.SCHEDULE, JSON.stringify(MOCK_SCHEDULE));
-  }
+  const today = todayString();
+  const names = Object.values(STORAGE_KEYS);
+  if (demoDatesFor === today && names.every((name) => localStorage.getItem(name))) return;
+
+  const demo = createDemoData(today);
+  const read = <T,>(name: string, initial: T[]): T[] => {
+    const data = localStorage.getItem(name);
+    return data ? JSON.parse(data) : initial;
+  };
+  const data = refreshDemoDates(
+    {
+      patients: read(STORAGE_KEYS.PATIENTS, demo.patients),
+      inbody: read(STORAGE_KEYS.INBODY, demo.inbody),
+      meals: read(STORAGE_KEYS.MEALS, demo.meals),
+      schedule: read(STORAGE_KEYS.SCHEDULE, demo.schedule),
+    },
+    today
+  );
+  localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(data.patients));
+  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(data.inbody));
+  localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(data.meals));
+  localStorage.setItem(STORAGE_KEYS.SCHEDULE, JSON.stringify(data.schedule));
+  demoDatesFor = today;
 }
 
 // 환자 관련
@@ -100,7 +115,7 @@ export function getSchedule(): ScheduleItem[] {
 
 export function getTodaySchedule(): ScheduleItem[] {
   const schedule = getSchedule();
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayString();
   return schedule.filter(s => s.scheduledAt.startsWith(today));
 }
 

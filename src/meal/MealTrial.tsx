@@ -59,7 +59,7 @@ export function MealTrial() {
           )}
         </main>
         <footer className="mt-6 text-xs leading-relaxed text-muted">
-          저장한 식단은 지금 쓰는 기기의 브라우저에만 남고, 다른 사람은 볼 수 없습니다.
+          저장한 식단은 지금 쓰는 기기의 브라우저에만 남고, 서버에는 보관하지 않습니다.
           <br />
           AI가 사진을 보고 추정한 값이므로 실제와 다를 수 있으며, 진단이나 치료를 대신하지 않습니다.
         </footer>
