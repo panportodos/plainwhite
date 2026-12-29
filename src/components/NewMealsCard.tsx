@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import { Camera, ChevronRight, ExternalLink } from 'lucide-react';
 import { isDemoAccount } from '../lib/auth';
+import { needsConstitution } from '../lib/careList';
 import { DEMO_INTAKE_URL, type IntakeStatus } from '../lib/mealIntake';
 import type { NewMealGroup } from '../lib/newMeals';
 
@@ -54,7 +55,7 @@ export function NewMealsCard({ groups, status, onOpen }: {
                   <p className="text-base font-bold text-ink">
                     {group.patient.name}
                     <span className="ml-2 text-xs font-normal text-muted">{group.patient.age}세</span>
-                    {group.patient.registeredBy === 'qr' && !group.patient.constitution && (
+                    {needsConstitution(group.patient) && (
                       <span className="ml-2 text-xs font-medium text-apricot">새 환자</span>
                     )}
                   </p>

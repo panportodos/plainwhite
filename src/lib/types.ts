@@ -75,6 +75,7 @@ export interface Patient {
 
   // 한방 정보
   constitution: Constitution | ''; // 사상체질 (빈 값: 아직 진단 전)
+  constitutionSkipped?: boolean; // 원장님이 체질을 '선택 안함'으로 저장함 (constitution은 빈 값)
   productName: string; // 복용 제품명 (예: 단백환 지)
   adherenceRate: number; // 복용 순응도 %
   takingDays: number; // 복용 일수

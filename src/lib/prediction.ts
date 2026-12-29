@@ -110,13 +110,17 @@ export function predictMuscleGain(
   const myAge = getAgeBand(patient.age);
   const myBmi = getBmiBand(latest.bmi);
 
+  // 체질을 정하지 않은 환자끼리는 같은 체질로 보지 않음
+  const sameConstitution = (s: { patient: Patient }) =>
+    !!patient.constitution && s.patient.constitution === patient.constitution;
+
   // 비슷할수록 가중치 ↑ (체질 2점, 연령대 1.5점, BMI 구간 1.5점, 기본 1점)
   let wSum = 0;
   let rateSum = 0;
   for (const s of others) {
     const w =
       1 +
-      (s.patient.constitution === patient.constitution ? 2 : 0) +
+      (sameConstitution(s) ? 2 : 0) +
       (s.ageBand === myAge ? 1.5 : 0) +
       (s.bmiBand === myBmi ? 1.5 : 0);
     wSum += w;
@@ -128,7 +132,7 @@ export function predictMuscleGain(
   for (const s of others) {
     const w =
       1 +
-      (s.patient.constitution === patient.constitution ? 2 : 0) +
+      (sameConstitution(s) ? 2 : 0) +
       (s.ageBand === myAge ? 1.5 : 0) +
       (s.bmiBand === myBmi ? 1.5 : 0);
     varSum += w * (s.muscleRate - cohortRate) ** 2;
@@ -143,7 +147,7 @@ export function predictMuscleGain(
     : cohortRate;
 
   // 데이터가 적으면 범위를 넓게: 최소 ±0.3 kg/월, 표본 수가 적을수록 확대
-  const sameConstitutionSize = others.filter((s) => s.patient.constitution === patient.constitution).length;
+  const sameConstitutionSize = others.filter(sameConstitution).length;
   const smallSamplePenalty = 1 + 2 / Math.sqrt(Math.max(others.length, 1));
   const spread = Math.max(cohortSd, 0.3) * smallSamplePenalty;
 
@@ -175,7 +179,7 @@ export function predictMuscleGain(
     usedOwnTrend: !!ownSample,
     confidence,
     factors: [
-      { label: '체질', value: patient.constitution },
+      { label: '체질', value: patient.constitution || '미정' },
       { label: '연령대', value: myAge },
       { label: 'BMI', value: `${latest.bmi} · ${myBmi.split(' ')[0]}` },
       { label: '복용 순응도', value: `${patient.adherenceRate}%` },

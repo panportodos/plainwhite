@@ -1,15 +1,15 @@
 // 신규 환자 등록: 입력값 검사와 환자 데이터 만들기
 
-import type { Constitution, Patient } from './types';
+import type { Patient } from './types';
 import { ageOn, isBirthDate } from './birth.ts';
-import { CONSTITUTION_MAP } from './constants.ts';
+import { constitutionFields, type ConstitutionChoice } from './constants.ts';
 
 export interface NewPatientForm {
   name: string;
   chartNumber: string;
   gender: '남' | '여' | '';
   birthDate: string; // YYYY-MM-DD
-  constitution: Constitution | '';
+  constitution: ConstitutionChoice | '';
   height: string;
   weight: string;
 }
@@ -58,7 +58,6 @@ export function validateNewPatient(form: NewPatientForm, patients: Patient[]): N
 
 // 검사를 통과한 입력값으로 환자 데이터를 만듦. 아직 측정하지 않은 값은 0, 검사일은 빈 값
 export function createPatient(form: NewPatientForm): Patient {
-  const constitution = form.constitution as Constitution;
   const height = Number(form.height);
   const weight = Number(form.weight);
 
@@ -73,8 +72,7 @@ export function createPatient(form: NewPatientForm): Patient {
     height,
     weight,
     bmi: Math.round((weight / (height / 100) ** 2) * 10) / 10,
-    constitution,
-    productName: CONSTITUTION_MAP[constitution].productName,
+    ...constitutionFields(form.constitution as ConstitutionChoice),
     adherenceRate: 0,
     takingDays: 0,
     status: '신규',

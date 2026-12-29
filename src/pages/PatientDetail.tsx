@@ -1,6 +1,7 @@
 // 환자 상세 / 정밀 분석 페이지
 
 import { ageGender } from '../lib/birth';
+import { needsConstitution } from '../lib/careList';
 import { QrPatientCard } from '../components/QrPatientCard';
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -153,7 +154,7 @@ export function PatientDetail() {
           </div>
         )}
 
-        {patient.registeredBy === 'qr' && (!patient.constitution || !patient.gender) && (
+        {(needsConstitution(patient) || (patient.registeredBy === 'qr' && !patient.gender)) && (
           <QrPatientCard key={patient.id} patient={patient} onSaved={() => setSavedVersion((v) => v + 1)} />
         )}
 
