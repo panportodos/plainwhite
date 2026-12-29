@@ -7,25 +7,25 @@ export const CONSTITUTION_MAP = {
   태음인: {
     hanja: '地' as ConstitutionHanja,
     productName: '단백환 지',
-    color: '#7A6A3C', // 대지색/녹갈
+    color: '#8C7443', // 대지색/녹갈
     description: '소화·대사 더딤, 고단백 저지방 권장',
   },
   소음인: {
     hanja: '水' as ConstitutionHanja,
     productName: '단백환 수',
-    color: '#3C6E9E', // 물색/청
+    color: '#3E6C92', // 물색/청
     description: '소화 약함, 따뜻하고 소화 쉬운 단백',
   },
   소양인: {
     hanja: '火' as ConstitutionHanja,
     productName: '단백환 화',
-    color: '#D85A30', // 불색/주황
+    color: '#B0452C', // 불색/주황
     description: '열 많음, 담백·서늘한 성질 권장',
   },
   태양인: {
     hanja: '風' as ConstitutionHanja,
     productName: '단백환 풍',
-    color: '#6F8F5C', // 바람색/연녹
+    color: '#7C9A66', // 바람색/연녹
     description: '드묾, 담백·가벼운 단백 위주',
   },
 } as const;
@@ -40,27 +40,27 @@ export const HANJA_TO_CONSTITUTION: Record<ConstitutionHanja, Constitution> = {
 
 // 식이 매트릭스 색상
 export const DIET_COLORS = {
-  animalProtein: '#D85A30', // 동물성 단백질 (주황)
-  plantProtein: '#1D9E75', // 식물성 단백질 (녹청)
-  carbs: '#D4537E', // 탄수화물 (핑크)
-  fat: '#639922', // 지방 (녹색)
+  animalProtein: '#BC5637', // 동물성 단백질 (주황)
+  plantProtein: '#3E8E72', // 식물성 단백질 (녹청)
+  carbs: '#D09A5E', // 탄수화물 (곡물색)
+  fat: '#8A6A9A', // 지방 (보라)
 } as const;
 
 // 상태별 색상/스타일
 export const STATUS_STYLES = {
   복용중: {
-    bg: '#F7F5F0',
-    text: '#5A3A22',
+    bg: '#EFE6E1',
+    text: '#4A2C1E',
     label: '복용중',
   },
   신규: {
-    bg: '#E5E7EB',
-    text: '#6B7280',
+    bg: '#2E1A12',
+    text: '#FFFFFF',
     label: '신규',
   },
   중단: {
-    bg: '#F3F4F6',
-    text: '#9CA3AF',
+    bg: '#F5F1F0',
+    text: '#766660',
     label: '중단',
   },
 } as const;

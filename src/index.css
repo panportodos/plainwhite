@@ -1,52 +1,61 @@
 @import "tailwindcss";
 
-/* 담백보감 커스텀 색상 */
+/* 담백보감 커스텀 색상
+   동글단백 패키지(흰 상자·먹갈색 글씨·돋을새김 원)를 기준으로 맞춘 값.
+   navy·apricot·pink 는 예전 이름만 남은 것이고, 실제 색은 아래 설명을 따름 */
 @theme {
   /* 브랜드 색상 */
-  --color-navy: #1B2A4A;
-  --color-apricot: #E8A878;
-  --color-apricot-ink: #5A3A22;
-  --color-pink: #D4537E;
+  --color-navy: #2E1A12; /* 먹갈색: 버튼·강조 */
+  --color-apricot: #B97A4C; /* 볶은 콩색: 그래프·막대·옅은 배경 */
+  --text-color-apricot: #8F5630; /* 같은 색의 글자용 (흰 바탕에서 읽히도록 진하게) */
+  --color-apricot-ink: #4A2C1E;
+  --color-pink: #B23A48; /* 붉은색: 주의·감소 */
+  --color-standard: #6E9160; /* 그래프의 표준값 선 */
   --color-hanja-red: #A0341E;
 
   /* 배경 및 표면 */
-  --color-border: #ECE9E2;
-  --color-surface: #F7F5F0;
+  --color-border: #ECE8E6;
+  --color-surface: #F6F4F3; /* 막대 빈칸·마우스 올렸을 때 */
+  --color-canvas: #FFFFFF; /* 화면 바탕: 순백 */
 
   /* 텍스트 */
-  --color-ink: #2C2C2A;
-  --color-muted: #A89B76;
+  --color-ink: #2E1A12;
+  --color-muted: #766660;
+
+  /* 증가·감소 표시 */
+  --color-green-600: #2F7A5F;
+  --color-red-600: #B23A48;
 
   /* 체질 테마색 */
-  --color-constitution-earth: #7A6A3C;
-  --color-constitution-water: #3C6E9E;
-  --color-constitution-fire: #D85A30;
-  --color-constitution-wind: #6F8F5C;
+  --color-constitution-earth: #8C7443;
+  --color-constitution-water: #3E6C92;
+  --color-constitution-fire: #B0452C;
+  --color-constitution-wind: #7C9A66;
 
   /* 식이 매트릭스 색상 */
-  --color-diet-animal: #D85A30;
-  --color-diet-plant: #1D9E75;
-  --color-diet-carbs: #D4537E;
-  --color-diet-fat: #639922;
-  --color-diet-good: #1D9E75;
-  --color-diet-caution: #D4537E;
+  --color-diet-animal: #BC5637;
+  --color-diet-plant: #3E8E72;
+  --color-diet-carbs: #D09A5E;
+  --color-diet-fat: #8A6A9A;
+  --color-diet-good: #2F7A5F;
+  --color-diet-caution: #B23A48;
 
   /* 라운드 */
-  --radius-card: 12px;
-  --radius-inner: 8px;
+  --radius-card: 16px;
+  --radius-inner: 10px;
+  --radius-lg: 10px;
 }
 
 /* 담백보감 기본 스타일 */
 body {
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #FFFFFF;
-  color: #2C2C2A;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 * {
@@ -57,6 +66,70 @@ body {
 body {
   word-break: keep-all;
   overflow-wrap: break-word;
+}
+
+/* 입력칸은 바탕색 위에서도 흰색으로 */
+@layer base {
+  input,
+  select,
+  textarea {
+    background-color: #FFFFFF;
+  }
+}
+
+/* 제목은 패키지의 "동글단백" 글씨처럼 굵고 촘촘하게 */
+h1,
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* 패키지의 돋을새김 원: 색 없이 빛과 그림자로만 보이는 큰 원 */
+.emboss {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #FFFFFF;
+  box-shadow: 0 0 28px rgb(46 26 18 / 0.09), 0 0 2px rgb(46 26 18 / 0.08);
+}
+
+/* 흰 바탕 위의 흰 카드: 색 대신 얇은 선과 옅은 그림자로 구분 */
+.rounded-card {
+  box-shadow: 0 1px 2px rgb(46 26 18 / 0.03), 0 14px 32px -20px rgb(46 26 18 / 0.16);
+}
+
+/* 회색으로 채우던 바탕·작은 칸·표 머리글도 흰색으로 */
+.min-h-screen.bg-surface,
+thead.bg-surface {
+  background-color: #FFFFFF;
+}
+
+.bg-surface.rounded-inner,
+.bg-surface.rounded-lg,
+.bg-surface.rounded-card {
+  background-color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+/* 살구색으로 채우던 안내 상자도 흰색으로 */
+.bg-apricot\/10.rounded-lg {
+  background-color: #FFFFFF;
+}
+
+/* 숫자 폭을 맞춰 표와 카드의 숫자가 가지런하게 보이도록 */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 그래프: 세로 눈금선과 축 선을 없애고 가로선만 옅게 */
+.recharts-cartesian-grid-vertical,
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  display: none;
+}
+
+.recharts-cartesian-grid-horizontal line {
+  stroke-dasharray: none;
 }
 
 /* 휴대폰에서 입력칸을 누를 때 화면이 확대되지 않도록 글자를 16px로 */
@@ -75,14 +148,21 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F7F5F0;
+  background: var(--color-surface);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #A89B76;
+  background: #C9BBB5;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8A7D5E;
+  background: #A39089;
+}
+
+/* 입력칸은 누를 곳이 분명하도록 카드보다 진한 테두리 */
+input,
+select,
+textarea {
+  border-color: #D5CCC8;
 }

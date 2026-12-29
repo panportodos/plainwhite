@@ -145,7 +145,7 @@ export function Engagement() {
                         <td className="py-3">
                           <span
                             className={`inline-flex w-7 h-7 rounded-full items-center justify-center text-xs font-medium ${
-                              i === 0 ? 'bg-apricot text-apricot-ink' : i < 3 ? 'bg-surface text-apricot-ink' : 'text-muted'
+                              i === 0 ? 'bg-navy text-white' : i < 3 ? 'bg-surface text-apricot-ink' : 'text-muted'
                             }`}
                           >
                             {i + 1}
@@ -313,7 +313,7 @@ export function Engagement() {
                           </div>
                         </div>
                         {post.needsDoctorReply && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-apricot text-apricot-ink">원장 답변 필요</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-apricot/25 text-apricot-ink">원장 답변 필요</span>
                         )}
                       </div>
                       <p className="text-sm text-ink mb-3">{post.content}</p>

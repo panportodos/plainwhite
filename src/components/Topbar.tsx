@@ -14,7 +14,7 @@ export function Topbar({ title, subtitle, actions }: TopbarProps) {
   const doctor = `${account?.doctorName ?? ''} 원장`;
 
   return (
-    <div className="bg-white border-b border-border px-4 sm:px-8 py-4">
+    <div className="px-4 sm:px-8 pt-4 pb-2 sm:pt-6">
       {/* 상단 라인: 한의원명·원장 / 알림·유저 */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2 text-xs text-muted">
@@ -58,9 +58,11 @@ export function Topbar({ title, subtitle, actions }: TopbarProps) {
       {/* 페이지 제목 라인 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-medium text-ink">{title}</h1>
+          <h1 className="text-2xl sm:text-3xl text-ink">{title}</h1>
+          {/* 패키지의 제품명 아래 짧은 선 */}
+          <span aria-hidden="true" className="block w-5 h-0.5 bg-navy mt-2.5 mb-2" />
           {subtitle && (
-            <p className="text-sm text-muted mt-1">{subtitle}</p>
+            <p className="text-sm text-muted">{subtitle}</p>
           )}
         </div>
         {actions && <div>{actions}</div>}
