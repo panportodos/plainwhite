@@ -6,12 +6,13 @@ import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Topbar } from '../components/Topbar';
 import { ConstitutionBadge } from '../components/ConstitutionBadge';
-import { getPatientById, getInbodyRecords, getAllPatients, getAllInbodyRecords } from '../lib/storage';
+import { deleteInbodyRecord, getPatientById, getInbodyRecords, getAllPatients, getAllInbodyRecords } from '../lib/storage';
+import type { InbodyRecord } from '../lib/types';
 import { MusclePredictionCard } from '../components/MusclePredictionCard';
 import { DIET_COLORS } from '../lib/constants';
 import { hasAdherenceRecord, hasDietPattern } from '../lib/newPatient';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { ChevronDown, Activity, Utensils, Check } from 'lucide-react';
+import { ChevronDown, Activity, Utensils, Check, Trash2 } from 'lucide-react';
 
 export function PatientDetail() {
   const { id } = useParams<{ id: string }>();
@@ -27,7 +28,10 @@ export function PatientDetail() {
     void savedVersion;
     return getPatientById(id!);
   }, [id, savedVersion]);
-  const inbodyRecords = useMemo(() => getInbodyRecords(id), [id]);
+  const inbodyRecords = useMemo(() => {
+    void savedVersion;
+    return getInbodyRecords(id);
+  }, [id, savedVersion]);
   const allPatients = useMemo(() => getAllPatients(), []);
   const allInbodyRecords = useMemo(() => getAllInbodyRecords(), []);
 
@@ -47,6 +51,15 @@ export function PatientDetail() {
       </div>
     );
   }
+
+  // 잘못 올린 검사 지우기 (숫자를 잘못 읽었거나 다른 환자의 종이인 경우)
+  const removeRecord = (record: InbodyRecord) => {
+    const day = new Date(record.testedAt).toLocaleDateString('ko-KR');
+    if (!window.confirm(`${patient.name} 님의 ${day} 인바디 검사를 지울까요? 되돌릴 수 없습니다.`)) return;
+    deleteInbodyRecord(record.id);
+    setSelectedRecordIndex(null);
+    setSavedVersion((v) => v + 1);
+  };
 
   // 체성분 추이 데이터 (여러 수치)
   const biaTrendData = inbodyRecords.map((record, idx) => {
@@ -330,6 +343,15 @@ export function PatientDetail() {
             <div className="flex items-center gap-2 mb-4">
               <Activity size={18} className="text-navy" />
               <h2 className="text-lg font-medium text-ink">BIA 체성분 데이터</h2>
+              {currentRecord && (
+                <button
+                  type="button"
+                  onClick={() => removeRecord(currentRecord)}
+                  className="ml-auto flex items-center gap-1 text-xs text-muted hover:text-pink"
+                >
+                  <Trash2 size={14} /> 이 검사 지우기
+                </button>
+              )}
             </div>
             {currentRecord ? (
               <div className="grid grid-cols-2 gap-4">
@@ -354,19 +376,19 @@ export function PatientDetail() {
                 <div className="bg-surface rounded-inner p-3">
                   <div className="text-xs text-muted mb-1">기초대사량</div>
                   <div className="text-base font-medium text-ink">
-                    {currentRecord.bmr} kcal
+                    {currentRecord.bmr ? `${currentRecord.bmr} kcal` : '-'}
                   </div>
                 </div>
                 <div className="bg-surface rounded-inner p-3">
                   <div className="text-xs text-muted mb-1">체수분</div>
                   <div className="text-base font-medium text-ink">
-                    {currentRecord.bodyWater} L
+                    {currentRecord.bodyWater ? `${currentRecord.bodyWater} L` : '-'}
                   </div>
                 </div>
                 <div className="bg-surface rounded-inner p-3">
                   <div className="text-xs text-muted mb-1">내장지방</div>
                   <div className="text-base font-medium text-ink">
-                    {currentRecord.visceralFat}
+                    {currentRecord.visceralFat || '-'}
                   </div>
                 </div>
               </div>

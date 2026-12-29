@@ -123,12 +123,12 @@ export async function refreshFromServer(): Promise<boolean> {
   }
 }
 
-// 환자가 QR로 방금 입력한 식단과 새 환자만 가져옴. 새로 온 것이 있으면 true
+// QR 화면에서 방금 입력한 식단, 인바디와 새 환자만 가져옴. 새로 온 것이 있으면 true
 // 번호만 먼저 받고 처음 보는 기록만 내용을 받음 (사진이 커서)
 export async function fetchNewEntries(): Promise<boolean> {
   if (mode !== 'server') return false;
   const before = edits;
-  const kinds = ['patient', 'meal']; // 환자를 먼저 받아야 누구의 식단인지 알 수 있음
+  const kinds = ['patient', 'meal', 'inbody']; // 환자를 먼저 받아야 누구의 기록인지 알 수 있음
   const found: { kind: string; id: string; json: string }[] = [];
   for (const kind of kinds) {
     const list = await server!

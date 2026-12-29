@@ -8,6 +8,7 @@ import { DEFAULT_ENGAGEMENT_SETTINGS, type EngagementSettings } from './engageme
 import { ageOn } from './birth';
 import { todayString } from './careList';
 import { createDemoData, refreshDemoDates } from './demoDates';
+import { withLatestInbody } from './latestInbody';
 
 const STORAGE_KEYS = {
   PATIENTS: 'dambaek_patients',
@@ -53,7 +54,11 @@ export function getAllPatients(): Patient[] {
   const data = localStorage.getItem(STORAGE_KEYS.PATIENTS);
   const patients: Patient[] = data ? JSON.parse(data) : [];
   const today = todayString();
-  return patients.map(p => (p.birthDate ? { ...p, age: ageOn(p.birthDate, today) } : p));
+  const records = new Map<string, InbodyRecord[]>();
+  for (const r of getInbodyRecords()) records.set(r.patientId, [...(records.get(r.patientId) ?? []), r]);
+  return patients.map(p =>
+    withLatestInbody(p.birthDate ? { ...p, age: ageOn(p.birthDate, today) } : p, records.get(p.id) ?? [])
+  );
 }
 
 export function getPatientById(id: string): Patient | undefined {
@@ -81,11 +86,12 @@ export function deletePatient(id: string): void {
   localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(getAllPatients().filter(p => p.id !== id)));
 }
 
-// 인바디 기록 관련
+// 인바디 기록 관련 (항상 검사일이 오래된 순서로 돌려줌 → 마지막이 최신 기록)
 export function getInbodyRecords(patientId?: string): InbodyRecord[] {
   initStorage();
   const data = localStorage.getItem(STORAGE_KEYS.INBODY);
   const records: InbodyRecord[] = data ? JSON.parse(data) : [];
+  records.sort((a, b) => a.testedAt.localeCompare(b.testedAt));
   return patientId ? records.filter(r => r.patientId === patientId) : records;
 }
 
@@ -94,9 +100,18 @@ export function getAllInbodyRecords(): InbodyRecord[] {
 }
 
 export function saveInbodyRecord(record: InbodyRecord): void {
-  const records = getInbodyRecords();
-  records.push(record);
+  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify([...getInbodyRecords(), record]));
+}
+
+// 데스크에서 올린 검사를 원장님이 열어 봄 (대시보드의 '새로 입력된 인바디'에서 빠짐)
+export function markInbodySeen(id: string): void {
+  const seenAt = new Date().toISOString();
+  const records = getInbodyRecords().map(r => (r.id === id ? { ...r, seenAt } : r));
   localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(records));
+}
+
+export function deleteInbodyRecord(id: string): void {
+  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(getInbodyRecords().filter(r => r.id !== id)));
 }
 
 // 식단 기록 관련

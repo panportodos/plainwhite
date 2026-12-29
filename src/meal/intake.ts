@@ -28,7 +28,7 @@ const ERROR_TEXT: Record<string, string> = {
   bad_person: '이름, 생년월일, 키, 몸무게를 다시 확인해 주세요.',
 };
 
-async function call<T>(name: string, args: object): Promise<T> {
+export async function call<T>(name: string, args: object, errorText = ERROR_TEXT): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${URL_BASE}/${name}`, {
@@ -40,7 +40,7 @@ async function call<T>(name: string, args: object): Promise<T> {
     throw new Error('인터넷 연결을 확인해 주세요.', { cause: error });
   }
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(ERROR_TEXT[body?.message] ?? '잘 되지 않았습니다. 다시 눌러 주세요.');
+  if (!response.ok) throw new Error(errorText[body?.message] ?? '잘 되지 않았습니다. 다시 눌러 주세요.');
   return body as T;
 }
 
@@ -54,7 +54,7 @@ const serverIntake = (code: string): Intake => ({
 // ---------- 예시 한의원 ----------
 // 예시 계정이 서버에 연결하지 못했을 때 쓰는 화면. 이 브라우저에 있는 예시 환자에게 저장함 (src/lib/storage.ts와 같은 이름)
 
-const demoPatients = () => JSON.parse(localStorage.getItem('dambaek_patients') ?? '[]') as Patient[];
+export const demoPatients = () => JSON.parse(localStorage.getItem('dambaek_patients') ?? '[]') as Patient[];
 
 const demoIntake: Intake = {
   clinicName: async () => {
