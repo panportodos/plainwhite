@@ -53,7 +53,10 @@ export function NewMealsCard({ groups, status, onOpen }: {
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-bold text-ink">
                     {group.patient.name}
-                    <span className="ml-2 text-xs font-normal text-muted">차트번호 {group.patient.chartNumber}</span>
+                    <span className="ml-2 text-xs font-normal text-muted">{group.patient.age}세</span>
+                    {group.patient.registeredBy === 'qr' && !group.patient.constitution && (
+                      <span className="ml-2 text-xs font-medium text-apricot">새 환자</span>
+                    )}
                   </p>
                   <p className="mt-0.5 text-sm text-ink">
                     {monthDay(group.date)} {[...new Set(group.meals.map((m) => m.mealType))].join(', ')}
@@ -81,7 +84,7 @@ export function NewMealsCard({ groups, status, onOpen }: {
         </a>
       ) : (
         <Link to="/settings?tab=intake" className="mt-1 inline-block text-sm text-ink underline">
-          데스크용 QR 보기
+          식단 분석 QR 보기
         </Link>
       )}
     </section>

@@ -80,7 +80,7 @@ export function DietManagement() {
   // 하루 단백질 목표량 (대시보드의 섭취 부족 목록과 같은 계산)
   const proteinTarget = useMemo(() => (patient ? getProteinTarget(patient) : 0), [patient]);
 
-  if (!patient || !dietGuide) {
+  if (!patient) {
     return <div className="p-8 text-muted">환자를 찾을 수 없습니다.</div>;
   }
 
@@ -119,6 +119,12 @@ export function DietManagement() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
           {/* 왼쪽: 체질별 식이 가이드 */}
           <div className="space-y-6">
+            {!dietGuide ? (
+              <p className="bg-white rounded-card border border-border p-4 sm:p-6 text-sm text-muted">
+                체질을 정하면 체질에 맞는 식이 원칙이 나옵니다.
+              </p>
+            ) : (
+              <>
             {/* 식이 원칙 */}
             <div className="bg-white rounded-card border border-border p-4 sm:p-6">
               <h2 className="text-lg font-bold text-ink mb-4">
@@ -164,6 +170,8 @@ export function DietManagement() {
                 ))}
               </div>
             </div>
+              </>
+            )}
           </div>
 
           {/* 오른쪽: 오늘의 식단 기록 (휴대폰에서는 먼저 보이도록 위로) */}
@@ -342,7 +350,9 @@ function MealRecordCard({ record, onDelete }: { record: MealRecord; onDelete: ()
             {(record.people ?? 1) > 1 && (
               <span className="text-xs text-muted">{record.people}명 식사</span>
             )}
-            {record.registeredAt && <span className="text-xs text-muted">환자 입력</span>}
+            {record.registeredAt && <span className="text-xs text-muted">
+                환자 입력{record.reported && ` (${record.reported.height}cm, ${record.reported.weight}kg)`}
+              </span>}
             {record.source === 'ai-photo' && (
               <span className="flex items-center gap-1 text-[11px] text-apricot">
                 <Sparkles size={11} /> AI 추정

@@ -42,7 +42,7 @@ export function Analytics() {
     };
 
     allPatients.forEach((p) => {
-      counts[p.constitution]++;
+      if (p.constitution) counts[p.constitution]++;
     });
 
     return Object.entries(counts).map(([constitution, count]) => ({
@@ -80,6 +80,7 @@ export function Analytics() {
     };
 
     allPatients.forEach((p) => {
+      if (!p.constitution) return;
       data[p.constitution].sum += p.proteinChange;
       data[p.constitution].count++;
     });

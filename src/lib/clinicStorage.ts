@@ -114,27 +114,34 @@ export async function refreshFromServer(): Promise<boolean> {
   }
 }
 
-// 환자가 QR로 방금 입력한 식단만 가져옴. 새로 온 것이 있으면 true
-// 번호만 먼저 받고 처음 보는 식단만 내용을 받음 (사진이 커서)
-export async function fetchNewMeals(): Promise<boolean> {
+// 환자가 QR로 방금 입력한 식단과 새 환자만 가져옴. 새로 온 것이 있으면 true
+// 번호만 먼저 받고 처음 보는 기록만 내용을 받음 (사진이 커서)
+export async function fetchNewEntries(): Promise<boolean> {
   if (mode !== 'server') return false;
   const before = edits;
-  const list = await supabase!
-    .from(TABLE)
-    .select('id')
-    .eq('kind', 'meal')
-    .order('created_at', { ascending: false })
-    .limit(100);
-  if (list.error) throw list.error;
-  const missing = list.data.map((row) => row.id as string).filter((id) => !tables.get('meal')?.has(id));
-  if (missing.length === 0) return false;
-  const rows = await supabase!.from(TABLE).select('id, data').eq('kind', 'meal').in('id', missing);
-  if (rows.error) throw rows.error;
+  const kinds = ['patient', 'meal']; // 환자를 먼저 받아야 누구의 식단인지 알 수 있음
+  const found: { kind: string; id: string; json: string }[] = [];
+  for (const kind of kinds) {
+    const list = await supabase!
+      .from(TABLE)
+      .select('id')
+      .eq('kind', kind)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (list.error) throw list.error;
+    const missing = list.data.map((row) => row.id as string).filter((id) => !tables.get(kind)?.has(id));
+    if (missing.length === 0) continue;
+    const rows = await supabase!.from(TABLE).select('id, data').eq('kind', kind).in('id', missing);
+    if (rows.error) throw rows.error;
+    for (const row of rows.data) found.push({ kind, id: row.id, json: JSON.stringify(row.data) });
+  }
   // 받는 사이에 이 화면에서 지운 기록이 되살아나지 않도록, 바뀐 것이 있으면 다음 확인 때 다시 받음
   if (mode !== 'server' || edits !== before) return false;
-  if (!tables.has('meal')) tables.set('meal', new Map());
-  for (const row of rows.data) tables.get('meal')!.set(row.id, JSON.stringify(row.data));
-  return rows.data.length > 0;
+  for (const { kind, id, json } of found) {
+    if (!tables.has(kind)) tables.set(kind, new Map());
+    tables.get(kind)!.set(id, json);
+  }
+  return found.length > 0;
 }
 
 // ---------- 서버에 저장 ----------

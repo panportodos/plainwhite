@@ -1,4 +1,4 @@
-// 어르신용 사진 넣기: 사진을 고르고 "등록하기"를 누르면 분석과 저장을 한 번에 함
+// 어르신용 사진 넣기: 사진을 고르고 "식단 분석하기"를 누르면 분석과 저장을 한 번에 함
 
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Images } from 'lucide-react';
@@ -39,7 +39,7 @@ function dateOptions(chosen: string): { value: string; label: string }[] {
 
 export function MealPhotos({ register, onDone }: {
   register: (meals: IntakeMeal[]) => Promise<void>;
-  onDone: () => void;
+  onDone: (meals: IntakeMeal[]) => void;
 }) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [busy, setBusy] = useState(false);
@@ -85,6 +85,7 @@ export function MealPhotos({ register, onDone }: {
       const analysis = await analyzeTrialPhoto(photo.file, photo.people);
       if (!analysis.isFood) return { ...photo, error: '음식이 보이지 않습니다. 이 사진을 빼 주세요.' };
       const meal: IntakeMeal = {
+        key: photo.id,
         recordedAt: mealDateTime(photo.date, photo.mealType),
         mealType: photo.mealType,
         foodName: analysis.mealName,
@@ -110,16 +111,19 @@ export function MealPhotos({ register, onDone }: {
     setPhotos(results);
     if (results.every((p) => p.meal)) {
       try {
-        await register(
-          results.map((p) => ({ ...p.meal!, mealType: p.mealType, recordedAt: mealDateTime(p.date, p.mealType) })),
-        );
-        onDone();
+        const meals = results.map((p) => ({
+          ...p.meal!,
+          mealType: p.mealType,
+          recordedAt: mealDateTime(p.date, p.mealType),
+        }));
+        await register(meals);
+        onDone(meals);
         return;
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
     } else {
-      setError('등록하지 못한 사진이 있습니다. 위에서 확인해 주세요.');
+      setError('분석하지 못한 사진이 있습니다. 위에서 확인해 주세요.');
     }
     setBusy(false);
   };
@@ -202,7 +206,7 @@ export function MealPhotos({ register, onDone }: {
       )}
       {photos.length > 0 && (
         <BigButton disabled={busy} onClick={() => void submit()}>
-          {busy ? '등록하는 중…' : '식단 등록하기'}
+          {busy ? '분석하는 중…' : '식단 분석하기'}
         </BigButton>
       )}
       {busy && (

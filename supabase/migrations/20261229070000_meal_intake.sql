@@ -1,19 +1,21 @@
--- 환자가 데스크의 QR로 식단을 입력하면 그 환자의 차트(clinic_records)에 바로 저장하는 기능
+-- 환자가 한의원 QR로 이름, 생년월일, 키, 몸무게와 식단을 입력하면 그 환자의 기록(clinic_records)에 바로 저장하는 기능
 --
--- 환자는 로그인하지 않으므로 표를 직접 읽거나 쓸 수 없고, 아래 함수만 쓸 수 있음.
+-- 환자는 로그인하지 않으므로 표를 직접 읽거나 쓸 수 없고, 아래 두 함수만 쓸 수 있음.
 --   1. meal_intake_clinic   QR 번호 → 한의원 이름
---   2. find_intake_patient  차트번호 → 일부를 가린 이름(김○서)과 접수표
---   3. register_meals       접수표 + 식단 → 그 환자의 식단 기록으로 저장
+--   2. register_meals       입력한 사람 + 식단 → 저장 (정보만 적은 때에는 식단 없이 불러 환자만 등록)
+-- 이미 등록된 환자인지는 어떤 경우에도 알려 주지 않음 (모르는 사람이 환자를 알아낼 수 없도록).
 -- 여러 번 실행해도 괜찮음.
 
--- 전에 안내한 접수번호 방식(20261229050000)을 실행했다면 정리. 실제로 쓰인 적은 없음
+-- 전에 안내한 접수번호 방식과 차트번호 방식의 SQL을 실행했다면 정리. 둘 다 실제로 쓰인 적은 없음
+drop function if exists public.send_meals(text, text, jsonb);
+drop function if exists public.find_intake_patient(text, text);
+drop function if exists public.register_meals(text, uuid, jsonb);
+drop function if exists public.chart_digits(text);
+drop table if exists public.meal_submissions;
+drop table if exists public.meal_intake_tickets;
 do $$ begin
-  if to_regclass('public.meal_submissions') is not null then
-    execute 'drop function if exists public.send_meals(text, text, jsonb)';
-    execute 'drop table public.meal_submissions';
-    if to_regclass('cron.job') is not null then
-      execute 'select cron.unschedule(jobid) from cron.job where jobname = ''delete-old-meal-submissions''';
-    end if;
+  if to_regclass('cron.job') is not null then
+    execute 'select cron.unschedule(jobid) from cron.job where jobname = ''delete-old-meal-submissions''';
   end if;
 end $$;
 
@@ -26,18 +28,16 @@ create table if not exists public.meal_intake_links (
 alter table public.meal_intake_links enable row level security;
 revoke all on public.meal_intake_links from anon, authenticated;
 
--- 접수표: 이름을 확인한 뒤 2시간 동안 식단을 넣을 수 있음.
--- 없는 차트번호를 넣은 시도도 patient_id를 비워 적어 두고, 번호를 마구 넣어 보는 것을 막는 데 씀
-create table if not exists public.meal_intake_tickets (
-  id uuid primary key default gen_random_uuid(),
+-- 언제 몇 건이 들어왔는지만 적어 두고, 장난으로 기록을 채우는 것을 막는 데 씀. 2시간이 지나면 지움
+create table if not exists public.meal_intake_log (
+  id bigint generated always as identity primary key,
   owner uuid not null references auth.users (id) on delete cascade,
-  patient_id text,
-  meals int not null default 0,
+  meals int not null,
   created_at timestamptz not null default now()
 );
-create index if not exists meal_intake_tickets_owner on public.meal_intake_tickets (owner, created_at);
-alter table public.meal_intake_tickets enable row level security;
-revoke all on public.meal_intake_tickets from anon, authenticated;
+create index if not exists meal_intake_log_owner on public.meal_intake_log (owner, created_at);
+alter table public.meal_intake_log enable row level security;
+revoke all on public.meal_intake_log from anon, authenticated;
 
 -- 새 식단이 들어온 시각. 원장 화면에 "새로 확인하라"고 알리는 용도이고 환자 정보는 없음
 create table if not exists public.meal_intake_signals (
@@ -84,49 +84,6 @@ returns text language sql stable security definer set search_path = '' as $$
   where l.code = p_code
 $$;
 
--- 차트번호에서 숫자만 비교 (휴대폰 숫자판으로 입력하므로). 앱의 src/lib/chartNumber.ts와 같은 규칙
-create or replace function public.chart_digits(p_chart text)
-returns text language sql immutable set search_path = '' as $$
-  select ltrim(regexp_replace(coalesce(p_chart, ''), '[^0-9]', '', 'g'), '0')
-$$;
-
--- 환자: 차트번호로 자기 이름 확인. 맞는 환자가 없으면 null
-create or replace function public.find_intake_patient(p_code text, p_chart text)
-returns jsonb language plpgsql security definer set search_path = '' as $$
-declare
-  target uuid;
-  digits text := public.chart_digits(left(p_chart, 40));
-  ids text[];
-  full_name text;
-  ticket uuid;
-begin
-  select owner into target from public.meal_intake_links where code = p_code;
-  if target is null then raise exception 'unknown_code'; end if;
-
-  perform pg_advisory_xact_lock(hashtext('meal_intake' || target::text));
-  delete from public.meal_intake_tickets where owner = target and created_at < now() - interval '2 hours';
-  -- 한 한의원에서 1시간 60번까지 (번호를 하나씩 넣어 환자를 알아내는 것을 막음)
-  if (select count(*) from public.meal_intake_tickets
-      where owner = target and created_at > now() - interval '1 hour') >= 60 then
-    raise exception 'too_many';
-  end if;
-
-  if digits <> '' then
-    select array_agg(id), min(btrim(data ->> 'name')) into ids, full_name from public.clinic_records
-      where owner = target and kind = 'patient' and public.chart_digits(data ->> 'chartNumber') = digits;
-  end if;
-  -- 숫자가 같은 환자가 둘 이상이면 다른 사람 차트에 들어갈 수 있으므로 받지 않음
-  if coalesce(cardinality(ids), 0) <> 1 then
-    insert into public.meal_intake_tickets (owner) values (target);
-    return null;
-  end if;
-  insert into public.meal_intake_tickets (owner, patient_id) values (target, ids[1]) returning id into ticket;
-  return jsonb_build_object('ticket', ticket, 'name', case
-    when char_length(full_name) <= 1 then '○'
-    when char_length(full_name) = 2 then left(full_name, 1) || '○'
-    else left(full_name, 1) || repeat('○', char_length(full_name) - 2) || right(full_name, 1) end);
-end $$;
-
 -- 0~20000 사이의 숫자만 통과
 create or replace function public.meal_number(p jsonb)
 returns jsonb language plpgsql immutable set search_path = '' as $$
@@ -151,6 +108,7 @@ begin
     or p ->> 'mealType' is null or p ->> 'mealType' not in ('아침', '점심', '저녁', '간식')
     or p ->> 'recordedAt' is null or p ->> 'recordedAt' !~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
     or jsonb_typeof(p -> 'aiFoods') is distinct from 'array' or jsonb_array_length(p -> 'aiFoods') > 40
+    or p ->> 'key' is null or p ->> 'key' !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
     or p ->> 'imageUrl' is null or p ->> 'imageUrl' !~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$'
   then raise exception 'bad_meals'; end if;
   begin
@@ -188,38 +146,77 @@ begin
   return result;
 end $$;
 
--- 환자: 확인한 환자의 차트에 식단 저장. 저장한 건수를 돌려줌
-create or replace function public.register_meals(p_code text, p_ticket uuid, p_meals jsonb)
+-- 환자: 등록과 식단 저장. 이름과 생년월일이 같은 환자가 있으면 그 환자에게, 없으면 새 환자로 등록해서 저장함.
+-- 어느 쪽이었는지는 돌려주지 않고 건수만 돌려줌.
+-- 이미 있는 환자의 키와 몸무게는 바꾸지 않고, 입력한 값은 식단 기록의 reported에 남김
+create or replace function public.register_meals(p_code text, p_person jsonb, p_meals jsonb)
 returns int language plpgsql security definer set search_path = '' as $$
 declare
   target uuid;
   patient text;
   amount int;
+  today date := (now() at time zone 'Asia/Seoul')::date;
+  full_name text := btrim(regexp_replace(coalesce(p_person ->> 'name', ''), '\s+', ' ', 'g'));
+  birth date;
+  years int;
+  height numeric;
+  weight numeric;
 begin
   if p_meals is null or jsonb_typeof(p_meals) <> 'array' then raise exception 'bad_meals'; end if;
   amount := jsonb_array_length(p_meals);
-  if amount not between 1 and 30 then raise exception 'bad_meals'; end if;
+  if amount > 30 then raise exception 'bad_meals'; end if;
 
-  -- QR을 새로 바꾸면 이전 QR로 받은 접수표도 쓸 수 없음
-  select t.owner, t.patient_id into target, patient
-    from public.meal_intake_tickets t join public.meal_intake_links l on l.owner = t.owner
-    where t.id = p_ticket and l.code = p_code and t.patient_id is not null
-      and t.created_at > now() - interval '2 hours';
-  if target is null then raise exception 'expired'; end if;
+  if char_length(full_name) not between 1 and 30 or p_person ->> 'birthDate' is null
+    or p_person ->> 'birthDate' !~ '^\d{4}-\d{2}-\d{2}$' then raise exception 'bad_person'; end if;
+  begin
+    birth := (p_person ->> 'birthDate')::date;
+  exception when others then raise exception 'bad_person';
+  end;
+  if birth not between date '1900-01-01' and today then raise exception 'bad_person'; end if;
+  years := extract(year from age(today, birth));
+  -- 만 14세 미만은 보호자 동의가 필요하므로 이 화면으로 받지 않음
+  if years < 14 then raise exception 'too_young'; end if;
+  height := (public.meal_number(p_person -> 'height') #>> '{}')::numeric;
+  weight := (public.meal_number(p_person -> 'weight') #>> '{}')::numeric;
+  if height not between 50 and 250 or weight not between 10 and 300 then raise exception 'bad_person'; end if;
 
+  select owner into target from public.meal_intake_links where code = p_code;
+  if target is null then raise exception 'unknown_code'; end if;
+
+  -- 한 한의원에 1시간 120번(한 사람이 보통 두 번), 2시간 식단 300건까지
   perform pg_advisory_xact_lock(hashtext('meal_intake' || target::text));
-  -- 한 한의원에 2시간 300건까지 (장난으로 차트를 채우는 것을 막음)
-  if (select sum(meals) from public.meal_intake_tickets
-      where owner = target and created_at > now() - interval '2 hours') + amount > 300 then
+  delete from public.meal_intake_log where owner = target and created_at < now() - interval '2 hours';
+  if (select count(*) from public.meal_intake_log where owner = target and created_at > now() - interval '1 hour') >= 120
+    or (select coalesce(sum(meals), 0) from public.meal_intake_log where owner = target) + amount > 300 then
     raise exception 'too_many';
   end if;
-  update public.meal_intake_tickets set meals = meals + amount where id = p_ticket;
+  insert into public.meal_intake_log (owner, meals) values (target, amount);
 
+  select id into patient from public.clinic_records
+    where owner = target and kind = 'patient' and data ->> 'birthDate' = birth::text
+      and regexp_replace(data ->> 'name', '\s', '', 'g') = replace(full_name, ' ', '')
+    order by created_at, id limit 1;
+  if patient is null then
+    patient := 'P-' || gen_random_uuid();
+    -- 앱의 src/lib/qrPatient.ts와 같은 모양
+    insert into public.clinic_records (owner, kind, id, data) values (target, 'patient', patient, jsonb_build_object(
+      'id', patient, 'name', full_name, 'birthDate', birth::text, 'age', years, 'gender', '', 'chartNumber', '',
+      'height', height, 'weight', weight, 'bmi', round(weight / (height / 100) ^ 2, 1),
+      'constitution', '', 'productName', '', 'adherenceRate', 0, 'takingDays', 0, 'status', '신규',
+      'dietPattern', jsonb_build_object('animalProtein', 0, 'plantProtein', 0, 'carbs', 0, 'fat', 0),
+      'latestBia', jsonb_build_object(
+        'skeletalMuscle', 0, 'bodyFat', 0, 'bodyFatPercent', 0, 'bmr', 0, 'bodyWater', 0, 'visceralFat', 0),
+      'proteinChange', 0, 'lastTestDate', '', 'registeredAt', today::text, 'registeredBy', 'qr'));
+  end if;
+
+  -- key는 환자 화면이 식단마다 정한 번호. 인터넷이 끊겨 다시 보내도 두 번 저장되지 않음
   insert into public.clinic_records (owner, kind, id, data)
     select target, 'meal', m.id, public.clean_meal(m.value) || jsonb_build_object(
       'id', m.id, 'patientId', patient,
-      'registeredAt', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
-    from (select 'M-' || gen_random_uuid() as id, value from jsonb_array_elements(p_meals)) m;
+      'registeredAt', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+      'reported', jsonb_build_object('height', height, 'weight', weight))
+    from (select 'M-' || (value ->> 'key') as id, value from jsonb_array_elements(p_meals)) m
+    on conflict (owner, kind, id) do nothing;
   insert into public.meal_intake_signals (owner) values (target)
     on conflict (owner) do update set last_at = clock_timestamp();
   return amount;
@@ -227,12 +224,9 @@ end $$;
 
 revoke all on function public.my_meal_intake_code(boolean) from public, anon;
 revoke all on function public.meal_intake_clinic(text) from public;
-revoke all on function public.find_intake_patient(text, text) from public;
-revoke all on function public.register_meals(text, uuid, jsonb) from public;
-revoke all on function public.chart_digits(text) from public, anon, authenticated;
+revoke all on function public.register_meals(text, jsonb, jsonb) from public;
 revoke all on function public.meal_number(jsonb) from public, anon, authenticated;
 revoke all on function public.clean_meal(jsonb) from public, anon, authenticated;
 grant execute on function public.my_meal_intake_code(boolean) to authenticated;
 grant execute on function public.meal_intake_clinic(text) to anon, authenticated;
-grant execute on function public.find_intake_patient(text, text) to anon, authenticated;
-grant execute on function public.register_meals(text, uuid, jsonb) to anon, authenticated;
+grant execute on function public.register_meals(text, jsonb, jsonb) to anon, authenticated;

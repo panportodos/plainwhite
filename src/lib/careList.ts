@@ -1,11 +1,13 @@
 // 대시보드의 환자 목록 계산: 오늘 챙길 환자, 단백질 섭취 부족 환자
 
+import { PROTEIN_PER_KG } from './proteinAdvice.ts';
 import { getDietByConstitution } from './dietByConstitution.ts';
 import type { InbodyRecord, MealRecord, Patient } from './types';
 
 // ---------- 기준값 (진료 방식에 맞게 여기만 고치면 됨) ----------
 export const RETEST_DAYS = 30; // 마지막 검사 후 이만큼 지나면 재검사 대상
 export const LOW_PROTEIN_PERCENT = 80; // 하루 평균 섭취량이 목표의 이 비율보다 낮으면 섭취 부족
+export const NEW_PATIENT_DAYS = 7; // 등록한 지 며칠까지 신규 환자로 보여줄지
 export const RECENT_MEAL_DAYS = 7; // 섭취량은 식단을 기록한 최근 며칠로 계산할지
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -39,6 +41,20 @@ function groupByPatient<T extends { patientId: string }>(items: T[], dateOf: (it
 const muscleRecords = (records: InbodyRecord[]) =>
   groupByPatient(records.filter((r) => r.skeletalMuscle > 0), (r) => r.testedAt);
 
+// ---------- 신규 환자 ----------
+
+// QR로 등록했지만 체질을 아직 정하지 않은 환자
+export const needsConstitution = (p: Patient) => p.registeredBy === 'qr' && !p.constitution;
+
+// 최근에 등록한 환자. 체질을 정하지 않은 환자는 날짜가 지나도 남겨 둠. 나중에 등록한 환자가 앞
+export function getNewPatients(patients: Patient[], today: string): Patient[] {
+  return patients
+    .map((patient, order) => ({ patient, order }))
+    .filter(({ patient }) => needsConstitution(patient) || daysBetween(patient.registeredAt, today) < NEW_PATIENT_DAYS)
+    .sort((a, b) => dayOf(b.patient.registeredAt).localeCompare(dayOf(a.patient.registeredAt)) || b.order - a.order)
+    .map(({ patient }) => patient);
+}
+
 // ---------- 1. 오늘 챙길 환자 ----------
 
 export interface CareItem {
@@ -53,7 +69,8 @@ export interface CareItem {
 export function getCareList(patients: Patient[], records: InbodyRecord[], today: string): CareItem[] {
   const byPatient = muscleRecords(records);
   return patients
-    .filter((p) => p.status !== '중단')
+    // 환자가 QR로 등록만 하고 아직 진료하지 않은 경우(체질 빈 값)는 뺌
+    .filter((p) => p.status !== '중단' && !needsConstitution(p))
     .map((patient): CareItem => {
       const history = byPatient.get(patient.id) ?? [];
       const last = history.at(-1);
@@ -78,10 +95,10 @@ export function getCareList(patients: Patient[], records: InbodyRecord[], today:
 
 // ---------- 2. 단백질 섭취 부족 환자 ----------
 
-// 하루 단백질 목표 g (체중 × 1.2 + 체질별 담백환 가산값). 식이 관리 화면과 같은 값
+// 하루 단백질 목표 g (체중 × PROTEIN_PER_KG + 체질별 담백환 가산값). 식이 관리 화면과 같은 값
 export function getProteinTarget(patient: Patient): number {
   const bonus = getDietByConstitution(patient.constitution)?.proteinBonus ?? 0;
-  return Math.round(patient.weight * 1.2 + bonus);
+  return Math.round(patient.weight * PROTEIN_PER_KG + bonus);
 }
 
 export interface LowProteinItem {

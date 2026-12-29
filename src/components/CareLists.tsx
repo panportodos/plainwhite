@@ -11,6 +11,7 @@ import {
   type CareItem,
   type LowProteinItem,
 } from '../lib/careList';
+import { ageGender } from '../lib/birth';
 import type { Patient } from '../lib/types';
 
 const formatDate = (date: string) => date.split('-').map(Number).join('.');
@@ -70,7 +71,7 @@ function PatientRow({ patient, to, children, value }: {
       <div className="flex-1 min-w-0">
         <div className="text-sm font-medium text-ink">
           {patient.name}
-          <span className="text-xs text-muted font-normal ml-2">{patient.age}세 · {patient.gender}</span>
+          <span className="text-xs text-muted font-normal ml-2">{ageGender(patient)}</span>
         </div>
         <div className="text-xs text-muted mt-1">{children}</div>
       </div>

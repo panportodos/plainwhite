@@ -5,6 +5,7 @@ import { isDemoAccount } from './auth';
 import { clinicStorage as localStorage } from './clinicStorage';
 import type { Patient, InbodyRecord, MealRecord, ScheduleItem } from './types';
 import { DEFAULT_ENGAGEMENT_SETTINGS, type EngagementSettings } from './engagement';
+import { ageOn } from './birth';
 import { todayString } from './careList';
 import { createDemoData, refreshDemoDates } from './demoDates';
 
@@ -50,7 +51,9 @@ function initStorage() {
 export function getAllPatients(): Patient[] {
   initStorage();
   const data = localStorage.getItem(STORAGE_KEYS.PATIENTS);
-  return data ? JSON.parse(data) : [];
+  const patients: Patient[] = data ? JSON.parse(data) : [];
+  const today = todayString();
+  return patients.map(p => (p.birthDate ? { ...p, age: ageOn(p.birthDate, today) } : p));
 }
 
 export function getPatientById(id: string): Patient | undefined {
@@ -67,6 +70,15 @@ export function savePatient(patient: Patient): void {
     patients.push(patient);
   }
   localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(patients));
+}
+
+// 환자와 그 환자의 인바디, 식단, 일정을 모두 지움
+export function deletePatient(id: string): void {
+  const others = <T extends { patientId: string }>(items: T[]) => items.filter(item => item.patientId !== id);
+  localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(others(getMealRecords())));
+  localStorage.setItem(STORAGE_KEYS.INBODY, JSON.stringify(others(getInbodyRecords())));
+  localStorage.setItem(STORAGE_KEYS.SCHEDULE, JSON.stringify(others(getSchedule())));
+  localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(getAllPatients().filter(p => p.id !== id)));
 }
 
 // 인바디 기록 관련

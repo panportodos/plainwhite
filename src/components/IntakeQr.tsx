@@ -33,9 +33,9 @@ export function IntakeQr() {
 
   return (
     <div className="bg-white rounded-card border border-border p-4 sm:p-6">
-      <h2 className="text-lg text-ink">데스크용 식단 QR</h2>
+      <h2 className="text-lg text-ink">식단 분석 QR</h2>
       <p className="mt-1 text-sm text-muted">
-        인쇄해서 데스크에 놓아 주세요. 환자가 차트번호를 넣고 식단을 등록하면 그 환자의 차트에 바로 저장됩니다.
+        인쇄해서 안내문이나 데스크에 붙여 주세요. 환자가 식단을 등록하면 환자 기록에 저장되고 대시보드에 바로 나타납니다.
       </p>
       {isDemoAccount() && (
         <p className="mt-3 text-sm text-ink">

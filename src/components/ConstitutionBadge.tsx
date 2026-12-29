@@ -4,12 +4,14 @@ import { CONSTITUTION_MAP } from '../lib/constants';
 import type { Constitution } from '../lib/types';
 
 interface ConstitutionBadgeProps {
-  constitution: Constitution;
+  constitution: Constitution | '';
   showLabel?: boolean; // 체질명도 함께 표시할지
 }
 
 export function ConstitutionBadge({ constitution, showLabel = false }: ConstitutionBadgeProps) {
-  const info = CONSTITUTION_MAP[constitution];
+  const info = constitution
+    ? CONSTITUTION_MAP[constitution]
+    : { hanja: '?', color: '#766660', productName: '진단 전' };
 
   return (
     <div className="flex items-center gap-2">
@@ -29,7 +31,7 @@ export function ConstitutionBadge({ constitution, showLabel = false }: Constitut
       {/* 체질명 + 제품명 (옵션) */}
       {showLabel && (
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-ink">{constitution}</span>
+          <span className="text-sm font-medium text-ink">{constitution || '체질 미정'}</span>
           <span className="text-xs text-muted">{info.productName}</span>
         </div>
       )}

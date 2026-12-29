@@ -1,45 +1,81 @@
-// 환자가 QR로 입력한 식단: 차트번호 찾기, 이름 가리기, 대시보드 묶기 (실행: npm test)
+// 환자가 QR로 입력한 식단: 환자 찾기, 단백질 권고, 대시보드 묶기 (실행: npm test)
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chartDigits, findByChart, maskName } from '../src/lib/chartNumber.ts';
+import { ageOn, isBirthDate } from '../src/lib/birth.ts';
+import { getCareList, getNewPatients } from '../src/lib/careList.ts';
 import { createDemoData, refreshDemoDates } from '../src/lib/demoDates.ts';
 import { groupNewMeals } from '../src/lib/newMeals.ts';
+import { adviseProtein } from '../src/lib/proteinAdvice.ts';
+import { createQrPatient, findPerson } from '../src/lib/qrPatient.ts';
 import type { MealRecord } from '../src/lib/types.ts';
 
-const { patients } = createDemoData('2026-12-29');
-
-test('차트번호는 숫자만 비교하고, 둘 이상 맞으면 찾지 않는다', () => {
-  assert.equal(chartDigits('CH-2026-001'), '2026001');
-  assert.equal(findByChart(patients, '0417')?.id, 'P001');
-  assert.equal(findByChart(patients, ''), null);
-  assert.equal(findByChart(patients, '999'), null);
-  assert.equal(findByChart([...patients, { ...patients[1], chartNumber: 'A-417' }], '417'), null);
+const TODAY = '2026-12-29';
+const { patients } = createDemoData(TODAY);
+const meal = (id: string, patch: Partial<MealRecord> = {}, protein = 18): MealRecord => ({
+  id, patientId: 'P001', recordedAt: '2026-12-29T12:00:00', mealType: '점심', foodName: '',
+  nutrition: { protein, carbs: 1, fat: 1, calories: 1 }, registeredAt: '2026-12-29T03:00:00Z', ...patch,
 });
 
-test('이름은 일부를 가린다', () => {
-  assert.deepEqual(['김민서', '이산', '남궁민수', '김'].map(maskName), ['김○서', '이○', '남○○수', '○']);
+test('생년월일과 만 나이', () => {
+  assert.equal(ageOn('1951-12-29', TODAY), 75);
+  assert.equal(ageOn('1951-12-30', TODAY), 74);
+  assert.equal(isBirthDate('1951-02-29', TODAY), false);
+  assert.equal(isBirthDate('1952-02-29', TODAY), true);
+  assert.equal(isBirthDate('2027-01-01', TODAY), false);
 });
 
-test('예시 환자의 차트번호는 서로 다른 1000 이하의 숫자이고, 옛 번호도 바뀐다', () => {
-  const charts = patients.map((p) => Number(p.chartNumber));
-  assert.ok(charts.every((n) => Number.isInteger(n) && n >= 1 && n <= 1000));
-  assert.equal(new Set(charts).size, 8);
+test('이름과 생년월일이 모두 같아야 같은 환자로 본다', () => {
+  const person = { name: '김 민서', birthDate: '1981-03-14', height: 170, weight: 70 };
+  assert.equal(findPerson(patients, person)?.id, 'P001');
+  assert.equal(findPerson(patients, { ...person, birthDate: '1981-03-15' }), undefined);
+  assert.equal(findPerson(patients, { ...person, name: '김민수' }), undefined);
+});
+
+test('예시 환자의 생년월일은 화면의 나이와 맞고, 전에 저장된 예시 환자에게도 채워진다', () => {
+  for (const p of patients) assert.equal(ageOn(p.birthDate!, TODAY), p.age);
   const old = createDemoData('2026-12-28');
-  old.patients[0].chartNumber = 'CH-2024-001';
-  old.patients[1].chartNumber = '내가 바꾼 번호';
-  const fixed = refreshDemoDates(old, '2026-12-29').patients;
-  assert.equal(fixed[0].chartNumber, patients[0].chartNumber);
-  assert.equal(fixed[1].chartNumber, '내가 바꾼 번호');
+  delete old.patients[0].birthDate;
+  assert.equal(refreshDemoDates(old, TODAY).patients[0].birthDate, '1981-03-14');
+});
+
+test('QR로 등록만 한 환자는 체질을 정하기 전까지 오늘 챙길 환자에 넣지 않는다', () => {
+  const fresh = createQrPatient({ name: '홍길동', birthDate: '1951-03-15', height: 160, weight: 50 }, TODAY);
+  assert.equal(fresh.age, 75);
+  assert.equal(getCareList([fresh], [], TODAY).length, 0);
+  assert.equal(getCareList([{ ...fresh, constitution: '태음인' }], [], TODAY).length, 1);
+});
+
+test('신규 환자: 최근 7일에 등록했거나 체질을 아직 정하지 않은 환자, 최근 등록순', () => {
+  const at = (id: string, registeredAt: string, patch = {}) => ({ ...patients[0], id, registeredAt, ...patch });
+  const list = [
+    at('8일 전', '2026-12-21'),
+    at('6일 전', '2026-12-23'),
+    at('오래된 QR', '2026-11-01', { registeredBy: 'qr', constitution: '' }),
+    at('오래된 QR 진료함', '2026-11-01', { registeredBy: 'qr' }),
+    at('오늘 1', TODAY),
+    at('오늘 2', TODAY),
+  ];
+  assert.deepEqual(getNewPatients(list, TODAY).map((p) => p.id), ['오늘 2', '오늘 1', '6일 전', '오래된 QR']);
+});
+
+test('부족한 단백질과 동글단백 포수', () => {
+  // 60kg → 72g. 한 끼 18g씩 세 끼면 54g → 18g 부족 → 2포
+  assert.deepEqual(adviseProtein(60, 75, [meal('a')]), { target: 72, perDay: 54, shortage: 18, packs: 2 });
+  assert.equal(adviseProtein(60, 75, [meal('a', {}, 5)])!.packs, 2); // 많이 부족해도 하루 2포까지
+  assert.equal(adviseProtein(60, 75, [meal('a', {}, 21.5)])!.packs, 1); // 7g 부족
+  assert.equal(adviseProtein(60, 75, [meal('a', {}, 23.5)])!.packs, 0); // 1g 부족
+  assert.deepEqual(adviseProtein(60, 75, [meal('a', {}, 40)]), { target: 72, perDay: 120, shortage: 0, packs: 0 });
+  // 같은 끼니를 두 장 찍으면 한 끼로, 간식은 하루에 한 번 더함
+  const two = [meal('a', {}, 10), meal('b', {}, 8), meal('c', { mealType: '간식', recordedAt: '2026-12-29T15:00:00' }, 6)];
+  assert.equal(adviseProtein(60, 75, two)!.perDay, 60);
+  assert.equal(adviseProtein(60, 75, [two[2]])!.perDay, null);
+  assert.equal(adviseProtein(50, 18, [meal('a')]), null); // 성인만
 });
 
 test('아직 열지 않은 환자 입력 식단만 환자와 날짜별로 묶는다', () => {
-  const meal = (id: string, patch: Partial<MealRecord>): MealRecord => ({
-    id, patientId: 'P001', recordedAt: '2026-12-29T12:00:00', mealType: '점심', foodName: '',
-    nutrition: { protein: 1, carbs: 1, fat: 1, calories: 1 }, registeredAt: '2026-12-29T03:00:00Z', ...patch,
-  });
   const groups = groupNewMeals([
-    meal('a', {}),
+    meal('a'),
     meal('b', { recordedAt: '2026-12-29T08:00:00' }),
     meal('c', { recordedAt: '2026-12-28T08:00:00' }),
     meal('d', { patientId: 'P002', registeredAt: '2026-12-29T04:00:00Z' }),

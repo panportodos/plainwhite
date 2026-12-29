@@ -6,10 +6,11 @@ import { Topbar } from '../components/Topbar';
 import { StatCard } from '../components/StatCard';
 import { CareListCard, LowProteinCard } from '../components/CareLists';
 import { NewMealsCard } from '../components/NewMealsCard';
+import { NewPatientsCard } from '../components/NewPatientsCard';
 import { getAllPatients, getInbodyRecords, getMealRecords, markMealsSeen } from '../lib/storage';
 import { useMealIntake } from '../lib/mealIntake';
 import { groupNewMeals } from '../lib/newMeals';
-import { getCareList, getLowProtein, todayString } from '../lib/careList';
+import { getCareList, getLowProtein, getNewPatients, todayString } from '../lib/careList';
 import { calculateDashboardStats } from '../lib/stats';
 import { UserPlus } from 'lucide-react';
 
@@ -20,7 +21,10 @@ export function Dashboard() {
   const { version, status: intakeStatus } = useMealIntake();
 
   // 데이터 로드
-  const patients = useMemo(() => getAllPatients(), []);
+  const patients = useMemo(() => {
+    void version;
+    return getAllPatients();
+  }, [version]);
   const inbodyRecords = useMemo(() => getInbodyRecords(), []);
   const mealRecords = useMemo(() => {
     void version;
@@ -34,7 +38,8 @@ export function Dashboard() {
     [patients, inbodyRecords]
   );
 
-  // 챙길 환자 목록
+  // 신규 환자와 챙길 환자 목록
+  const newPatients = useMemo(() => getNewPatients(patients, todayString()), [patients]);
   const careList = useMemo(
     () => getCareList(patients, inbodyRecords, todayString()),
     [patients, inbodyRecords]
@@ -73,6 +78,11 @@ export function Dashboard() {
             status={intakeStatus}
             onOpen={(group) => markMealsSeen(group.meals.map((m) => m.id))}
           />
+        </div>
+
+        {/* 신규 환자 */}
+        <div className="mb-4 lg:mb-6">
+          <NewPatientsCard patients={newPatients} />
         </div>
 
         {/* 요약 카드 4개 */}

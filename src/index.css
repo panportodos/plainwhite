@@ -172,7 +172,7 @@ textarea {
   border-color: var(--color-ink);
 }
 input.big-field {
-  font-size: 2.25rem;
+  font-size: 1.75rem;
 }
 select.big-field {
   font-size: 1.25rem;

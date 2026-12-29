@@ -1,16 +1,16 @@
-// 환자가 QR로 입력한 식단을 원장 화면에서 실시간으로 받음
-// 표와 접근 규칙: supabase/migrations/20261229060000_meal_to_chart.sql
+// 환자가 QR로 입력한 정보와 식단을 원장 화면에서 실시간으로 받음
+// 표와 접근 규칙: supabase/migrations/20261229070000_meal_intake.sql
 
 import { useEffect, useState } from 'react';
 import { isDemoAccount } from './auth';
-import { fetchNewMeals } from './clinicStorage';
+import { fetchNewEntries } from './clinicStorage';
 import { supabase } from './supabase';
 
 const CHECK_MS = 20_000; // 실시간 연결이 끊겨도 놓치지 않도록 다시 확인하는 간격
 
 export type IntakeStatus = 'connecting' | 'live' | 'offline';
 
-// version은 새 식단이 들어올 때마다 바뀌는 번호
+// version은 새 환자나 식단이 들어올 때마다 바뀌는 번호
 export function useMealIntake(): { version: number; status: IntakeStatus } {
   const [version, setVersion] = useState(0);
   const [status, setStatus] = useState<IntakeStatus>('connecting');
@@ -19,7 +19,7 @@ export function useMealIntake(): { version: number; status: IntakeStatus } {
     // 예시 계정: 같은 브라우저의 다른 탭에서 입력한 식단
     if (isDemoAccount()) {
       const onStorage = (e: StorageEvent) => {
-        if (e.key === 'dambaek_meals') setVersion((v) => v + 1);
+        if (e.key === 'dambaek_meals' || e.key === 'dambaek_patients') setVersion((v) => v + 1);
       };
       window.addEventListener('storage', onStorage);
       return () => window.removeEventListener('storage', onStorage);
@@ -31,7 +31,7 @@ export function useMealIntake(): { version: number; status: IntakeStatus } {
     let closed = false;
     const check = async () => {
       try {
-        const added = await fetchNewMeals();
+        const added = await fetchNewEntries();
         if (closed) return;
         if (added) setVersion((v) => v + 1);
         setStatus(subscribed ? 'live' : 'connecting');
