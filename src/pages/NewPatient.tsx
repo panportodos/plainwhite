@@ -49,7 +49,7 @@ export function NewPatient() {
     name: '',
     chartNumber: suggestChartNumber(getAllPatients()),
     gender: '',
-    age: '',
+    birthDate: '',
     constitution: '',
     height: '',
     weight: '',
@@ -122,8 +122,8 @@ export function NewPatient() {
                 <option value="여">여</option>
               </select>
             </Field>
-            <Field id="age" label="나이 (세)" error={errors.age}>
-              <input type="number" inputMode="numeric" placeholder="예: 45" {...bind('age')} />
+            <Field id="birthDate" label="생년월일" error={errors.birthDate}>
+              <input type="date" min="1900-01-01" {...bind('birthDate')} />
             </Field>
             <Field id="height" label="키 (cm)" error={errors.height}>
               <input type="number" inputMode="decimal" step="0.1" placeholder="예: 165" {...bind('height')} />

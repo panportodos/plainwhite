@@ -59,8 +59,8 @@ async function resizeToJpeg(file: File, maxSide: number, quality: number): Promi
 }
 
 // 기록 목록에 보여줄 작은 미리보기 (localStorage 용량을 아끼기 위해 작게)
-export async function makeThumbnail(file: File): Promise<string> {
-  return 'data:image/jpeg;base64,' + (await resizeToJpeg(file, 240, 0.7));
+export async function makeThumbnail(file: File, maxSide = 240): Promise<string> {
+  return 'data:image/jpeg;base64,' + (await resizeToJpeg(file, maxSide, 0.7));
 }
 
 // 사진은 이 크기 이하로 줄여서 보냄 (비용·속도 절약, 정확도 영향 거의 없음)

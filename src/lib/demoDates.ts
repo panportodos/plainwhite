@@ -11,6 +11,12 @@ const MOCK_TODAY = '2024-06-17';
 // 재검사할 때가 된 환자도 보이도록, 이 환자들의 검사는 며칠 더 앞으로 당김
 const EXTRA_DAYS_AGO: Record<string, number> = { P002: 30, P005: 35 };
 
+// 예시 환자의 생년월일 (QR 화면에서 이름과 함께 입력하면 그 환자에게 이어짐)
+const DEMO_BIRTH: Record<string, string> = {
+  P001: '1981-03-14', P002: '1988-07-02', P003: '1974-05-21', P004: '1997-09-08',
+  P005: '1985-01-30', P006: '1971-06-17', P007: '1992-04-25', P008: '1978-08-11',
+};
+
 export interface DemoData {
   patients: Patient[];
   inbody: InbodyRecord[];
@@ -30,6 +36,7 @@ export function createDemoData(today: string): DemoData {
   return {
     patients: MOCK_PATIENTS.map((p) => ({
       ...p,
+      birthDate: DEMO_BIRTH[p.id],
       registeredAt: addDays(p.registeredAt, testShift(p.id)),
       lastTestDate: addDays(p.lastTestDate, testShift(p.id)),
     })),
@@ -48,7 +55,8 @@ export function refreshDemoDates(saved: DemoData, today: string): DemoData {
   };
 
   const inbody = update(saved.inbody, fresh.inbody, 'testedAt');
-  const patients = update(saved.patients, fresh.patients, 'registeredAt').map((patient) => {
+  const patients = update(saved.patients, fresh.patients, 'registeredAt').map((old) => {
+    const patient = old.birthDate || !DEMO_BIRTH[old.id] ? old : { ...old, birthDate: DEMO_BIRTH[old.id] };
     const lastTestDate = inbody
       .filter((r) => r.patientId === patient.id)
       .reduce((latest, r) => (r.testedAt > latest ? r.testedAt : latest), '');

@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Topbar } from '../components/Topbar';
 import { DIET_BY_CONSTITUTION } from '../lib/dietByConstitution';
-import { Building2, Users as UsersIcon, Database, AlertCircle, Sparkles } from 'lucide-react';
+import { Building2, Users as UsersIcon, Database, AlertCircle, QrCode, Sparkles } from 'lucide-react';
 import { getApiKey, setApiKey } from '../lib/mealPhotoAnalysis';
+import { IntakeQr } from '../components/IntakeQr';
 import { PasswordCard } from '../components/PasswordCard';
 import { isDemoAccount, useAccount } from '../lib/auth';
 import { clearClinicRecords } from '../lib/clinicStorage';
@@ -16,9 +17,10 @@ import { CONSTITUTION_MAP } from '../lib/constants';
 export function Settings() {
   const account = useAccount();
   const [searchParams] = useSearchParams();
-  const [selectedTab, setSelectedTab] = useState<'clinic' | 'diet' | 'data' | 'ai'>(
-    searchParams.get('tab') === 'ai' ? 'ai' : 'clinic'
-  );
+  const [selectedTab, setSelectedTab] = useState<'clinic' | 'diet' | 'data' | 'ai' | 'intake'>(() => {
+    const tab = searchParams.get('tab');
+    return tab === 'ai' || tab === 'intake' ? tab : 'clinic';
+  });
 
   return (
     <div>
@@ -82,7 +84,23 @@ export function Settings() {
               <span>AI 분석</span>
             </div>
           </button>
+          <button
+            onClick={() => setSelectedTab('intake')}
+            className={`shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-3 text-sm font-medium transition-colors ${
+              selectedTab === 'intake'
+                ? 'text-navy border-b-2 border-navy'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <QrCode size={16} className="hidden sm:block" />
+              <span>식단 QR</span>
+            </div>
+          </button>
         </div>
+
+        {/* 식단 QR 탭 */}
+        {selectedTab === 'intake' && <IntakeQr />}
 
         {/* 한의원 정보 탭 */}
         {selectedTab === 'clinic' && (
@@ -293,17 +311,6 @@ function DietSettingCard({ diet }: { diet: ConstitutionDiet }) {
             className="w-full px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot resize-none"
           />
         </div>
-      </div>
-
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-ink mb-2">
-          담백환 복용 시 단백질 목표 가산값 (g)
-        </label>
-        <input
-          type="number"
-          defaultValue={diet.proteinBonus}
-          className="w-32 px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
-        />
       </div>
 
       <div className="flex justify-end">

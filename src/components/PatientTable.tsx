@@ -1,5 +1,6 @@
 // 환자 테이블 컴포넌트
 
+import { ageGender } from '../lib/birth';
 import { useNavigate } from 'react-router-dom';
 import type { InbodyRecord, Patient } from '../lib/types';
 import { STATUS_STYLES } from '../lib/constants';
@@ -55,7 +56,7 @@ export function PatientTable({ patients, inbodyRecords }: PatientTableProps) {
               >
                 <td className="px-3 sm:px-6 py-4">
                   <div className="text-sm font-medium text-ink">{patient.name}</div>
-                  <div className="text-xs text-muted mt-0.5">{patient.age}세 · {patient.gender}</div>
+                  <div className="text-xs text-muted mt-0.5">{ageGender(patient)}</div>
                   {/* 휴대폰에서는 숨긴 칸의 내용을 이름 아래에 표시 */}
                   <div className="md:hidden text-xs text-muted mt-0.5">
                     {patient.takingDays}일 복용 · 인바디 {latest ? `${inbodyScore}점` : '-'}

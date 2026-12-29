@@ -26,7 +26,6 @@ export const DIET_BY_CONSTITUTION: ConstitutionDiet[] = [
       '인스턴트',
       '과도한 양념',
     ],
-    proteinBonus: 20, // 담백환 복용 시 +20g
   },
   {
     constitution: '소음인',
@@ -50,7 +49,6 @@ export const DIET_BY_CONSTITUTION: ConstitutionDiet[] = [
       '찬 음료',
       '밀가루',
     ],
-    proteinBonus: 18,
   },
   {
     constitution: '소양인',
@@ -74,7 +72,6 @@ export const DIET_BY_CONSTITUTION: ConstitutionDiet[] = [
       '술',
       '기름진 육류',
     ],
-    proteinBonus: 20,
   },
   {
     constitution: '태양인',
@@ -97,7 +94,6 @@ export const DIET_BY_CONSTITUTION: ConstitutionDiet[] = [
       '밀가루',
       '떡',
     ],
-    proteinBonus: 18,
   },
 ];
 

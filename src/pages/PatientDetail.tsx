@@ -1,5 +1,7 @@
 // 환자 상세 / 정밀 분석 페이지
 
+import { ageGender } from '../lib/birth';
+import { QrPatientCard } from '../components/QrPatientCard';
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Topbar } from '../components/Topbar';
@@ -20,7 +22,11 @@ export function PatientDetail() {
   const [showPatientDropdown, setShowPatientDropdown] = useState(false);
 
   // 환자 데이터 로드
-  const patient = useMemo(() => getPatientById(id!), [id]);
+  const [savedVersion, setSavedVersion] = useState(0); // 환자 정보를 고친 뒤 다시 읽기
+  const patient = useMemo(() => {
+    void savedVersion;
+    return getPatientById(id!);
+  }, [id, savedVersion]);
   const inbodyRecords = useMemo(() => getInbodyRecords(id), [id]);
   const allPatients = useMemo(() => getAllPatients(), []);
   const allInbodyRecords = useMemo(() => getAllInbodyRecords(), []);
@@ -147,6 +153,10 @@ export function PatientDetail() {
           </div>
         )}
 
+        {patient.registeredBy === 'qr' && (!patient.constitution || !patient.gender) && (
+          <QrPatientCard key={patient.id} patient={patient} onSaved={() => setSavedVersion((v) => v + 1)} />
+        )}
+
         {/* 카드 1: 환자 기본 정보 */}
         <div className="bg-white border border-border rounded-card p-4 sm:p-6 mb-6">
           {/* 윗줄 4칸 */}
@@ -161,7 +171,7 @@ export function PatientDetail() {
             <div>
               <div className="text-xs text-muted mb-2">나이·성별</div>
               <div className="text-lg font-medium text-ink">
-                {patient.age}세 · {patient.gender}
+                {ageGender(patient)}
               </div>
             </div>
 

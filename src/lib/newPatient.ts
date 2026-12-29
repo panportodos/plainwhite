@@ -1,13 +1,14 @@
 // 신규 환자 등록: 입력값 검사와 환자 데이터 만들기
 
 import type { Constitution, Patient } from './types';
-import { CONSTITUTION_MAP } from './constants';
+import { ageOn, isBirthDate } from './birth.ts';
+import { CONSTITUTION_MAP } from './constants.ts';
 
 export interface NewPatientForm {
   name: string;
   chartNumber: string;
   gender: '남' | '여' | '';
-  age: string;
+  birthDate: string; // YYYY-MM-DD
   constitution: Constitution | '';
   height: string;
   weight: string;
@@ -40,7 +41,6 @@ export function suggestChartNumber(patients: Patient[]): string {
 export function validateNewPatient(form: NewPatientForm, patients: Patient[]): NewPatientErrors {
   const errors: NewPatientErrors = {};
   const chartNumber = form.chartNumber.trim();
-  const age = Number(form.age);
   const height = Number(form.height);
   const weight = Number(form.weight);
 
@@ -48,7 +48,7 @@ export function validateNewPatient(form: NewPatientForm, patients: Patient[]): N
   if (!chartNumber) errors.chartNumber = '차트번호를 입력해 주세요.';
   else if (patients.some((p) => p.chartNumber === chartNumber)) errors.chartNumber = '이미 쓰고 있는 차트번호입니다.';
   if (!form.gender) errors.gender = '성별을 선택해 주세요.';
-  if (!form.age || !Number.isInteger(age) || age < 1 || age > 120) errors.age = '나이를 1~120 사이의 숫자로 입력해 주세요.';
+  if (!isBirthDate(form.birthDate, localToday())) errors.birthDate = '생년월일을 확인해 주세요.';
   if (!form.constitution) errors.constitution = '체질을 선택해 주세요.';
   if (!form.height || !(height >= 50 && height <= 250)) errors.height = '키를 50~250cm 사이로 입력해 주세요.';
   if (!form.weight || !(weight >= 10 && weight <= 300)) errors.weight = '체중을 10~300kg 사이로 입력해 주세요.';
@@ -66,7 +66,8 @@ export function createPatient(form: NewPatientForm): Patient {
     // 두 기기에서 동시에 등록해도 번호가 겹쳐 서로 덮어쓰지 않도록 무작위 번호 사용
     id: `P-${crypto.randomUUID()}`,
     name: form.name.trim(),
-    age: Number(form.age),
+    birthDate: form.birthDate,
+    age: ageOn(form.birthDate, localToday()),
     gender: form.gender as Patient['gender'],
     chartNumber: form.chartNumber.trim(),
     height,

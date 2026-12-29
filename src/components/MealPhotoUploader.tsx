@@ -1,4 +1,4 @@
-// 식단 사진을 넣으면 → AI가 자동으로 단백질량 추정 → 확인·수정 후 저장
+// 식단 사진을 넣으면 → AI가 자동으로 영양소 추정 → 확인·수정 후 저장
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -11,13 +11,12 @@ import {
   type MealAnalysis,
 } from '../lib/mealPhotoAnalysis';
 import type { MealRecord } from '../lib/types';
+import { guessMealType, mealDateTime, MEAL_TYPES, toLocalDate, type MealType } from '../lib/mealTime';
 import { FoodList } from './FoodList';
+import { MicroList } from './MicroList';
 
-type MealType = MealRecord['mealType'];
-const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
 const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8]; // 함께 먹은 총 인원 (환자 포함)
 const MAX_PARALLEL = 3; // 동시에 분석할 최대 사진 수
-const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
 
 interface PhotoItem {
   id: string;
@@ -30,22 +29,6 @@ interface PhotoItem {
   analysis?: MealAnalysis;
   protein: number; // 원장님이 수정할 수 있는 최종 단백질 값
   error?: string;
-}
-
-// 브라우저 기준 날짜 (YYYY-MM-DD)
-function toLocalDate(d: Date): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
-
-// 사진 파일의 시각으로 끼니를 짐작 (나중에 직접 바꿀 수 있음)
-function guessMealType(d: Date): MealType {
-  const h = d.getHours();
-  if (h >= 5 && h < 10) return '아침';
-  if (h >= 11 && h < 15) return '점심';
-  if (h >= 17 && h < 21) return '저녁';
-  return '간식';
 }
 
 // AI가 적은 참고 사항을 한 줄씩 나눔 (줄 앞의 기호는 뺌)
@@ -210,22 +193,23 @@ export function MealPhotoUploader({
       records.push({
         id: `M-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         patientId,
-        recordedAt: `${it.date}T${MEAL_HOUR[it.mealType]}:00:00`,
+        recordedAt: mealDateTime(it.date, it.mealType),
         mealType: it.mealType,
         foodName: a.mealName,
         imageUrl: await makeThumbnail(it.file),
         nutrition: { ...a.nutrition, protein: it.protein },
+        micros: a.micros,
         source: 'ai-photo',
         aiFoods: a.foods,
         people: it.people,
       });
     }
+    onSave(records);
     setSaving(false);
     // 저장한 사진만 목록에서 빼고, 아직 분석하지 않은 사진은 남겨 둠
     const savedIds = new Set(doneItems.map((it) => it.id));
     doneItems.forEach((it) => URL.revokeObjectURL(it.previewUrl));
     setItems((prev) => prev.filter((it) => !savedIds.has(it.id)));
-    onSave(records);
   };
 
   return (
@@ -243,8 +227,8 @@ export function MealPhotoUploader({
       </div>
       <p className="text-xs text-muted mb-4">
         {startOnClick
-          ? '사진을 넣고 버튼을 누르면 AI가 음식과 양을 보고 단백질량을 추정합니다.'
-          : '사진을 넣으면 AI가 바로 음식과 양을 보고 단백질량을 추정합니다.'}{' '}
+          ? '사진을 넣고 버튼을 누르면 AI가 음식과 양을 보고 영양소를 추정합니다.'
+          : '사진을 넣으면 AI가 바로 음식과 양을 보고 영양소를 추정합니다.'}{' '}
         {onSave ? '결과는 저장 전에 고칠 수 있습니다.' : '단백질 값은 직접 고칠 수 있습니다.'}
         <br />
         사진은 {startOnClick ? '분석 버튼을 누르면' : '넣는 즉시'} Anthropic(Claude) 서버로 전송되니, 얼굴이나 이름이 보이지 않는 사진만 넣어 주세요.
@@ -387,6 +371,7 @@ export function MealPhotoUploader({
                         <li key={i}>{line}</li>
                       ))}
                     </ul>
+                    <MicroList micros={it.analysis.micros} />
                   </div>
                 )}
               </div>

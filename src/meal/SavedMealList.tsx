@@ -2,6 +2,7 @@
 
 import { Trash2 } from 'lucide-react';
 import { FoodList } from '../components/FoodList';
+import { MicroList } from '../components/MicroList';
 import type { MealRecord } from '../lib/types';
 
 function dateLabel(recordedAt: string): string {
@@ -45,6 +46,7 @@ export function SavedMealList({ meals, onDelete }: { meals: MealRecord[]; onDele
           <div className="mt-3 border-t border-border pt-1.5">
             <FoodList foods={meal.aiFoods ?? []} />
           </div>
+          <MicroList micros={meal.micros} />
         </li>
       ))}
     </ul>
