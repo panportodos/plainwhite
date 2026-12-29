@@ -395,7 +395,7 @@ export function MealPhotoUploader({
           <button
             onClick={saveAll}
             disabled={running || saving || doneItems.length === 0}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-apricot text-white rounded-lg text-sm disabled:opacity-40"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
           >
             <Check size={16} />
             {saving ? '저장 중…' : `기록 저장 (${doneItems.length}건)`}

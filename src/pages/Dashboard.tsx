@@ -58,7 +58,7 @@ export function Dashboard() {
             label="복용 중 환자 수"
             value={stats.activeTaking}
             unit="명"
-            highlightColor="#E8A878"
+            highlightColor="var(--color-apricot)"
           />
           <StatCard
             label="이번 주 인바디 검사"
@@ -69,7 +69,7 @@ export function Dashboard() {
             label="단백질 개선율"
             value={stats.proteinImprovement}
             unit="%"
-            highlightColor="#1B2A4A"
+            highlightColor="var(--color-navy)"
             trend={stats.proteinImprovement > 50 ? 'up' : 'neutral'}
           />
         </div>
@@ -83,21 +83,21 @@ export function Dashboard() {
             </h2>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ECE9E2" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                 <XAxis
                   dataKey="month"
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   style={{ fontSize: '12px' }}
                 />
                 <YAxis
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   style={{ fontSize: '12px' }}
-                  label={{ value: '단백질 (kg)', angle: -90, position: 'insideLeft', style: { fontSize: '12px', fill: '#A89B76' } }}
+                  label={{ value: '단백질 (kg)', angle: -90, position: 'insideLeft', style: { fontSize: '12px', fill: 'var(--color-muted)' } }}
                 />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #ECE9E2',
+                    border: '1px solid var(--color-border)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
@@ -109,9 +109,9 @@ export function Dashboard() {
                   type="monotone"
                   dataKey="takingGroup"
                   name="복용군"
-                  stroke="#E8A878"
+                  stroke="var(--color-apricot)"
                   strokeWidth={2}
-                  dot={{ fill: '#E8A878', r: 4 }}
+                  dot={{ fill: 'var(--color-apricot)', r: 4 }}
                 />
                 <Line
                   type="monotone"

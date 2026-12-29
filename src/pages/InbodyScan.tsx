@@ -65,7 +65,7 @@ export function InbodyScan() {
       </div>
 
       <div className="p-4 sm:p-8 max-w-[900px] mx-auto">
-        <div className="bg-white rounded-lg border border-border p-4 sm:p-8">
+        <div className="bg-white rounded-card border border-border p-4 sm:p-8">
           <div className="flex items-center gap-2 mb-6">
             <Activity size={20} className="text-navy" />
             <h2 className="text-lg font-bold text-ink">검사 결과 입력</h2>
