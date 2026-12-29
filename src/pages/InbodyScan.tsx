@@ -60,7 +60,7 @@ export function InbodyScan() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // 저장 핸들러: 입력값을 확인한 뒤 이 브라우저에 저장
+  // 저장 핸들러: 입력값을 확인한 뒤 저장
   const handleSave = () => {
     if (!patient) return;
 
@@ -100,7 +100,7 @@ export function InbodyScan() {
       return;
     }
 
-    alert('인바디 검사 결과가 이 브라우저에 저장되었습니다.');
+    alert('인바디 검사 결과가 저장되었습니다.');
     navigate(`/patients/${patient.id}`);
   };
 
