@@ -8,7 +8,7 @@ import type { MealRecord } from '../lib/types';
 import { MealIntake } from './MealIntake';
 import { SavedMealList } from './SavedMealList';
 import { TextSize } from './TextSize';
-import { intakeCode } from './intake';
+import { intakeCode, isTrialQr } from './intake';
 import { loadMeals, storeMeals } from './savedMeals';
 import { analyzeTrialPhoto } from './trialAnalysis';
 
@@ -33,7 +33,14 @@ export function MealTrial() {
         </header>
         <main className="mt-8">
           {intakeCode ? (
-            <MealIntake code={intakeCode} />
+            <>
+              {isTrialQr && (
+                <p className="mb-6 rounded-xl border border-border px-4 py-3 text-base text-ink">
+                  체험용 화면입니다. 실제 이름 대신 가상의 이름을 적어 주세요.
+                </p>
+              )}
+              <MealIntake code={intakeCode} />
+            </>
           ) : (
             <>
               <h1 className="text-2xl sm:text-3xl leading-snug text-ink">

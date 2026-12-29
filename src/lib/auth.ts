@@ -1,12 +1,12 @@
 // 한의원 계정(원장 1명) 로그인
 //
 // - 실제 한의원: 이메일과 비밀번호로 서버(Supabase)에 로그인. 여러 기기에서 같은 기록을 봄
-// - 예시 한의원: 누구나 아는 계정이라 서버를 쓰지 않음. 가상 환자를 각자의 브라우저에서 둘러봄
+// - 예시 한의원: 비밀번호를 누구나 아는 계정. 브라우저마다 서버에 익명 계정을 따로 만들어, 다른 사람이 입력한 기록은 보이지 않음
 
 import { useSyncExternalStore } from 'react';
-import type { User } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
 import { closeStorage, flushChanges, openDemoStorage, openServerStorage } from './clinicStorage';
-import { openedFromBadLink, openedFromResetLink, supabase } from './supabase';
+import { demoSupabase, openedFromBadLink, openedFromResetLink, supabase } from './supabase';
 
 const DEMO_SESSION_KEY = 'dambaek_demo_session';
 const LAST_ACTIVE_KEY = 'dambaek_last_active';
@@ -67,18 +67,38 @@ export function isDemoAccount(): boolean {
 
 const touch = () => sessionStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
 
-function openDemo(): void {
+async function openDemo(): Promise<void> {
+  setState({ status: 'loading' });
+  try {
+    await openDemoServer();
+  } catch {
+    openDemoStorage(); // 서버에 연결하지 못해도 둘러볼 수 있도록 이 브라우저에 저장
+  }
   sessionStorage.setItem(DEMO_SESSION_KEY, '1');
   touch();
-  openDemoStorage();
   const { id, clinicName, doctorName } = DEMO_ACCOUNT;
   setState({ status: 'ready', account: { id, clinicName, doctorName } });
+}
+
+async function openDemoServer(): Promise<void> {
+  if (!demoSupabase) throw new Error('no server');
+  const { data, error } = await demoSupabase.auth.getSession();
+  // 인터넷이 잠깐 끊긴 것이면 쓰던 익명 계정을 새 계정으로 바꾸지 않음
+  if (error && isAuthRetryableFetchError(error)) throw error;
+  if (!data.session) {
+    const { clinicName, doctorName } = DEMO_ACCOUNT;
+    const created = await demoSupabase.auth.signInAnonymously({
+      options: { data: { clinic_name: clinicName, doctor_name: doctorName } },
+    });
+    if (created.error || !created.data.session) throw created.error ?? new Error('no session');
+  }
+  await openServerStorage(demoSupabase, true);
 }
 
 async function openClinic(user: User): Promise<void> {
   setState({ status: 'loading' });
   try {
-    await openServerStorage();
+    await openServerStorage(supabase!);
   } catch {
     setState({ status: 'loadFailed' });
     return;

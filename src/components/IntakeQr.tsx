@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import { isDemoAccount } from '../lib/auth';
+import { currentServer } from '../lib/clinicStorage';
 import { DEMO_INTAKE_URL, getIntakeUrl } from '../lib/mealIntake';
 
 async function toQr(url: string) {
@@ -24,7 +25,7 @@ export function IntakeQr() {
       .catch((e: Error) => setError(e.message));
 
   useEffect(() => {
-    if (!isDemoAccount()) void load(false);
+    if (currentServer()) void load(false);
   }, []);
 
   const renew = () => {
@@ -34,16 +35,24 @@ export function IntakeQr() {
   return (
     <div className="bg-white rounded-card border border-border p-4 sm:p-6">
       <h2 className="text-lg text-ink">식단 분석 QR</h2>
-      <p className="mt-1 text-sm text-muted">
-        인쇄해서 안내문이나 데스크에 붙여 주세요. 환자가 식단을 등록하면 환자 기록에 저장되고 대시보드에 바로 나타납니다.
-      </p>
-      {isDemoAccount() && (
+      {!isDemoAccount() && (
+        <p className="mt-1 text-sm text-muted">
+          인쇄해서 안내문이나 데스크에 붙여 주세요. 환자가 식단을 등록하면 환자 기록에 저장되고 대시보드에 바로 나타납니다.
+        </p>
+      )}
+      {isDemoAccount() && currentServer() && (
         <p className="mt-3 text-sm text-ink">
-          예시 계정의 기록은 이 브라우저에만 저장되므로 QR 대신{' '}
+          체험용 QR입니다. 휴대폰으로 찍어 가상의 이름으로 시험해 보세요. 입력한 내용은 지금 이 브라우저의 예시 계정에만
+          나타나고, 30일 동안 쓰지 않으면 지워집니다. 실제 환자에게는 회원가입한 한의원 계정의 QR을 써 주세요.
+        </p>
+      )}
+      {!currentServer() && (
+        <p className="mt-3 text-sm text-ink">
+          지금은 예시 계정을 서버에 연결하지 못해 QR을 만들 수 없습니다. 대신{' '}
           <a href={DEMO_INTAKE_URL} target="_blank" rel="noreferrer" className="underline">
             환자 입력 화면
           </a>
-          을 새 탭으로 열어 보세요. QR은 회원가입한 한의원 계정에서 나옵니다.
+          을 새 탭으로 열어 보세요.
         </p>
       )}
       {error && <p className="mt-3 text-sm text-pink">{error}</p>}

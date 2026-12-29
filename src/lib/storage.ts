@@ -1,7 +1,7 @@
 // 환자 기록 읽기와 쓰기
 
 import { isDemoAccount } from './auth';
-// 아래 코드의 localStorage는 '로그인한 한의원의 저장소'를 뜻함 (실제 한의원의 기록은 서버에 저장됨)
+// 아래 코드의 localStorage는 '로그인한 한의원의 저장소'를 뜻함 (기록은 서버에 저장됨)
 import { clinicStorage as localStorage } from './clinicStorage';
 import type { Patient, InbodyRecord, MealRecord, ScheduleItem } from './types';
 import { DEFAULT_ENGAGEMENT_SETTINGS, type EngagementSettings } from './engagement';
