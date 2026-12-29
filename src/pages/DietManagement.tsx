@@ -3,7 +3,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Camera, Plus, Sparkles, Trash2 } from 'lucide-react';
-import { getPatientById, getMealRecords, deleteMealRecord } from '../lib/storage';
+import { getPatientById, getMealRecords, deleteMealRecord, saveMealRecord } from '../lib/storage';
 import { getProteinTarget, todayString } from '../lib/careList';
 import { calcProteinAverages } from '../lib/mealPhotoAnalysis';
 import { MealPhotoUploader } from '../components/MealPhotoUploader';
@@ -161,7 +161,8 @@ export function DietManagement() {
               <MealPhotoUploader
                 patientId={id}
                 onClose={() => setShowUploader(false)}
-                onSaved={() => {
+                onSave={(records) => {
+                  records.forEach((record) => saveMealRecord(record));
                   setShowUploader(false);
                   setRefreshKey((k) => k + 1);
                 }}

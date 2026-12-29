@@ -1,0 +1,69 @@
+// QR로 여는 식단 사진 체험 화면. 로그인과 API 키 없이 씀
+// 저장한 식단은 방문자의 브라우저에만 남음 (savedMeals.ts)
+
+import { useRef, useState } from 'react';
+import emblem from '../assets/emblem.svg';
+import { MealPhotoUploader } from '../components/MealPhotoUploader';
+import type { MealRecord } from '../lib/types';
+import { SavedMealList } from './SavedMealList';
+import { loadMeals, storeMeals } from './savedMeals';
+import { analyzeTrialPhoto } from './trialAnalysis';
+
+export function MealTrial() {
+  const [meals, setMeals] = useState<MealRecord[]>(loadMeals);
+  const [storeFailed, setStoreFailed] = useState(false);
+  const savedRef = useRef<HTMLElement>(null);
+
+  const update = (next: MealRecord[]) => {
+    setMeals(next);
+    setStoreFailed(!storeMeals(next));
+  };
+  const save = (records: MealRecord[]) => {
+    update([...meals, ...records]);
+    // 저장한 식단이 바로 보이도록 아래 목록으로 이동
+    requestAnimationFrame(() => savedRef.current?.scrollIntoView({ behavior: 'smooth' }));
+  };
+  const remove = (id: string) => {
+    if (window.confirm('이 식단을 지울까요?')) update(meals.filter((meal) => meal.id !== id));
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[640px] mx-auto px-4 sm:px-6 py-6">
+        <header className="flex items-center gap-3">
+          <img src={emblem} alt="" className="w-9 h-9" />
+          <div className="flex flex-col">
+            <span className="text-[10px] font-medium tracking-[0.18em] text-ink">PLAINWHITE</span>
+            <span className="text-lg leading-6 font-bold tracking-tight text-ink">담백보감</span>
+          </div>
+        </header>
+        <main className="mt-8">
+          <h1 className="text-2xl sm:text-3xl leading-snug text-ink">
+            식사 사진 한 장으로
+            <br />
+            단백질을 확인해 보세요
+          </h1>
+          <span aria-hidden="true" className="block w-7 h-0.5 bg-navy my-5" />
+          <MealPhotoUploader analyzePhoto={analyzeTrialPhoto} startOnClick onSave={save} saveLabel="식단 저장하기" />
+
+          {meals.length > 0 && (
+            <section ref={savedRef} className="pt-8">
+              <h2 className="text-lg text-ink">저장한 식단</h2>
+              {storeFailed && (
+                <p className="mt-2 text-xs text-pink">
+                  이 휴대폰에 저장할 공간이 부족합니다. 창을 닫으면 방금 저장한 식단이 사라질 수 있습니다.
+                </p>
+              )}
+              <SavedMealList meals={meals} onDelete={remove} />
+            </section>
+          )}
+        </main>
+        <footer className="mt-6 text-xs leading-relaxed text-muted">
+          저장한 식단은 지금 쓰는 기기의 브라우저에만 남고, 서버에는 보관하지 않습니다.
+          <br />
+          AI가 사진을 보고 추정한 값이므로 실제와 다를 수 있으며, 진단이나 치료를 대신하지 않습니다.
+        </footer>
+      </div>
+    </div>
+  );
+}
