@@ -229,28 +229,30 @@ export function InbodyScan() {
             </div>
           </div>
 
-          {/* 참고: 이전 검사 결과 */}
-          <div className="mt-8 pt-6 border-t border-border">
-            <h3 className="text-sm font-medium text-muted mb-4">참고: 이전 검사 결과 ({patient.lastTestDate})</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs">
-              <div className="bg-surface rounded-lg p-3">
-                <div className="text-muted mb-1">골격근량</div>
-                <div className="text-ink font-medium">{patient.latestBia.skeletalMuscle} kg</div>
-              </div>
-              <div className="bg-surface rounded-lg p-3">
-                <div className="text-muted mb-1">체지방량</div>
-                <div className="text-ink font-medium">{patient.latestBia.bodyFat} kg</div>
-              </div>
-              <div className="bg-surface rounded-lg p-3">
-                <div className="text-muted mb-1">체지방률</div>
-                <div className="text-ink font-medium">{patient.latestBia.bodyFatPercent}%</div>
-              </div>
-              <div className="bg-surface rounded-lg p-3">
-                <div className="text-muted mb-1">기초대사량</div>
-                <div className="text-ink font-medium">{patient.latestBia.bmr} kcal</div>
+          {/* 참고: 이전 검사 결과 (첫 검사면 표시하지 않음) */}
+          {patient.lastTestDate && (
+            <div className="mt-8 pt-6 border-t border-border">
+              <h3 className="text-sm font-medium text-muted mb-4">참고: 이전 검사 결과 ({patient.lastTestDate})</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs">
+                <div className="bg-surface rounded-lg p-3">
+                  <div className="text-muted mb-1">골격근량</div>
+                  <div className="text-ink font-medium">{patient.latestBia.skeletalMuscle} kg</div>
+                </div>
+                <div className="bg-surface rounded-lg p-3">
+                  <div className="text-muted mb-1">체지방량</div>
+                  <div className="text-ink font-medium">{patient.latestBia.bodyFat} kg</div>
+                </div>
+                <div className="bg-surface rounded-lg p-3">
+                  <div className="text-muted mb-1">체지방률</div>
+                  <div className="text-ink font-medium">{patient.latestBia.bodyFatPercent}%</div>
+                </div>
+                <div className="bg-surface rounded-lg p-3">
+                  <div className="text-muted mb-1">기초대사량</div>
+                  <div className="text-ink font-medium">{patient.latestBia.bmr} kcal</div>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* 저장 버튼 */}
           <div className="flex gap-3 sm:gap-4 mt-8">
