@@ -26,14 +26,14 @@ export function importLegacyData(): void {
     const old = localStorage.getItem(name);
     if (!old) continue;
     const rows: Row[] = JSON.parse(old);
-    const mine = rows.filter((r) => sampleIds.has(r[patientKey]) === demo);
-    const rest = rows.filter((r) => sampleIds.has(r[patientKey]) !== demo);
+    const existing: Row[] = JSON.parse(secureStorage.getItem(name) ?? '[]');
+    const usedIds = new Set(existing.map((r) => r.id));
+    // 번호가 이미 쓰이고 있는 기록은 옮기지 않고 옛 위치에 그대로 둠
+    const movable = (r: Row) => sampleIds.has(r[patientKey]) === demo && !usedIds.has(r.id);
+    const mine = rows.filter(movable);
+    const rest = rows.filter((r) => !movable(r));
 
-    if (mine.length > 0) {
-      const existing: Row[] = JSON.parse(secureStorage.getItem(name) ?? '[]');
-      const ids = new Set(existing.map((r) => r.id));
-      secureStorage.setItem(name, JSON.stringify([...existing, ...mine.filter((r) => !ids.has(r.id))]));
-    }
+    if (mine.length > 0) secureStorage.setItem(name, JSON.stringify([...existing, ...mine]));
     if (rest.length > 0) localStorage.setItem(name, JSON.stringify(rest));
     else localStorage.removeItem(name);
   }
