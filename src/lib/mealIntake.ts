@@ -62,10 +62,16 @@ const CODE_FUNCTION: Record<IntakeKind, string> = { meal: 'my_meal_intake_code',
 // 서버를 쓰지 못하는 예시 계정의 입력 화면. 같은 브라우저에서 열어야 예시 환자에게 저장됨
 export const demoIntakeUrl = (kind: IntakeKind) => `/${kind}/?c=demo`;
 
-// QR 주소. renew가 true면 새 QR로 바꾸고 이전 QR은 쓸 수 없게 됨
-export async function getIntakeUrl(kind: IntakeKind, renew = false): Promise<string> {
+// QR 번호. renew가 true면 새 번호로 바꾸고 이전 QR은 쓸 수 없게 됨
+export async function getIntakeCode(kind: IntakeKind, renew = false): Promise<string> {
+  if (!currentServer()) return 'demo';
   const { data, error } = await currentServer()!.rpc(CODE_FUNCTION[kind], { p_new: renew });
-  if (error || typeof data !== 'string') throw new Error('QR을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+  if (error || typeof data !== 'string') throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+  return data;
+}
+
+export async function getIntakeUrl(kind: IntakeKind, renew = false): Promise<string> {
+  const code = await getIntakeCode(kind, renew);
   // demo=1이면 QR로 연 화면에 체험용이라는 안내가 나옴
-  return `https://www.plainwhite.co.kr/${kind}/?c=${data}${isDemoAccount() ? '&demo=1' : ''}`;
+  return `https://www.plainwhite.co.kr/${kind}/?c=${code}${isDemoAccount() ? '&demo=1' : ''}`;
 }

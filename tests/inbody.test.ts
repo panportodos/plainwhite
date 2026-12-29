@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createDemoData } from '../src/lib/demoDates.ts';
-import { findErrors, findWarnings, toForm } from '../src/lib/inbodySheet.ts';
+import { findErrors, findOtherPerson, findWarnings, toForm } from '../src/lib/inbodySheet.ts';
 import { withLatestInbody } from '../src/lib/latestInbody.ts';
 import { getNewInbody } from '../src/lib/newInbody.ts';
 
@@ -49,4 +49,13 @@ test('새로 올린 검사만 직전 검사와 함께 나오고, 환자의 최�
   const patient = withLatestInbody(patients[0], [last, added]);
   assert.deepEqual([patient.weight, patient.proteinChange, patient.lastTestDate], [77, 0.4, TODAY]);
   assert.equal(withLatestInbody(patients[0], []), patients[0]);
+});
+
+test('종이의 이름, 생년월일, 성별이 환자와 다르면 알려 준다', () => {
+  const patient = { name: '홍 길동', birthDate: '1981-03-14', gender: '남' as const };
+  assert.deepEqual(findOtherPerson(reading, patient), []);
+  assert.deepEqual(findOtherPerson({ ...reading, name: null, gender: null }, patient), []);
+  assert.deepEqual(findOtherPerson({ ...reading, name: '김영희', birthDate: '1951-03-14', gender: '여' as never }, patient), [
+    '이름 김영희', '생년월일 1951-03-14', '성별 여',
+  ]);
 });
