@@ -18,7 +18,7 @@ export interface MealAnalysis {
   foods: AnalyzedFood[];
   nutrition: { protein: number; carbs: number; fat: number; calories: number };
   confidence: '높음' | '보통' | '낮음';
-  note: string; // 추정 근거나 주의점
+  note: string; // 추정 근거나 주의점 (한 줄에 한 가지)
 }
 
 // Claude가 반드시 이 형식(JSON)으로만 답하도록 하는 스키마
@@ -67,7 +67,8 @@ const SYSTEM_PROMPT = `당신은 한의원에서 환자의 단백질 섭취를 �
 - 단백질 보충제, 환(丸), 쉐이크, 두유 등 단백질 제품이 보이면 포장의 영양성분표를 읽을 수 있으면 그 값을 쓰세요.
 - foods의 protein 합계가 nutrition.protein과 같도록 하세요. 숫자는 소수점 첫째 자리까지만 쓰세요.
 - 음식이 아니거나 판단이 불가능하면 isFood를 false로, 영양소는 모두 0으로 하고 note에 이유를 쓰세요.
-- 모든 텍스트는 한국어로 짧게 쓰세요.`;
+- 모든 텍스트는 한국어로 짧게 쓰세요.
+- note는 줄글로 쓰지 말고 개조식으로 쓰세요. "밥그릇 크기 기준으로 양 추정"처럼 명사로 끝내고, 한 줄에 한 가지씩 최대 3줄로 줄바꿈해 쓰세요.`;
 
 // ---------- 요청과 답 ----------
 

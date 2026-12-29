@@ -11,6 +11,7 @@ import {
   type MealAnalysis,
 } from '../lib/mealPhotoAnalysis';
 import type { MealRecord } from '../lib/types';
+import { FoodList } from './FoodList';
 
 type MealType = MealRecord['mealType'];
 const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
@@ -47,17 +48,27 @@ function guessMealType(d: Date): MealType {
   return '간식';
 }
 
+// AI가 적은 참고 사항을 한 줄씩 나눔 (줄 앞의 기호는 뺌)
+function noteLines(note: string): string[] {
+  return note
+    .split('\n')
+    .map((line) => line.replace(/^\s*[-•·*]\s*/, '').trim())
+    .filter(Boolean);
+}
+
 export function MealPhotoUploader({
   patientId = '',
   onSave,
   onClose,
   analyzePhoto,
   startOnClick = false,
+  saveLabel = '기록 저장',
 }: {
   patientId?: string;
   onSave?: (records: MealRecord[]) => void; // 없으면 저장 버튼을 보이지 않음 (체험 화면)
   onClose?: () => void;
   analyzePhoto?: typeof analyzeMealPhoto; // 없으면 이 브라우저에 저장된 키로 분석
+  saveLabel?: string;
   startOnClick?: boolean; // true면 사진을 넣어도 기다렸다가 버튼을 눌러야 분석
 }) {
   const [items, setItems] = useState<PhotoItem[]>([]);
@@ -210,8 +221,10 @@ export function MealPhotoUploader({
       });
     }
     setSaving(false);
-    items.forEach((it) => URL.revokeObjectURL(it.previewUrl));
-    setItems([]);
+    // 저장한 사진만 목록에서 빼고, 아직 분석하지 않은 사진은 남겨 둠
+    const savedIds = new Set(doneItems.map((it) => it.id));
+    doneItems.forEach((it) => URL.revokeObjectURL(it.previewUrl));
+    setItems((prev) => prev.filter((it) => !savedIds.has(it.id)));
     onSave(records);
   };
 
@@ -341,10 +354,7 @@ export function MealPhotoUploader({
                 )}
                 {it.status === 'done' && it.analysis?.isFood && (
                   <div className="mt-2">
-                    <p className="text-sm font-medium text-ink truncate">{it.analysis.mealName}</p>
-                    <p className="text-xs text-muted mt-0.5">
-                      {it.analysis.foods.map((f) => `${f.name} ${f.amount} (${f.protein}g)`).join(' · ')}
-                    </p>
+                    <FoodList foods={it.analysis.foods} />
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       <span className="text-xs text-muted whitespace-nowrap">단백질</span>
                       <input
@@ -368,7 +378,15 @@ export function MealPhotoUploader({
                         신뢰도 {it.analysis.confidence}
                       </span>
                     </div>
-                    {it.analysis.note && <p className="text-[11px] text-muted mt-1">※ {it.analysis.note}</p>}
+                    <ul className="mt-2 space-y-0.5 list-disc pl-4 text-xs text-muted">
+                      <li>
+                        탄수화물 {it.analysis.nutrition.carbs}g, 지방 {it.analysis.nutrition.fat}g
+                      </li>
+                      <li>열량 {it.analysis.nutrition.calories}kcal</li>
+                      {noteLines(it.analysis.note).map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
                   </div>
                 )}
               </div>
@@ -421,14 +439,14 @@ export function MealPhotoUploader({
               {running ? `분석 중… (${waitingCount}장 남음)` : `실패한 사진 다시 분석 (${errorCount}장)`}
             </button>
           )}
-          {onSave && (
+          {onSave && (!startOnClick || doneItems.length > 0) && (
             <button
               onClick={saveAll}
               disabled={running || saving || doneItems.length === 0}
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
             >
               <Check size={16} />
-              {saving ? '저장 중…' : `기록 저장 (${doneItems.length}건)`}
+              {saving ? '저장 중…' : `${saveLabel} (${doneItems.length}건)`}
             </button>
           )}
         </div>
