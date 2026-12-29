@@ -120,20 +120,20 @@ export function MusclePredictionCard({ patient, patientRecords, allPatients, all
         <div className="lg:col-span-2">
           <ResponsiveContainer width="100%" height={280}>
             <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#ECE9E2" />
-              <XAxis dataKey="label" stroke="#A89B76" style={{ fontSize: '11px' }} />
-              <YAxis domain={[yMin, yMax]} stroke="#A89B76" style={{ fontSize: '11px' }} unit="kg" width={52} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+              <XAxis dataKey="label" stroke="var(--color-muted)" style={{ fontSize: '11px' }} />
+              <YAxis domain={[yMin, yMax]} stroke="var(--color-muted)" style={{ fontSize: '11px' }} unit="kg" width={52} />
               <Tooltip
-                contentStyle={{ background: '#fff', border: '1px solid #ECE9E2', borderRadius: 8, fontSize: 12 }}
+                contentStyle={{ background: '#fff', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }}
                 formatter={(value, name) => {
                   if (Array.isArray(value)) return [`${value[0]} ~ ${value[1]} kg`, '예상 범위'];
                   return [`${value} kg`, name === 'actual' ? '실측 골격근량' : '예상 골격근량'];
                 }}
               />
-              <ReferenceLine x={shortDate(prediction.baseDate)} stroke="#A89B76" strokeDasharray="2 4" label={{ value: '오늘 기준', fontSize: 11, fill: '#A89B76', position: 'insideTopRight' }} />
-              <Area dataKey="range" stroke="none" fill="#E8A878" fillOpacity={0.25} isAnimationActive={false} />
-              <Line dataKey="actual" stroke="#1B2A4A" strokeWidth={2.5} dot={{ r: 4 }} connectNulls={false} />
-              <Line dataKey="mid" stroke="#E8A878" strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 3 }} />
+              <ReferenceLine x={shortDate(prediction.baseDate)} stroke="var(--color-muted)" strokeDasharray="2 4" label={{ value: '오늘 기준', fontSize: 11, fill: 'var(--color-muted)', position: 'insideTopRight' }} />
+              <Area dataKey="range" stroke="none" fill="var(--color-apricot)" fillOpacity={0.25} isAnimationActive={false} />
+              <Line dataKey="actual" stroke="var(--color-navy)" strokeWidth={2.5} dot={{ r: 4 }} connectNulls={false} />
+              <Line dataKey="mid" stroke="var(--color-apricot)" strokeWidth={2.5} strokeDasharray="6 4" dot={{ r: 3 }} />
             </ComposedChart>
           </ResponsiveContainer>
           <div className="flex items-center gap-5 text-xs text-muted justify-center mt-1">
