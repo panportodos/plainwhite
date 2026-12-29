@@ -54,6 +54,14 @@ export function refreshDemoDates(saved: DemoData, today: string): DemoData {
     return items.map((item) => (dates.has(item.id) ? { ...item, [key]: dates.get(item.id) } : item));
   };
 
+  // 날짜를 직접 고친 식단은 옮기지 않음. 전에 저장된 예시 식단에는 비타민·미네랄 값을 채움
+  const freshMeals = new Map(fresh.meals.map((m) => [m.id, m]));
+  const meals = saved.meals.map((meal) => {
+    const source = freshMeals.get(meal.id);
+    if (!source || meal.editedAt) return meal;
+    return { ...meal, recordedAt: source.recordedAt, micros: meal.micros ?? source.micros };
+  });
+
   const inbody = update(saved.inbody, fresh.inbody, 'testedAt');
   const patients = update(saved.patients, fresh.patients, 'registeredAt').map((old) => {
     const patient = old.birthDate || !DEMO_BIRTH[old.id] ? old : { ...old, birthDate: DEMO_BIRTH[old.id] };
@@ -65,7 +73,7 @@ export function refreshDemoDates(saved: DemoData, today: string): DemoData {
   return {
     patients,
     inbody,
-    meals: update(saved.meals, fresh.meals, 'recordedAt'),
+    meals,
     schedule: update(saved.schedule, fresh.schedule, 'scheduledAt'),
   };
 }

@@ -1,5 +1,7 @@
 import type { Micros } from '../../supabase/functions/meal-photo/analysis';
 
+export type { NutrientKey } from '../../supabase/functions/meal-photo/analysis';
+
 // 담백보감 타입 정의
 
 // 사상체질 타입
@@ -51,6 +53,7 @@ export interface MealRecord {
   reported?: { height: number; weight: number }; // 환자가 식단과 함께 적은 키와 몸무게
   registeredAt?: string; // 환자가 QR로 직접 입력한 시각 (원장님이 넣은 기록에는 없음)
   seenAt?: string; // 환자가 입력한 식단을 원장님이 처음 연 시각
+  editedAt?: string; // 저장한 뒤에 날짜, 시각, 인원을 고친 시각
   people?: number; // 함께 먹은 총 인원 (환자 포함, 없으면 혼자)
 }
 

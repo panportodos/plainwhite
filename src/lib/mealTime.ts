@@ -4,7 +4,7 @@ import type { MealRecord } from './types';
 
 export type MealType = MealRecord['mealType'];
 export const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
-const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
+export const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
 
 export const mealDateTime = (date: string, mealType: MealType) => `${date}T${MEAL_HOUR[mealType]}:00:00`;
 
