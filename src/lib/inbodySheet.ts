@@ -3,6 +3,7 @@
 
 import type { SheetReading } from '../../supabase/functions/inbody-photo/sheet';
 import { ageOn, isBirthDate } from './birth.ts';
+import type { Patient } from './types';
 
 export const FIELDS = [
   { key: 'weight', label: '체중', unit: 'kg', min: 10, max: 300, required: true },
@@ -105,4 +106,16 @@ export function findWarnings(form: SheetForm, reading: SheetReading): SheetWarni
     });
   }
   return warnings;
+}
+
+// 종이에 적힌 사람이 이 환자와 다른 점. 하나라도 있으면 다른 환자의 종이일 수 있음
+export function findOtherPerson(reading: SheetReading, patient: Pick<Patient, 'name' | 'birthDate' | 'gender'>): string[] {
+  const plain = (name: string) => name.replace(/\s/g, '');
+  const found: string[] = [];
+  if (reading.name && plain(reading.name) !== plain(patient.name)) found.push(`이름 ${reading.name}`);
+  if (reading.birthDate && patient.birthDate && reading.birthDate !== patient.birthDate) {
+    found.push(`생년월일 ${reading.birthDate}`);
+  }
+  if (reading.gender && patient.gender && reading.gender !== patient.gender) found.push(`성별 ${reading.gender}`);
+  return found;
 }

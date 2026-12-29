@@ -1,9 +1,7 @@
-// 인바디 QR 화면이 부르는 기능: 한의원 확인, 종이 읽기, 저장
+// 인바디 QR 화면이 부르는 기능: 한의원 확인, 저장 (종이 읽기는 src/lib/readSheet.ts)
 // 서버 쪽: supabase/migrations/20261229100000_inbody_intake.sql, supabase/functions/inbody-photo
 
-import type { SheetReading } from '../../supabase/functions/inbody-photo/sheet';
 import { dashed, FIELDS, type FieldKey, type SheetForm } from '../lib/inbodySheet';
-import { prepareSheet } from '../lib/mealPhotoAnalysis';
 import { toLocalDate } from '../lib/mealTime';
 import { createQrPatient, findPerson } from '../lib/qrPatient';
 import type { InbodyRecord } from '../lib/types';
@@ -28,24 +26,6 @@ export async function clinicName(): Promise<string> {
   const name = deskCode && (await call<string | null>('inbody_intake_clinic', { p_code: deskCode }, ERROR_TEXT));
   if (!name) throw new Error(ERROR_TEXT.unknown_code);
   return name;
-}
-
-export async function readSheet(file: File): Promise<SheetReading> {
-  const image = await prepareSheet(file);
-  let response: Response;
-  try {
-    response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/inbody-photo`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-      body: JSON.stringify({ image, code: deskCode }),
-    });
-  } catch (error) {
-    throw new Error('인터넷 연결을 확인해 주세요.', { cause: error });
-  }
-  const body = (await response.json().catch(() => null)) as { reading?: SheetReading; error?: string } | null;
-  if (!response.ok || !body?.reading) throw new Error(body?.error ?? '종이를 읽지 못했습니다. 다시 찍어 주세요.');
-  if (!body.reading.isSheet) throw new Error('인바디 종이가 보이지 않습니다. 종이 전체가 나오게 다시 찍어 주세요.');
-  return body.reading;
 }
 
 // key: 인터넷이 끊겨 다시 눌러도 두 번 저장되지 않도록 종이마다 정한 번호
