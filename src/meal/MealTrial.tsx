@@ -14,14 +14,19 @@ import { analyzeTrialPhoto } from './trialAnalysis';
 
 export function MealTrial() {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-[640px] mx-auto px-4 sm:px-6 py-6">
+    <div className="relative min-h-screen bg-white">
+      {intakeCode && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 overflow-hidden">
+          <span className="emboss -top-52 -right-28 h-80 w-80" />
+        </div>
+      )}
+      <div className="relative max-w-[640px] mx-auto px-5 sm:px-6 py-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img src={emblem} alt="" className="w-9 h-9" />
             <div className="flex flex-col">
               <span className="text-[10px] font-medium tracking-[0.18em] text-ink">PLAINWHITE</span>
-              <span className="text-lg leading-6 font-bold tracking-tight text-ink">담백보감</span>
+              <span className="text-[18px] leading-6 font-bold tracking-tight text-ink">담백보감</span>
             </div>
           </div>
           {intakeCode && <TextSize />}

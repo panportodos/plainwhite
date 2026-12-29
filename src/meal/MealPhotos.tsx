@@ -1,8 +1,9 @@
 // 어르신용 사진 넣기: 사진을 고르고 "식단 분석하기"를 누르면 분석과 저장을 한 번에 함
 
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Images } from 'lucide-react';
+import { Camera, Images, X } from 'lucide-react';
 import { BigButton } from './BigButton';
+import { PageTitle } from './PageTitle';
 import { analyzeTrialPhoto } from './trialAnalysis';
 import type { IntakeMeal } from './intake';
 import { makeThumbnail } from '../lib/mealPhotoAnalysis';
@@ -128,22 +129,49 @@ export function MealPhotos({ register, onDone }: {
     setBusy(false);
   };
 
-  const select = 'big-field mt-2 block w-full h-16 px-3 border-2 rounded-lg text-ink';
+  const select = 'big-field mt-2 block w-full h-14 px-3 border rounded-xl text-ink';
+  const tile =
+    'flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border border-field bg-white px-2 py-4 text-lg font-semibold text-ink active:bg-surface disabled:opacity-40';
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl leading-snug font-bold text-ink">식사 사진을 넣어 주세요</h1>
+    <div className="space-y-8">
+      <PageTitle>식사 사진을 넣어 주세요</PageTitle>
 
       {photos.map((photo, i) => (
-        <section key={photo.id} aria-label={`사진 ${i + 1}`} className="space-y-4 border-2 border-border rounded-lg p-4">
-          <img src={photo.previewUrl} alt={`넣은 사진 ${i + 1}`} className="w-full max-h-72 object-cover rounded-lg" />
-          {photo.error && (
-            <p role="alert" className="text-xl font-bold text-pink">
-              {photo.error}
-            </p>
-          )}
-          <fieldset disabled={busy} className="space-y-4">
+        <section key={photo.id} aria-label={`사진 ${i + 1}`} className="overflow-hidden rounded-card border border-border">
+          <div className="relative">
+            <img src={photo.previewUrl} alt={`넣은 사진 ${i + 1}`} className="h-52 w-full object-cover" />
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => remove(photo)}
+              className="absolute top-3 right-3 flex min-h-11 items-center gap-1 rounded-full bg-white px-4 text-base font-semibold text-ink shadow-md disabled:opacity-40"
+            >
+              <X className="h-4 w-4" /> 빼기
+            </button>
+          </div>
+          <fieldset disabled={busy} className="space-y-5 p-4">
             <legend className="sr-only">언제 드신 식사인가요</legend>
-            <label className="block text-xl font-bold text-ink">
+            {photo.error && (
+              <p role="alert" className="text-lg font-semibold text-pink">
+                {photo.error}
+              </p>
+            )}
+            <div className="grid grid-cols-4 gap-2">
+              {MEAL_TYPES.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  aria-pressed={photo.mealType === type}
+                  onClick={() => update(photo.id, { mealType: type })}
+                  className={`min-h-13 rounded-xl border text-lg font-semibold ${
+                    photo.mealType === type ? 'border-navy bg-navy text-white' : 'border-field bg-white text-ink'
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+            <label className="block text-lg font-semibold text-ink">
               드신 날
               <select value={photo.date} onChange={(e) => update(photo.id, { date: e.target.value })} className={select}>
                 {dateOptions(photo.date).map((o) => (
@@ -153,22 +181,7 @@ export function MealPhotos({ register, onDone }: {
                 ))}
               </select>
             </label>
-            <div className="grid grid-cols-2 gap-3">
-              {MEAL_TYPES.map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  aria-pressed={photo.mealType === type}
-                  onClick={() => update(photo.id, { mealType: type })}
-                  className={`min-h-16 rounded-lg border-2 border-ink text-2xl font-bold ${
-                    photo.mealType === type ? 'bg-navy text-white' : 'bg-white text-ink'
-                  }`}
-                >
-                  {type}
-                </button>
-              ))}
-            </div>
-            <label className="block text-xl font-bold text-ink">
+            <label className="block text-lg font-semibold text-ink">
               함께 드신 사람
               <select
                 value={photo.people}
@@ -183,24 +196,23 @@ export function MealPhotos({ register, onDone }: {
                 ))}
               </select>
             </label>
-            <BigButton plain onClick={() => remove(photo)}>
-              이 사진 빼기
-            </BigButton>
           </fieldset>
         </section>
       ))}
 
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
       <input ref={albumRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
-      <BigButton plain={photos.length > 0} disabled={busy} onClick={() => cameraRef.current?.click()}>
-        <Camera className="w-8 h-8 shrink-0" /> 사진 찍기
-      </BigButton>
-      <BigButton plain disabled={busy} onClick={() => albumRef.current?.click()}>
-        <Images className="w-8 h-8 shrink-0" /> 앨범에서 고르기
-      </BigButton>
+      <div className="grid grid-cols-2 gap-3">
+        <button type="button" disabled={busy} onClick={() => cameraRef.current?.click()} className={tile}>
+          <Camera strokeWidth={1.5} className="h-8 w-8" /> 사진 찍기
+        </button>
+        <button type="button" disabled={busy} onClick={() => albumRef.current?.click()} className={tile}>
+          <Images strokeWidth={1.5} className="h-8 w-8" /> 앨범
+        </button>
+      </div>
 
       {error && (
-        <p role="alert" className="text-xl font-bold text-pink">
+        <p role="alert" className="text-lg font-semibold text-pink">
           {error}
         </p>
       )}
@@ -210,7 +222,7 @@ export function MealPhotos({ register, onDone }: {
         </BigButton>
       )}
       {busy && (
-        <p role="status" className="text-xl text-ink">
+        <p role="status" className="text-lg text-muted">
           화면을 끄지 말고 기다려 주세요.
         </p>
       )}
