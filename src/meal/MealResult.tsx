@@ -4,6 +4,7 @@ import { MICRO_LABELS } from '../lib/micros';
 import { adviseProtein, PACK_PROTEIN } from '../lib/proteinAdvice';
 import type { Person } from '../lib/qrPatient';
 import { BigButton } from './BigButton';
+import { ProteinGraph } from './ProteinGraph';
 import type { IntakeMeal } from './intake';
 
 export function MealResult({ person, age, meals, onMore, onFinish }: {
@@ -24,12 +25,11 @@ export function MealResult({ person, age, meals, onMore, onFinish }: {
       <section className="space-y-4">
         <dl className="space-y-3 text-xl text-ink">
           <Row label="하루에 필요한 단백질" value={`${advice.target}g`} />
-          {advice.perDay !== null && <Row label="이렇게 하루 세 끼를 드시면" value={`${advice.perDay}g`} />}
+          {advice.perDay !== null && <Row label="이렇게 세 끼를 드시면" value={`${advice.perDay}g`} />}
+          {advice.shortage > 0 && <Row label="부족한 양" value={`${advice.shortage}g`} />}
         </dl>
         {advice.perDay !== null && (
-          <p className="rounded-lg bg-navy p-4 text-2xl leading-snug font-bold text-white">
-            {advice.enough ? '단백질을 잘 드시고 있습니다' : `하루에 ${advice.shortage}g 부족합니다`}
-          </p>
+          <ProteinGraph perDay={advice.perDay} target={advice.target} />
         )}
         {advice.packs > 0 && (
           <div className="rounded-lg border-2 border-ink p-4 text-ink">
@@ -40,9 +40,6 @@ export function MealResult({ person, age, meals, onMore, onFinish }: {
             </p>
           </div>
         )}
-        <p className="text-xl leading-relaxed text-ink">
-          <strong>콩팥병이 있거나 단백질을 줄이라는 말을 들으셨다면</strong> 늘리기 전에 의료진과 상의하세요.
-        </p>
       </section>
 
       {sorted.map((meal) => (
