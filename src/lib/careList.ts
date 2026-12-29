@@ -1,10 +1,9 @@
 // 대시보드의 환자 목록 계산: 오늘 챙길 환자, 단백질 섭취 부족 환자
 
-import { getDietByConstitution } from './dietByConstitution.ts';
+import { proteinTarget } from './proteinAdvice.ts';
 import type { InbodyRecord, MealRecord, Patient } from './types';
 
 // ---------- 기준값 (진료 방식에 맞게 여기만 고치면 됨) ----------
-const PROTEIN_PER_KG = 1.2; // 앱 안의 하루 단백질 목표 (몸무게 1kg에 g). 환자 QR 화면의 나이별 기준은 proteinAdvice.ts
 export const RETEST_DAYS = 30; // 마지막 검사 후 이만큼 지나면 재검사 대상
 export const LOW_PROTEIN_PERCENT = 80; // 하루 평균 섭취량이 목표의 이 비율보다 낮으면 섭취 부족
 export const NEW_PATIENT_DAYS = 7; // 등록한 지 며칠까지 신규 환자로 보여줄지
@@ -95,12 +94,6 @@ export function getCareList(patients: Patient[], records: InbodyRecord[], today:
 
 // ---------- 2. 단백질 섭취 부족 환자 ----------
 
-// 하루 단백질 목표 g (체중 × PROTEIN_PER_KG + 체질별 담백환 가산값). 식이 관리 화면과 같은 값
-export function getProteinTarget(patient: Patient): number {
-  const bonus = getDietByConstitution(patient.constitution)?.proteinBonus ?? 0;
-  return Math.round(patient.weight * PROTEIN_PER_KG + bonus);
-}
-
 export interface LowProteinItem {
   patient: Patient;
   perDay: number; // 하루 평균 단백질 g
@@ -119,7 +112,7 @@ export function getLowProtein(patients: Patient[], meals: MealRecord[]): LowProt
     .flatMap((patient): LowProteinItem[] => {
       const history = byPatient.get(patient.id) ?? [];
       const days = [...new Set(history.map((m) => dayOf(m.recordedAt)))].slice(-RECENT_MEAL_DAYS);
-      const target = getProteinTarget(patient);
+      const target = proteinTarget(patient.weight, patient.age);
       if (days.length === 0 || !(target > 0)) return [];
       const recent = history.filter((m) => dayOf(m.recordedAt) >= days[0]);
       const average = recent.reduce((sum, m) => sum + m.nutrition.protein, 0) / days.length;

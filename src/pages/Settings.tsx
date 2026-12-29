@@ -313,17 +313,6 @@ function DietSettingCard({ diet }: { diet: ConstitutionDiet }) {
         </div>
       </div>
 
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-ink mb-2">
-          담백환 복용 시 단백질 목표 가산값 (g)
-        </label>
-        <input
-          type="number"
-          defaultValue={diet.proteinBonus}
-          className="w-32 px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
-        />
-      </div>
-
       <div className="flex justify-end">
         <button className="px-4 py-2 bg-navy text-white rounded-lg hover:bg-opacity-90 text-sm font-medium">
           저장

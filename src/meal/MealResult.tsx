@@ -14,38 +14,36 @@ export function MealResult({ person, age, meals, onMore, onFinish }: {
   onFinish: () => void;
 }) {
   const advice = adviseProtein(person.weight, age, meals);
-  const rest = advice ? advice.shortage - advice.packs * PACK_PROTEIN : 0;
+  const rest = advice.shortage - advice.packs * PACK_PROTEIN;
   const sorted = [...meals].sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
 
   return (
     <div className="space-y-8">
       <h1 className="text-3xl leading-snug font-bold text-ink">{person.name} 님의 결과</h1>
 
-      {advice && (
-        <section className="space-y-4">
-          <dl className="space-y-3 text-xl text-ink">
-            <Row label="하루에 필요한 단백질" value={`${advice.target}g`} />
-            {advice.perDay !== null && <Row label="이렇게 하루 세 끼를 드시면" value={`${advice.perDay}g`} />}
-          </dl>
-          {advice.perDay !== null && (
-            <p className="rounded-lg bg-navy p-4 text-2xl leading-snug font-bold text-white">
-              {advice.enough ? '단백질을 잘 드시고 있습니다' : `하루에 ${advice.shortage}g 부족합니다`}
-            </p>
-          )}
-          {advice.packs > 0 && (
-            <div className="rounded-lg border-2 border-ink p-4 text-ink">
-              <p className="text-2xl leading-snug font-bold">동글단백 하루 {advice.packs}포</p>
-              <p className="mt-2 text-xl leading-relaxed">
-                1포에 단백질 {PACK_PROTEIN}g입니다.
-                {rest > 0 && ` 나머지 ${rest}g은 음식으로 드세요.`}
-              </p>
-            </div>
-          )}
-          <p className="text-xl leading-relaxed text-ink">
-            <strong>콩팥병이 있거나 단백질을 줄이라는 말을 들으셨다면</strong> 늘리기 전에 의료진과 상의하세요.
+      <section className="space-y-4">
+        <dl className="space-y-3 text-xl text-ink">
+          <Row label="하루에 필요한 단백질" value={`${advice.target}g`} />
+          {advice.perDay !== null && <Row label="이렇게 하루 세 끼를 드시면" value={`${advice.perDay}g`} />}
+        </dl>
+        {advice.perDay !== null && (
+          <p className="rounded-lg bg-navy p-4 text-2xl leading-snug font-bold text-white">
+            {advice.enough ? '단백질을 잘 드시고 있습니다' : `하루에 ${advice.shortage}g 부족합니다`}
           </p>
-        </section>
-      )}
+        )}
+        {advice.packs > 0 && (
+          <div className="rounded-lg border-2 border-ink p-4 text-ink">
+            <p className="text-2xl leading-snug font-bold">동글단백 하루 {advice.packs}포</p>
+            <p className="mt-2 text-xl leading-relaxed">
+              1포에 단백질 {PACK_PROTEIN}g입니다.
+              {rest > 0 && ` 나머지 ${rest}g은 음식으로 드세요.`}
+            </p>
+          </div>
+        )}
+        <p className="text-xl leading-relaxed text-ink">
+          <strong>콩팥병이 있거나 단백질을 줄이라는 말을 들으셨다면</strong> 늘리기 전에 의료진과 상의하세요.
+        </p>
+      </section>
 
       {sorted.map((meal) => (
         <section key={meal.key} className="border-t-2 border-border pt-6 text-xl text-ink">
@@ -80,8 +78,7 @@ export function MealResult({ person, age, meals, onMore, onFinish }: {
       ))}
 
       <p className="text-base leading-relaxed text-ink">
-        AI가 사진을 보고 추정한 값이라 실제와 다를 수 있습니다.
-        {advice && ` 필요한 단백질은 나이에 맞춰 몸무게 1kg에 ${advice.perKg.toFixed(2)}g으로 계산했습니다.`}
+        AI가 사진을 보고 추정한 값이라 실제와 다를 수 있습니다. 필요한 단백질은 나이에 맞춰 몸무게 1kg에 {advice.perKg.toFixed(2)}g으로 계산했습니다.
       </p>
       <div className="space-y-4">
         <BigButton onClick={onMore}>사진 더 넣기</BigButton>

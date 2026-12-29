@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getCareList, getLowProtein, getProteinTarget, todayString } from '../src/lib/careList.ts';
+import { getCareList, getLowProtein, todayString } from '../src/lib/careList.ts';
 import { MOCK_INBODY_RECORDS, MOCK_MEAL_RECORDS, MOCK_PATIENTS } from '../src/lib/mockData.ts';
 import type { InbodyRecord, MealRecord, Patient, PatientStatus } from '../src/lib/types.ts';
 
@@ -43,10 +43,9 @@ test('챙길 환자: 많이 준 순, 기록 없음, 오래된 순으로 나온�
 });
 
 test('섭취 부족: 예시 데이터에서 목표의 80% 미만인 환자만 낮은 순으로', () => {
-  assert.equal(getProteinTarget(MOCK_PATIENTS[0]), 114); // 78kg × 1.2 + 20
   const list = getLowProtein(MOCK_PATIENTS, MOCK_MEAL_RECORDS);
   assert.deepEqual(list.map((i) => [i.patient.id, i.perDay, i.target, i.percent]), [
-    ['P002', 48, 102, 47], ['P004', 60, 104, 58], ['P003', 59, 88, 67],
+    ['P002', 48, 67, 72], // 38세 68kg × 0.98
   ]);
 });
 

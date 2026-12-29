@@ -124,5 +124,4 @@ export interface ConstitutionDiet {
   guideline: string; // 식이 가이드 문구
   recommended: string[]; // 권장 음식 목록
   restricted: string[]; // 절제 음식 목록
-  proteinBonus: number; // 담백환 복용 시 단백질 목표 가산값 (g)
 }

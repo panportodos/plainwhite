@@ -60,14 +60,14 @@ test('신규 환자: 최근 7일에 등록했거나 체질을 아직 정하지 �
 });
 
 test('나이별 하루 단백질 기준', () => {
-  const perKg = (age: number) => adviseProtein(50, age, [])?.perKg;
+  const perKg = (age: number) => adviseProtein(50, age, []).perKg;
   assert.deepEqual([14, 18, 19, 49, 50, 64, 65, 90].map(perKg), [1.18, 1.18, 0.98, 0.98, 0.92, 0.92, 1, 1]);
-  assert.equal(adviseProtein(50, 11, []), null);
+  assert.deepEqual([0, 1, 5, 6, 11, 12].map(perKg), [1.82, 1.67, 1.67, 1.46, 1.46, 1.18]);
 });
 
 test('부족한 단백질과 동글단백 포수', () => {
   // 65세 이상 60kg → 60g. 한 끼 14g씩 세 끼면 42g → 18g 부족 → 2포
-  const at = (protein: number, age = 75) => adviseProtein(60, age, [meal('a', {}, protein)])!;
+  const at = (protein: number, age = 75) => adviseProtein(60, age, [meal('a', {}, protein)]);
   assert.deepEqual(at(14), { perKg: 1, target: 60, perDay: 42, shortage: 18, enough: false, packs: 2 });
   assert.equal(at(5).packs, 2); // 많이 부족해도 하루 2포까지
   assert.deepEqual([at(17.5).shortage, at(17.5).packs], [7, 1]);
@@ -77,8 +77,8 @@ test('부족한 단백질과 동글단백 포수', () => {
   assert.deepEqual([at(14, 16).shortage, at(14, 16).enough, at(14, 16).packs], [29, false, 0]);
   // 같은 끼니를 두 장 찍으면 한 끼로, 간식은 하루에 한 번 더함
   const two = [meal('a', {}, 10), meal('b', {}, 8), meal('c', { mealType: '간식', recordedAt: '2026-12-29T15:00:00' }, 6)];
-  assert.equal(adviseProtein(60, 75, two)!.perDay, 60);
-  assert.equal(adviseProtein(60, 75, [two[2]])!.perDay, null);
+  assert.equal(adviseProtein(60, 75, two).perDay, 60);
+  assert.equal(adviseProtein(60, 75, [two[2]]).perDay, null);
 });
 
 test('아직 열지 않은 환자 입력 식단만 환자와 날짜별로 묶는다', () => {
