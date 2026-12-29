@@ -1,6 +1,7 @@
 // 메뉴 컴포넌트 (PC는 좌측 사이드바, 휴대폰·태블릿은 하단 탭)
 
 import { Link, useLocation } from 'react-router-dom';
+import { useAccount } from '../lib/auth';
 import {
   LayoutDashboard,
   Users,
@@ -20,6 +21,7 @@ const menuItems = [
 
 export function Sidebar() {
   const location = useLocation();
+  const account = useAccount();
 
   return (
     <>
@@ -73,8 +75,8 @@ export function Sidebar() {
       {/* 하단 한의원 정보 */}
       <div className="relative p-6">
         <div className="text-xs text-muted">
-          <p className="font-medium text-ink mb-1">서울 한의원</p>
-          <p>김한의 원장</p>
+          <p className="font-medium text-ink mb-1">{account?.clinicName}</p>
+          <p>{account?.doctorName} 원장</p>
         </div>
       </div>
     </aside>
