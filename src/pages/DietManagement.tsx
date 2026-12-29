@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Camera, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { getPatientById, getMealRecords, deleteMealRecord } from '../lib/storage';
+import { getProteinTarget } from '../lib/careList';
 import { calcProteinAverages } from '../lib/mealPhotoAnalysis';
 import { MealPhotoUploader } from '../components/MealPhotoUploader';
 import { getDietByConstitution } from '../lib/dietByConstitution';
@@ -64,11 +65,8 @@ export function DietManagement() {
     );
   }, [mealRecords]);
 
-  // 단백질 목표량 계산 (체중 x 1.2 + 담백환 보너스)
-  const proteinTarget = useMemo(() => {
-    if (!patient || !dietGuide) return 0;
-    return Math.round(patient.weight * 1.2 + dietGuide.proteinBonus);
-  }, [patient, dietGuide]);
+  // 하루 단백질 목표량 (대시보드의 섭취 부족 목록과 같은 계산)
+  const proteinTarget = useMemo(() => (patient ? getProteinTarget(patient) : 0), [patient]);
 
   if (!patient || !dietGuide) {
     return <div className="p-8 text-muted">환자를 찾을 수 없습니다.</div>;
