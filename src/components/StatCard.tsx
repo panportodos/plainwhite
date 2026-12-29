@@ -15,7 +15,7 @@ export function StatCard({ label, value, unit, trend, highlightColor }: StatCard
       <div className="flex items-baseline gap-2">
         <span
           className="text-3xl font-medium"
-          style={{ color: highlightColor || '#2C2C2A' }}
+          style={{ color: highlightColor || 'var(--color-ink)' }}
         >
           {value}
         </span>

@@ -244,7 +244,7 @@ export function DietManagement() {
                   </div>
                   <div className="h-2 bg-surface rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-sky-500 rounded-full"
+                      className="h-full bg-diet-carbs rounded-full"
                       style={{ width: `${Math.min((dailyTotals.carbs / 200) * 100, 100)}%` }}
                     ></div>
                   </div>
@@ -258,7 +258,7 @@ export function DietManagement() {
                   </div>
                   <div className="h-2 bg-surface rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-pink rounded-full"
+                      className="h-full bg-diet-fat rounded-full"
                       style={{ width: `${Math.min((dailyTotals.fat / 60) * 100, 100)}%` }}
                     ></div>
                   </div>

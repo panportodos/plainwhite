@@ -371,10 +371,10 @@ export function PatientDetail() {
             </p>
             <ResponsiveContainer width="100%" height={350}>
               <LineChart data={biaTrendData} onClick={handleChartClick}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ECE9E2" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                 <XAxis
                   dataKey="shortDate"
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   style={{ fontSize: '11px' }}
                   tick={(props) => {
                     const { x, y, index } = props;
@@ -386,7 +386,7 @@ export function PatientDetail() {
                           y={0}
                           dy={12}
                           textAnchor="middle"
-                          fill="#A89B76"
+                          fill="var(--color-muted)"
                           fontSize="11px"
                         >
                           {`${data?.session}`}
@@ -396,7 +396,7 @@ export function PatientDetail() {
                           y={0}
                           dy={24}
                           textAnchor="middle"
-                          fill="#A89B76"
+                          fill="var(--color-muted)"
                           fontSize="10px"
                         >
                           {`(${data?.shortDate})`}
@@ -408,31 +408,31 @@ export function PatientDetail() {
                 />
                 <YAxis
                   yAxisId="left"
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   style={{ fontSize: '12px' }}
                   label={{
                     value: '체중·골격근·단백질 (kg)',
                     angle: -90,
                     position: 'insideLeft',
-                    style: { fontSize: '11px', fill: '#A89B76' },
+                    style: { fontSize: '11px', fill: 'var(--color-muted)' },
                   }}
                 />
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   style={{ fontSize: '12px' }}
                   label={{
                     value: '체지방량·체지방률',
                     angle: 90,
                     position: 'insideRight',
-                    style: { fontSize: '11px', fill: '#A89B76' },
+                    style: { fontSize: '11px', fill: 'var(--color-muted)' },
                   }}
                 />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #ECE9E2',
+                    border: '1px solid var(--color-border)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
@@ -451,9 +451,9 @@ export function PatientDetail() {
                   type="monotone"
                   dataKey="protein"
                   name="단백질량"
-                  stroke="#E8A878"
+                  stroke="var(--color-apricot)"
                   strokeWidth={3}
-                  dot={{ fill: '#E8A878', r: 5, cursor: 'pointer' }}
+                  dot={{ fill: 'var(--color-apricot)', r: 5, cursor: 'pointer' }}
                   activeDot={{ r: 7, cursor: 'pointer' }}
                 />
 
@@ -463,9 +463,9 @@ export function PatientDetail() {
                   type="monotone"
                   dataKey="skeletalMuscle"
                   name="골격근량"
-                  stroke="#1B2A4A"
+                  stroke="var(--color-navy)"
                   strokeWidth={2}
-                  dot={{ fill: '#1B2A4A', r: 4, cursor: 'pointer' }}
+                  dot={{ fill: 'var(--color-navy)', r: 4, cursor: 'pointer' }}
                   activeDot={{ r: 6, cursor: 'pointer' }}
                 />
 
@@ -475,9 +475,9 @@ export function PatientDetail() {
                   type="monotone"
                   dataKey="bodyFat"
                   name="체지방량"
-                  stroke="#D4537E"
+                  stroke="var(--color-pink)"
                   strokeWidth={2}
-                  dot={{ fill: '#D4537E', r: 4, cursor: 'pointer' }}
+                  dot={{ fill: 'var(--color-pink)', r: 4, cursor: 'pointer' }}
                   activeDot={{ r: 6, cursor: 'pointer' }}
                 />
 
@@ -487,10 +487,10 @@ export function PatientDetail() {
                   type="monotone"
                   dataKey="weight"
                   name="체중"
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   strokeWidth={1}
                   strokeDasharray="5 5"
-                  dot={{ fill: '#A89B76', r: 3, cursor: 'pointer' }}
+                  dot={{ fill: 'var(--color-muted)', r: 3, cursor: 'pointer' }}
                   activeDot={{ r: 5, cursor: 'pointer' }}
                 />
 
@@ -500,7 +500,7 @@ export function PatientDetail() {
                   type="monotone"
                   dataKey="proteinStandard"
                   name="단백질 표준"
-                  stroke="#639922"
+                  stroke="var(--color-standard)"
                   strokeWidth={1}
                   strokeDasharray="3 3"
                   dot={false}
@@ -522,7 +522,7 @@ export function PatientDetail() {
         <div className="flex gap-4">
           <button
             onClick={() => navigate(`/patients/${id}/diet`)}
-            className="flex-1 flex items-center justify-center gap-2 px-3 sm:px-6 py-3 bg-apricot text-apricot-ink rounded-lg hover:bg-opacity-90 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-3 sm:px-6 py-3 bg-white border border-navy text-ink rounded-lg hover:bg-surface transition-colors"
           >
             <Utensils size={18} />
             <span className="font-medium">식이 관리</span>

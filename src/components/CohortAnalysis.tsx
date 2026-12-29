@@ -25,7 +25,7 @@ function cellColor(rate: number | null) {
   const alpha = Math.round((0.12 + strength * 0.5) * 255)
     .toString(16)
     .padStart(2, '0');
-  return rate >= 0 ? `#E8A878${alpha}` : `#D4537E${alpha}`;
+  return rate >= 0 ? `#B97A4C${alpha}` : `#B23A48${alpha}`;
 }
 
 export function CohortAnalysis({ patients, records }: Props) {

@@ -8,7 +8,7 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-canvas">
       {/* PC: 좌측 고정 사이드바 / 휴대폰·태블릿: 하단 탭 메뉴 */}
       <Sidebar />
 
