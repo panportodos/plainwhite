@@ -110,7 +110,7 @@ export function Login() {
         )}
         {mode !== 'newPassword' && (
           <Field
-            label={mode === 'login' ? '이메일 (예시 한의원은 demo)' : '이메일'}
+            label="이메일"
             {...field('email')}
             type={mode === 'login' ? 'text' : 'email'}
             autoComplete="username"
