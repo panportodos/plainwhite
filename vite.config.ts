@@ -7,4 +7,10 @@ export default defineConfig({
   // 도메인을 바꾸거나 github.io 주소로 되돌리면 이 값도 함께 바꿔야 함
   base: '/solution/',
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      // meal/ 은 로그인 없이 쓰는 식단 사진 체험 화면 (QR 주소: /solution/meal/)
+      input: ['index.html', 'meal/index.html'],
+    },
+  },
 })

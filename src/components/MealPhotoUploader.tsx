@@ -10,7 +10,6 @@ import {
   makeThumbnail,
   type MealAnalysis,
 } from '../lib/mealPhotoAnalysis';
-import { saveMealRecord } from '../lib/storage';
 import type { MealRecord } from '../lib/types';
 
 type MealType = MealRecord['mealType'];
@@ -49,20 +48,23 @@ function guessMealType(d: Date): MealType {
 }
 
 export function MealPhotoUploader({
-  patientId,
-  onSaved,
+  patientId = '',
+  onSave,
   onClose,
+  analyzePhoto,
 }: {
-  patientId: string;
-  onSaved: () => void;
-  onClose: () => void;
+  patientId?: string;
+  onSave?: (records: MealRecord[]) => void; // 없으면 저장 버튼을 보이지 않음 (체험 화면)
+  onClose?: () => void;
+  analyzePhoto?: typeof analyzeMealPhoto; // 없으면 이 브라우저에 저장된 키로 분석
 }) {
   const [items, setItems] = useState<PhotoItem[]>([]);
   const [activeWorkers, setActiveWorkers] = useState(0);
   const [saving, setSaving] = useState(false);
   const [skipped, setSkipped] = useState(0); // 이미 넣은 사진이라 건너뛴 수
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const hasKey = !!getApiKey();
+  const hasKey = !!analyzePhoto || !!getApiKey();
+  const analyzeFn = analyzePhoto ?? analyzeMealPhoto;
 
   // 분석 순서를 기다리는 사진들과, 지금 일하고 있는 작업 수
   const queueRef = useRef<PhotoItem[]>([]);
@@ -94,7 +96,7 @@ export function MealPhotoUploader({
       const { id, file, people } = it;
       updateItem(id, { status: 'analyzing', error: undefined });
       try {
-        const analysis = await analyzeMealPhoto(file, people);
+        const analysis = await analyzeFn(file, people);
         updateItem(id, { status: 'done', analysis, protein: analysis.nutrition.protein });
       } catch (e) {
         updateItem(id, { status: 'error', error: e instanceof Error ? e.message : String(e) });
@@ -179,10 +181,12 @@ export function MealPhotoUploader({
   );
 
   const saveAll = async () => {
+    if (!onSave) return;
     setSaving(true);
+    const records: MealRecord[] = [];
     for (const it of doneItems) {
       const a = it.analysis!;
-      saveMealRecord({
+      records.push({
         id: `M-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         patientId,
         recordedAt: `${it.date}T${MEAL_HOUR[it.mealType]}:00:00`,
@@ -198,7 +202,7 @@ export function MealPhotoUploader({
     setSaving(false);
     items.forEach((it) => URL.revokeObjectURL(it.previewUrl));
     setItems([]);
-    onSaved();
+    onSave(records);
   };
 
   return (
@@ -208,14 +212,17 @@ export function MealPhotoUploader({
           <Sparkles size={18} className="text-apricot" />
           사진으로 식단 기록
         </h2>
-        <button onClick={onClose} className="text-muted hover:text-ink" aria-label="닫기">
-          <X size={18} />
-        </button>
+        {onClose && (
+          <button onClick={onClose} className="text-muted hover:text-ink" aria-label="닫기">
+            <X size={18} />
+          </button>
+        )}
       </div>
       <p className="text-xs text-muted mb-4">
-        사진을 넣으면 AI가 바로 음식과 양을 보고 단백질량을 추정합니다. 결과는 저장 전에 고칠 수 있습니다.
+        사진을 넣으면 AI가 바로 음식과 양을 보고 단백질량을 추정합니다.{' '}
+        {onSave ? '결과는 저장 전에 고칠 수 있습니다.' : '단백질 값은 직접 고칠 수 있습니다.'}
         <br />
-        사진은 넣는 즉시 Anthropic(Claude) 서버로 전송되니, 환자 얼굴이나 이름이 보이지 않는 사진만 넣어 주세요.
+        사진은 넣는 즉시 Anthropic(Claude) 서버로 전송되니, 얼굴이나 이름이 보이지 않는 사진만 넣어 주세요.
       </p>
 
       {!hasKey && (
@@ -380,7 +387,7 @@ export function MealPhotoUploader({
       )}
 
       {/* 버튼 */}
-      {items.length > 0 && (
+      {items.length > 0 && (onSave || running || errorCount > 0) && (
         <div className="flex flex-col sm:flex-row gap-2 mt-4">
           {(running || errorCount > 0) && (
             <button
@@ -392,14 +399,16 @@ export function MealPhotoUploader({
               {running ? `자동 분석 중… (${waitingCount}장 남음)` : `실패한 사진 다시 분석 (${errorCount}장)`}
             </button>
           )}
-          <button
-            onClick={saveAll}
-            disabled={running || saving || doneItems.length === 0}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
-          >
-            <Check size={16} />
-            {saving ? '저장 중…' : `기록 저장 (${doneItems.length}건)`}
-          </button>
+          {onSave && (
+            <button
+              onClick={saveAll}
+              disabled={running || saving || doneItems.length === 0}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
+            >
+              <Check size={16} />
+              {saving ? '저장 중…' : `기록 저장 (${doneItems.length}건)`}
+            </button>
+          )}
         </div>
       )}
     </div>
