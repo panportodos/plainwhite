@@ -222,7 +222,9 @@ export async function clearClinicRecords(): Promise<void> {
   if (mode !== 'server') throw new Error('로그인이 필요합니다.');
   if (!(await flushChanges())) throw new Error('저장하지 못한 변경이 있어 초기화할 수 없습니다.');
   const { error } = await supabase!.from(TABLE).delete().neq('id', '');
-  if (error) throw new Error('서버에 연결하지 못해 초기화하지 못했습니다. 다시 시도해 주세요.');
+  // 환자가 QR로 보낸 식단도 함께 지움
+  const intake = error ? null : await supabase!.from('meal_submissions').delete().neq('visit_label', '');
+  if (error || intake?.error) throw new Error('서버에 연결하지 못해 초기화하지 못했습니다. 다시 시도해 주세요.');
   tables = new Map();
 }
 

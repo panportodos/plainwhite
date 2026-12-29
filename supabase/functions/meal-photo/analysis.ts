@@ -6,6 +6,21 @@ const MODEL = 'claude-haiku-5-5';
 
 // ---------- 분석 결과 형태 ----------
 
+// 비타민·미네랄·식이섬유. 단위는 이름 뒤 괄호와 같음
+const MICRO_GUIDE = {
+  fiber: '식이섬유(g)',
+  calcium: '칼슘(mg)',
+  iron: '철(mg)',
+  magnesium: '마그네슘(mg)',
+  sodium: '나트륨(mg)',
+  vitaminC: '비타민 C(mg)',
+  vitaminD: '비타민 D(μg)',
+  vitaminB12: '비타민 B12(μg)',
+};
+export type NutrientKey = keyof typeof MICRO_GUIDE;
+export type Micros = Record<NutrientKey, number>;
+export const MICRO_KEYS = Object.keys(MICRO_GUIDE) as NutrientKey[];
+
 export interface AnalyzedFood {
   name: string; // 음식 이름
   amount: string; // 추정 양 (예: "1공기(210g)")
@@ -17,6 +32,7 @@ export interface MealAnalysis {
   mealName: string; // 한 줄 식단 이름 (예: "현미밥, 된장국, 고등어구이")
   foods: AnalyzedFood[];
   nutrition: { protein: number; carbs: number; fat: number; calories: number };
+  micros?: Micros; // 예전 서버 기능의 답에는 없음
   confidence: '높음' | '보통' | '낮음';
   note: string; // 추정 근거나 주의점 (한 줄에 한 가지)
 }
@@ -25,7 +41,7 @@ export interface MealAnalysis {
 const ANALYSIS_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['isFood', 'mealName', 'foods', 'nutrition', 'confidence', 'note'],
+  required: ['isFood', 'mealName', 'foods', 'nutrition', 'micros', 'confidence', 'note'],
   properties: {
     isFood: { type: 'boolean' },
     mealName: { type: 'string' },
@@ -53,12 +69,20 @@ const ANALYSIS_SCHEMA = {
         calories: { type: 'number' },
       },
     },
+    micros: {
+      type: 'object',
+      additionalProperties: false,
+      required: MICRO_KEYS,
+      properties: Object.fromEntries(
+        MICRO_KEYS.map((key) => [key, { type: 'number', description: MICRO_GUIDE[key] }]),
+      ),
+    },
     confidence: { type: 'string', enum: ['높음', '보통', '낮음'] },
     note: { type: 'string' },
   },
-} as const;
+};
 
-const SYSTEM_PROMPT = `당신은 한의원에서 환자의 단백질 섭취를 관리하는 임상영양 보조자입니다.
+const SYSTEM_PROMPT = `당신은 한의원에서 환자의 영양 섭취를 관리하는 임상영양 보조자입니다.
 환자가 찍은 식사 사진 한 장을 보고, 사진에 보이는 음식과 양을 추정해 영양소를 계산합니다.
 
 - 한국 가정식·외식 기준 1인분 분량과 식품의약품안전처 식품영양성분 DB 수준의 값을 기준으로 추정하세요.
@@ -66,7 +90,8 @@ const SYSTEM_PROMPT = `당신은 한의원에서 환자의 단백질 섭취를 �
 - 함께 먹은 인원이 주어지면 환자 1명이 먹은 양만 계산하세요. 찌개·고기·큰 접시처럼 나눠 먹는 음식은 인원수로 나누고, 개인 밥·국처럼 각자 먹는 음식은 나누지 말고 1명분만 넣으세요. foods의 amount와 protein도 1명분으로 쓰세요.
 - 단백질 보충제, 환(丸), 쉐이크, 두유 등 단백질 제품이 보이면 포장의 영양성분표를 읽을 수 있으면 그 값을 쓰세요.
 - foods의 protein 합계가 nutrition.protein과 같도록 하세요. 숫자는 소수점 첫째 자리까지만 쓰세요.
-- 음식이 아니거나 판단이 불가능하면 isFood를 false로, 영양소는 모두 0으로 하고 note에 이유를 쓰세요.
+- micros에는 이 식사 전체(환자 1명분)의 ${Object.values(MICRO_GUIDE).join(', ')}을 추정해 쓰세요. 나트륨은 양념, 국물, 김치, 장류까지 포함하세요. 단위(mg, μg)를 틀리지 않게 주의하고, 거의 들어 있지 않은 영양소는 0으로 쓰세요.
+- 음식이 아니거나 판단이 불가능하면 isFood를 false로, nutrition과 micros는 모두 0으로 하고 note에 이유를 쓰세요.
 - 모든 텍스트는 한국어로 짧게 쓰세요.
 - note는 줄글로 쓰지 말고 개조식으로 쓰세요. "밥그릇 크기 기준으로 양 추정"처럼 명사로 끝내고, 한 줄에 한 가지씩 최대 3줄로 줄바꿈해 쓰세요.`;
 
@@ -102,6 +127,12 @@ export function buildAnalysisRequest(imageData: string, people: number) {
   };
 }
 
+// mg 단위의 큰 값은 정수로, 작은 값은 소수점 첫째 자리까지
+export function roundMicros(micros: Micros): Micros {
+  const round = (n: number) => (n >= 20 ? Math.round(n) : Math.round(n * 10) / 10);
+  return Object.fromEntries(MICRO_KEYS.map((key) => [key, round(micros[key])])) as Micros;
+}
+
 export function parseAnalysis(text: string): MealAnalysis {
   const parsed = JSON.parse(text) as MealAnalysis;
   const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -111,5 +142,6 @@ export function parseAnalysis(text: string): MealAnalysis {
     fat: round1(parsed.nutrition.fat),
     calories: Math.round(parsed.nutrition.calories),
   };
+  if (parsed.micros) parsed.micros = roundMicros(parsed.micros);
   return parsed;
 }

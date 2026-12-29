@@ -1,3 +1,5 @@
+import type { Micros } from '../../supabase/functions/meal-photo/analysis';
+
 // 담백보감 타입 정의
 
 // 사상체질 타입
@@ -40,6 +42,7 @@ export interface MealRecord {
     fat: number; // g
     calories: number; // kcal
   };
+  micros?: Micros; // 비타민·미네랄 추정값 (사진 분석 기록에만 있음)
   source?: 'manual' | 'ai-photo'; // 기록 방식 (AI 사진 분석이면 'ai-photo')
   aiFoods?: { name: string; amount: string; protein: number }[]; // AI가 찾은 음식 목록
   people?: number; // 함께 먹은 총 인원 (환자 포함, 없으면 혼자)

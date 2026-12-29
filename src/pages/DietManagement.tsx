@@ -6,7 +6,9 @@ import { ArrowLeft, Camera, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { getPatientById, getMealRecords, deleteMealRecord, saveMealRecord } from '../lib/storage';
 import { getProteinTarget, todayString } from '../lib/careList';
 import { calcProteinAverages } from '../lib/mealPhotoAnalysis';
+import { sumMicros } from '../lib/micros';
 import { MealPhotoUploader } from '../components/MealPhotoUploader';
+import { MicroList } from '../components/MicroList';
 import { getDietByConstitution } from '../lib/dietByConstitution';
 import { ConstitutionBadge } from '../components/ConstitutionBadge';
 import type { MealRecord } from '../lib/types';
@@ -54,7 +56,7 @@ export function DietManagement() {
 
   // 영양소 합계 계산
   const dailyTotals = useMemo(() => {
-    return mealRecords.reduce(
+    const total = mealRecords.reduce(
       (acc, record) => ({
         protein: acc.protein + record.nutrition.protein,
         carbs: acc.carbs + record.nutrition.carbs,
@@ -63,7 +65,10 @@ export function DietManagement() {
       }),
       { protein: 0, carbs: 0, fat: 0, calories: 0 }
     );
+    const round1 = (n: number) => Math.round(n * 10) / 10;
+    return { ...total, protein: round1(total.protein), carbs: round1(total.carbs), fat: round1(total.fat) };
   }, [mealRecords]);
+  const dailyMicros = useMemo(() => sumMicros(mealRecords), [mealRecords]);
 
   // 하루 단백질 목표량 (대시보드의 섭취 부족 목록과 같은 계산)
   const proteinTarget = useMemo(() => (patient ? getProteinTarget(patient) : 0), [patient]);
@@ -271,6 +276,12 @@ export function DietManagement() {
                   </div>
                 </div>
               </div>
+              <MicroList micros={dailyMicros?.micros} />
+              {dailyMicros && dailyMicros.count < mealRecords.length && (
+                <p className="mt-1 text-[11px] text-muted">
+                  비타민·미네랄은 식단 {mealRecords.length}건 중 값이 있는 {dailyMicros.count}건만 더했습니다.
+                </p>
+              )}
             </div>
 
             {/* 식단 기록 목록 */}
@@ -369,6 +380,7 @@ function MealRecordCard({ record, onDelete }: { record: MealRecord; onDelete: ()
           <p className="text-sm font-medium text-ink">{record.nutrition.calories}</p>
         </div>
       </div>
+      <MicroList micros={record.micros} />
     </div>
   );
 }

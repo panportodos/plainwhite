@@ -1,4 +1,4 @@
-// 식단 사진을 넣으면 → AI가 자동으로 단백질량 추정 → 확인·수정 후 저장
+// 식단 사진을 넣으면 → AI가 자동으로 영양소 추정 → 확인·수정 후 저장
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -12,6 +12,7 @@ import {
 } from '../lib/mealPhotoAnalysis';
 import type { MealRecord } from '../lib/types';
 import { FoodList } from './FoodList';
+import { MicroList } from './MicroList';
 
 type MealType = MealRecord['mealType'];
 const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
@@ -63,12 +64,17 @@ export function MealPhotoUploader({
   analyzePhoto,
   startOnClick = false,
   saveLabel = '기록 저장',
+  savingLabel = '저장 중…',
+  photoSide,
 }: {
   patientId?: string;
-  onSave?: (records: MealRecord[]) => void; // 없으면 저장 버튼을 보이지 않음 (체험 화면)
+  // false를 돌려주면 저장하지 못한 것으로 보고 사진을 그대로 둠
+  onSave?: (records: MealRecord[]) => void | Promise<boolean>; // 없으면 저장 버튼을 보이지 않음 (체험 화면)
   onClose?: () => void;
   analyzePhoto?: typeof analyzeMealPhoto; // 없으면 이 브라우저에 저장된 키로 분석
   saveLabel?: string;
+  savingLabel?: string;
+  photoSide?: number; // 기록에 넣을 사진의 긴 변 (픽셀)
   startOnClick?: boolean; // true면 사진을 넣어도 기다렸다가 버튼을 눌러야 분석
 }) {
   const [items, setItems] = useState<PhotoItem[]>([]);
@@ -213,19 +219,21 @@ export function MealPhotoUploader({
         recordedAt: `${it.date}T${MEAL_HOUR[it.mealType]}:00:00`,
         mealType: it.mealType,
         foodName: a.mealName,
-        imageUrl: await makeThumbnail(it.file),
+        imageUrl: await makeThumbnail(it.file, photoSide),
         nutrition: { ...a.nutrition, protein: it.protein },
+        micros: a.micros,
         source: 'ai-photo',
         aiFoods: a.foods,
         people: it.people,
       });
     }
+    const saved = await onSave(records);
     setSaving(false);
+    if (saved === false) return;
     // 저장한 사진만 목록에서 빼고, 아직 분석하지 않은 사진은 남겨 둠
     const savedIds = new Set(doneItems.map((it) => it.id));
     doneItems.forEach((it) => URL.revokeObjectURL(it.previewUrl));
     setItems((prev) => prev.filter((it) => !savedIds.has(it.id)));
-    onSave(records);
   };
 
   return (
@@ -243,8 +251,8 @@ export function MealPhotoUploader({
       </div>
       <p className="text-xs text-muted mb-4">
         {startOnClick
-          ? '사진을 넣고 버튼을 누르면 AI가 음식과 양을 보고 단백질량을 추정합니다.'
-          : '사진을 넣으면 AI가 바로 음식과 양을 보고 단백질량을 추정합니다.'}{' '}
+          ? '사진을 넣고 버튼을 누르면 AI가 음식과 양을 보고 영양소를 추정합니다.'
+          : '사진을 넣으면 AI가 바로 음식과 양을 보고 영양소를 추정합니다.'}{' '}
         {onSave ? '결과는 저장 전에 고칠 수 있습니다.' : '단백질 값은 직접 고칠 수 있습니다.'}
         <br />
         사진은 {startOnClick ? '분석 버튼을 누르면' : '넣는 즉시'} Anthropic(Claude) 서버로 전송되니, 얼굴이나 이름이 보이지 않는 사진만 넣어 주세요.
@@ -387,6 +395,7 @@ export function MealPhotoUploader({
                         <li key={i}>{line}</li>
                       ))}
                     </ul>
+                    <MicroList micros={it.analysis.micros} />
                   </div>
                 )}
               </div>
@@ -446,7 +455,7 @@ export function MealPhotoUploader({
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
             >
               <Check size={16} />
-              {saving ? '저장 중…' : `${saveLabel} (${doneItems.length}건)`}
+              {saving ? savingLabel : `${saveLabel} (${doneItems.length}건)`}
             </button>
           )}
         </div>

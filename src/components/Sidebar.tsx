@@ -7,13 +7,15 @@ import {
   Users,
   BarChart3,
   Trophy,
-  Settings
+  Settings,
+  UtensilsCrossed
 } from 'lucide-react';
 import emblem from '../assets/emblem.svg';
 
 const menuItems = [
   { path: '/', label: '대시보드', icon: LayoutDashboard },
   { path: '/patients', label: '환자 관리', icon: Users },
+  { path: '/intake', label: '식단 접수', icon: UtensilsCrossed },
   { path: '/analytics', label: '데이터 분석', icon: BarChart3 },
   { path: '/engagement', label: '환자 참여', icon: Trophy },
   { path: '/settings', label: '설정', icon: Settings },
@@ -83,7 +85,7 @@ export function Sidebar() {
 
     {/* 휴대폰·태블릿 하단 탭 */}
     <nav className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white border-t border-border pb-[env(safe-area-inset-bottom)]">
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -93,7 +95,7 @@ export function Sidebar() {
               <Link
                 to={item.path}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-1 h-16 text-[11px] whitespace-nowrap ${
+                className={`flex flex-col items-center justify-center gap-1 h-16 text-[10px] min-[380px]:text-[11px] whitespace-nowrap ${
                   isActive ? 'text-navy font-bold' : 'text-muted'
                 }`}
               >
