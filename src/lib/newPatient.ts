@@ -2,6 +2,7 @@
 
 import type { Constitution, Patient } from './types';
 import { CONSTITUTION_MAP } from './constants';
+import { MOCK_PATIENTS } from './mockData';
 
 export interface NewPatientForm {
   name: string;
@@ -61,7 +62,8 @@ export function createPatient(form: NewPatientForm, patients: Patient[]): Patien
   const constitution = form.constitution as Constitution;
   const height = Number(form.height);
   const weight = Number(form.weight);
-  const nextId = maxNumber(patients.map((p) => p.id), /^P(\d+)$/) + 1;
+  // P001~P008은 예시 환자 번호라서, 환자가 한 명도 없어도 P009부터 시작
+  const nextId = Math.max(maxNumber(patients.map((p) => p.id), /^P(\d+)$/), MOCK_PATIENTS.length) + 1;
 
   return {
     id: `P${String(nextId).padStart(3, '0')}`,
