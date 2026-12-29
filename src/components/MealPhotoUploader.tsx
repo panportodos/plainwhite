@@ -25,7 +25,7 @@ interface PhotoItem {
   date: string; // YYYY-MM-DD
   mealType: MealType;
   people: number; // 함께 먹은 총 인원 (환자 포함)
-  status: 'pending' | 'analyzing' | 'done' | 'error';
+  status: 'idle' | 'pending' | 'analyzing' | 'done' | 'error';
   analysis?: MealAnalysis;
   protein: number; // 원장님이 수정할 수 있는 최종 단백질 값
   error?: string;
@@ -52,11 +52,13 @@ export function MealPhotoUploader({
   onSave,
   onClose,
   analyzePhoto,
+  startOnClick = false,
 }: {
   patientId?: string;
   onSave?: (records: MealRecord[]) => void; // 없으면 저장 버튼을 보이지 않음 (체험 화면)
   onClose?: () => void;
   analyzePhoto?: typeof analyzeMealPhoto; // 없으면 이 브라우저에 저장된 키로 분석
+  startOnClick?: boolean; // true면 사진을 넣어도 기다렸다가 버튼을 눌러야 분석
 }) {
   const [items, setItems] = useState<PhotoItem[]>([]);
   const [activeWorkers, setActiveWorkers] = useState(0);
@@ -117,11 +119,18 @@ export function MealPhotoUploader({
   const changePeople = (it: PhotoItem, people: number) => {
     queueRef.current = queueRef.current.map((q) => (q.id === it.id ? { ...q, people } : q));
     if (it.status === 'done' && it.analysis?.isFood && hasKey) {
-      updateItem(it.id, { people, status: 'pending' });
-      analyze([{ ...it, people }]);
+      updateItem(it.id, { people, status: startOnClick ? 'idle' : 'pending' });
+      if (!startOnClick) analyze([{ ...it, people }]);
     } else {
       updateItem(it.id, { people });
     }
+  };
+
+  // 아직 분석하지 않은 사진과 실패한 사진을 분석 (버튼을 눌러 시작하는 화면)
+  const startAnalysis = () => {
+    const targets = items.filter((it) => it.status === 'idle' || it.status === 'error');
+    targets.forEach((it) => updateItem(it.id, { status: 'pending', error: undefined }));
+    analyze(targets);
   };
 
   const retryFailed = () => {
@@ -147,12 +156,12 @@ export function MealPhotoUploader({
           date: toLocalDate(taken),
           mealType: guessMealType(taken),
           people: 1,
-          status: 'pending',
+          status: startOnClick ? 'idle' : 'pending',
           protein: 0,
         };
       });
     setItems((prev) => [...prev, ...added]);
-    if (hasKey) analyze(added); // 사진을 넣는 즉시 자동 분석
+    if (hasKey && !startOnClick) analyze(added); // 사진을 넣는 즉시 자동 분석
   };
 
   const removeItem = (id: string) => {
@@ -165,6 +174,7 @@ export function MealPhotoUploader({
   };
 
   const errorCount = items.filter((it) => it.status === 'error').length;
+  const readyCount = items.filter((it) => it.status === 'idle').length + errorCount;
   const waitingCount = items.filter((it) => it.status === 'pending' || it.status === 'analyzing').length;
   const doneItems = items.filter((it) => it.status === 'done' && it.analysis?.isFood);
 
@@ -219,10 +229,12 @@ export function MealPhotoUploader({
         )}
       </div>
       <p className="text-xs text-muted mb-4">
-        사진을 넣으면 AI가 바로 음식과 양을 보고 단백질량을 추정합니다.{' '}
+        {startOnClick
+          ? '사진을 넣고 버튼을 누르면 AI가 음식과 양을 보고 단백질량을 추정합니다.'
+          : '사진을 넣으면 AI가 바로 음식과 양을 보고 단백질량을 추정합니다.'}{' '}
         {onSave ? '결과는 저장 전에 고칠 수 있습니다.' : '단백질 값은 직접 고칠 수 있습니다.'}
         <br />
-        사진은 넣는 즉시 Anthropic(Claude) 서버로 전송되니, 얼굴이나 이름이 보이지 않는 사진만 넣어 주세요.
+        사진은 {startOnClick ? '분석 버튼을 누르면' : '넣는 즉시'} Anthropic(Claude) 서버로 전송되니, 얼굴이나 이름이 보이지 않는 사진만 넣어 주세요.
       </p>
 
       {!hasKey && (
@@ -316,6 +328,7 @@ export function MealPhotoUploader({
                   </button>
                 </div>
 
+                {it.status === 'idle' && <p className="text-xs text-muted mt-2">아직 분석하지 않았습니다</p>}
                 {it.status === 'pending' && <p className="text-xs text-muted mt-2">분석 대기 중</p>}
                 {it.status === 'analyzing' && (
                   <p className="text-xs text-apricot mt-2 flex items-center gap-1">
@@ -387,16 +400,25 @@ export function MealPhotoUploader({
       )}
 
       {/* 버튼 */}
-      {items.length > 0 && (onSave || running || errorCount > 0) && (
+      {items.length > 0 && (onSave || running || readyCount > 0) && (
         <div className="flex flex-col sm:flex-row gap-2 mt-4">
-          {(running || errorCount > 0) && (
+          {startOnClick && readyCount > 0 && (
+            <button
+              onClick={startAnalysis}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-navy text-white rounded-lg text-sm font-medium"
+            >
+              <Sparkles size={16} />
+              AI로 식단 분석하기 ({readyCount}장)
+            </button>
+          )}
+          {(running || (errorCount > 0 && !startOnClick)) && (
             <button
               onClick={retryFailed}
               disabled={running || !hasKey}
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
             >
               {running ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-              {running ? `자동 분석 중… (${waitingCount}장 남음)` : `실패한 사진 다시 분석 (${errorCount}장)`}
+              {running ? `분석 중… (${waitingCount}장 남음)` : `실패한 사진 다시 분석 (${errorCount}장)`}
             </button>
           )}
           {onSave && (

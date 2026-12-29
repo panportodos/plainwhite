@@ -12,7 +12,7 @@ export function MealTrial() {
           <img src={emblem} alt="" className="w-9 h-9" />
           <div className="flex flex-col">
             <span className="text-[10px] font-medium tracking-[0.18em] text-ink">PLAINWHITE</span>
-            <span className="text-lg leading-6 font-bold tracking-tight text-ink">식단 사진 분석</span>
+            <span className="text-lg leading-6 font-bold tracking-tight text-ink">담백보감</span>
           </div>
         </header>
         <main className="mt-8">
@@ -22,7 +22,7 @@ export function MealTrial() {
             단백질을 확인해 보세요
           </h1>
           <span aria-hidden="true" className="block w-7 h-0.5 bg-navy my-5" />
-          <MealPhotoUploader analyzePhoto={analyzeTrialPhoto} />
+          <MealPhotoUploader analyzePhoto={analyzeTrialPhoto} startOnClick />
         </main>
         <footer className="mt-6 text-xs leading-relaxed text-muted">
           체험용 화면이라 사진과 결과를 저장하지 않습니다. 창을 닫으면 사라집니다.
