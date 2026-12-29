@@ -23,9 +23,9 @@ export function Analytics() {
     return {
       totalPatients,
       activePatients,
-      avgAdherence: avgAdherence.toFixed(1),
+      avgAdherence: totalPatients > 0 ? avgAdherence.toFixed(1) : '0.0',
       proteinImproving,
-      improvingRate: ((proteinImproving / totalPatients) * 100).toFixed(1),
+      improvingRate: ((proteinImproving / Math.max(totalPatients, 1)) * 100).toFixed(1),
     };
   }, [allPatients]);
 
@@ -257,7 +257,7 @@ export function Analytics() {
         </div>
 
         {/* 인사이트 섹션 */}
-        <div className="mt-6 bg-apricot/10 border border-apricot/30 rounded-lg p-6">
+        {allPatients.length > 0 && <div className="mt-6 bg-apricot/10 border border-apricot/30 rounded-lg p-6">
           <h3 className="text-base font-bold text-apricot-ink mb-3">주요 인사이트</h3>
           <ul className="space-y-2 text-sm text-ink">
             <li className="flex items-start gap-2">
@@ -279,7 +279,7 @@ export function Analytics() {
               </span>
             </li>
           </ul>
-        </div>
+        </div>}
 
         {/* 근육량 예측 모델 · 코호트 분석 */}
         <CohortAnalysis patients={allPatients} records={allInbodyRecords} />

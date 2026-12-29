@@ -15,7 +15,7 @@
 - **Charts**: Recharts
 - **Icons**: Lucide React
 - **State Management**: React Hooks (useMemo, useState)
-- **Data Storage**: localStorage (Phase 1) → API (Phase 2 예정)
+- **로그인 · 데이터 저장**: Supabase (예시 한의원은 localStorage)
 
 ## 디자인 시스템
 
@@ -34,6 +34,15 @@
 - **태양인 (風)**: #6F8F5C (녹색)
 
 ## 주요 기능
+
+### 0. 회원가입 · 로그인
+- 회원가입하거나 로그인해야 앱(`/solution/`)을 쓸 수 있음 (랜딩페이지는 공개)
+- 계정과 환자 기록은 서버(Supabase, 서울 리전)에 저장되어 여러 기기에서 같은 기록을 봄
+- 한의원끼리는 데이터베이스 접근 규칙(RLS)으로 나뉘어 자기 기록만 읽고 쓸 수 있음
+- 예시 환자는 예시 한의원 계정(아이디 `demo`, 비밀번호 `demo1234`)에서만 보임. 누구나 쓰는 계정이라 서버에 저장하지 않고 각자의 브라우저에만 저장
+- 30분 동안 쓰지 않거나 탭을 닫으면 로그아웃
+- 개발할 때: 환자 정보는 `localStorage`를 직접 쓰지 말고 `src/lib/storage.ts`의 함수를 사용
+- 데이터베이스 구조: `supabase/migrations/`, 서버 주소와 공개용 키: `.env`
 
 ### 1. 대시보드 (`/`)
 - **통계 카드 4개**
@@ -307,8 +316,6 @@ npm run preview
 
 ## Phase 2 예정 기능
 
-- **API 연동**: localStorage → 실제 백엔드 API
-- **인증/권한**: 사용자 로그인, 역할 관리
 - **자동 인바디 연동**: 인바디 기기에서 데이터 자동 불러오기
 - **식단 사진 분석**: AI를 활용한 음식 인식 및 영양소 자동 계산
 - **데이터 백업/복원**: CSV 내보내기/가져오기
