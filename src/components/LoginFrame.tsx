@@ -5,8 +5,8 @@ import emblem from '../assets/emblem.svg';
 import { ConstitutionWheel } from './ConstitutionWheel';
 
 const FEATURES = [
+  { icon: Utensils, label: '식단 분석' },
   { icon: Activity, label: '인바디 기록' },
-  { icon: Utensils, label: '체질별 식단' },
   { icon: Pill, label: '복용 관리' },
   { icon: Target, label: '단백질 섭취량 추천' },
 ];
