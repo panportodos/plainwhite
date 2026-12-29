@@ -1,6 +1,7 @@
 // 대시보드 페이지
 
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Topbar } from '../components/Topbar';
 import { StatCard } from '../components/StatCard';
 import { getAllPatients, getInbodyRecords, getTodaySchedule } from '../lib/storage';
@@ -9,6 +10,8 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import { UserPlus, Clock } from 'lucide-react';
 
 export function Dashboard() {
+  const navigate = useNavigate();
+
   // 데이터 로드
   const patients = useMemo(() => getAllPatients(), []);
   const inbodyRecords = useMemo(() => getInbodyRecords(), []);
@@ -39,7 +42,10 @@ export function Dashboard() {
         title="대시보드"
         subtitle={today}
         actions={
-          <button className="flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors">
+          <button
+            onClick={() => navigate('/patients/new')}
+            className="flex items-center gap-2 px-4 py-2 bg-navy text-white rounded-lg hover:bg-opacity-90 transition-colors"
+          >
             <UserPlus size={18} />
             <span className="text-sm font-medium">신규 환자</span>
           </button>

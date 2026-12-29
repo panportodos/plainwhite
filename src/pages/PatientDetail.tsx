@@ -7,6 +7,7 @@ import { ConstitutionBadge } from '../components/ConstitutionBadge';
 import { getPatientById, getInbodyRecords, getAllPatients, getAllInbodyRecords } from '../lib/storage';
 import { MusclePredictionCard } from '../components/MusclePredictionCard';
 import { DIET_COLORS } from '../lib/constants';
+import { hasAdherenceRecord, hasDietPattern } from '../lib/newPatient';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { ChevronDown, Activity, Utensils, Check } from 'lucide-react';
 
@@ -108,11 +109,11 @@ export function PatientDetail() {
                         {p.name} ({p.age}세)
                       </div>
                       <div className="text-xs text-muted">
-                        최근 검사: {new Date(p.lastTestDate).toLocaleDateString('ko-KR', {
+                        최근 검사: {p.lastTestDate ? new Date(p.lastTestDate).toLocaleDateString('ko-KR', {
                           year: '2-digit',
                           month: 'numeric',
                           day: 'numeric',
-                        })}
+                        }) : '없음'}
                       </div>
                     </div>
                     {p.id === id && (
@@ -174,7 +175,7 @@ export function PatientDetail() {
             <div>
               <div className="text-xs text-muted mb-2">복용 순응도</div>
               <div className="text-2xl font-medium text-navy">
-                {patient.adherenceRate}%
+                {hasAdherenceRecord(patient) ? `${patient.adherenceRate}%` : '-'}
               </div>
             </div>
           </div>
@@ -208,6 +209,9 @@ export function PatientDetail() {
               <Utensils size={18} className="text-pink" />
               <h2 className="text-lg font-medium text-ink">식이 패턴 매트릭스</h2>
             </div>
+            {!hasDietPattern(patient) && (
+              <p className="mb-4 text-sm text-muted">아직 식이 패턴 기록이 없습니다.</p>
+            )}
             <div className="space-y-4">
               {/* 동물성 단백질 */}
               <div>

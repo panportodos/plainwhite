@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Topbar } from '../components/Topbar';
 import { getAllPatients, getAllInbodyRecords } from '../lib/storage';
 import { CONSTITUTION_MAP } from '../lib/constants';
+import { hasAdherenceRecord } from '../lib/newPatient';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Users, Activity, Award } from 'lucide-react';
 import type { Constitution } from '../lib/types';
@@ -17,7 +18,9 @@ export function Analytics() {
   const stats = useMemo(() => {
     const totalPatients = allPatients.length;
     const activePatients = allPatients.filter((p) => p.status === '복용중').length;
-    const avgAdherence = allPatients.reduce((sum, p) => sum + p.adherenceRate, 0) / totalPatients;
+    // 순응도 기록이 아직 없는 신규 환자는 평균에서 제외
+    const withAdherence = allPatients.filter(hasAdherenceRecord);
+    const avgAdherence = withAdherence.reduce((sum, p) => sum + p.adherenceRate, 0) / Math.max(withAdherence.length, 1);
     const proteinImproving = allPatients.filter((p) => p.proteinChange > 0).length;
 
     return {
@@ -59,7 +62,7 @@ export function Analytics() {
       { name: '81-100%', min: 81, max: 100, count: 0 },
     ];
 
-    allPatients.forEach((p) => {
+    allPatients.filter(hasAdherenceRecord).forEach((p) => {
       const range = ranges.find((r) => p.adherenceRate >= r.min && p.adherenceRate <= r.max);
       if (range) range.count++;
     });
