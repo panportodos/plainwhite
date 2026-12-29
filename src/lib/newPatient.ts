@@ -2,7 +2,6 @@
 
 import type { Constitution, Patient } from './types';
 import { CONSTITUTION_MAP } from './constants';
-import { MOCK_PATIENTS } from './mockData';
 
 export interface NewPatientForm {
   name: string;
@@ -58,15 +57,14 @@ export function validateNewPatient(form: NewPatientForm, patients: Patient[]): N
 }
 
 // 검사를 통과한 입력값으로 환자 데이터를 만듦. 아직 측정하지 않은 값은 0, 검사일은 빈 값
-export function createPatient(form: NewPatientForm, patients: Patient[]): Patient {
+export function createPatient(form: NewPatientForm): Patient {
   const constitution = form.constitution as Constitution;
   const height = Number(form.height);
   const weight = Number(form.weight);
-  // P001~P008은 예시 환자 번호라서, 환자가 한 명도 없어도 P009부터 시작
-  const nextId = Math.max(maxNumber(patients.map((p) => p.id), /^P(\d+)$/), MOCK_PATIENTS.length) + 1;
 
   return {
-    id: `P${String(nextId).padStart(3, '0')}`,
+    // 두 기기에서 동시에 등록해도 번호가 겹쳐 서로 덮어쓰지 않도록 무작위 번호 사용
+    id: `P-${crypto.randomUUID()}`,
     name: form.name.trim(),
     age: Number(form.age),
     gender: form.gender as Patient['gender'],

@@ -32,13 +32,13 @@ export function PatientTable({ patients }: PatientTableProps) {
                                  patient.proteinChange < 0 ? 'down' : 'neutral';
 
             // 최신 인바디 기록에서 단백질량 가져오기 (임시로 계산)
-            const proteinValue = (10 + Math.random() * 2).toFixed(1);
+            const proteinValue = patient.lastTestDate ? (10 + Math.random() * 2).toFixed(1) : '-';
 
             // 인바디 점수 (임시)
-            const inbodyScore = Math.floor(70 + Math.random() * 10);
+            const inbodyScore = patient.lastTestDate ? Math.floor(70 + Math.random() * 10) : '-';
 
             // 날짜 포맷
-            const lastTestDate = new Date(patient.lastTestDate).toLocaleDateString('ko-KR');
+            const lastTestDate = patient.lastTestDate ? new Date(patient.lastTestDate).toLocaleDateString('ko-KR') : '-';
 
             const statusStyle = STATUS_STYLES[patient.status];
 
@@ -53,7 +53,7 @@ export function PatientTable({ patients }: PatientTableProps) {
                   <div className="text-xs text-muted mt-0.5">{patient.age}세 · {patient.gender}</div>
                   {/* 휴대폰에서는 숨긴 칸의 내용을 이름 아래에 표시 */}
                   <div className="md:hidden text-xs text-muted mt-0.5">
-                    {patient.takingDays}일 복용 · 인바디 {inbodyScore}점
+                    {patient.takingDays}일 복용 · 인바디 {patient.lastTestDate ? `${inbodyScore}점` : '-'}
                   </div>
                   <div className="md:hidden text-xs text-muted mt-0.5">검사 {lastTestDate}</div>
                 </td>
@@ -69,7 +69,7 @@ export function PatientTable({ patients }: PatientTableProps) {
                     {proteinTrend === 'down' && (
                       <ArrowDown size={14} className="text-red-600" />
                     )}
-                    {proteinTrend === 'neutral' && (
+                    {proteinTrend === 'neutral' && patient.lastTestDate && (
                       <Minus size={14} className="text-muted" />
                     )}
                   </div>

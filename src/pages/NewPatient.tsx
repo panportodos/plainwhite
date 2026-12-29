@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, UserPlus } from 'lucide-react';
 import { getAllPatients, savePatient } from '../lib/storage';
+import { isDemoAccount } from '../lib/auth';
 import { CONSTITUTION_MAP } from '../lib/constants';
 import {
   createPatient,
@@ -78,7 +79,7 @@ export function NewPatient() {
     if (Object.keys(found).length > 0) return;
 
     try {
-      savePatient(createPatient(form, patients));
+      savePatient(createPatient(form));
     } catch {
       setSaveError('저장하지 못했습니다. 브라우저 저장 공간이 가득 찼거나 저장이 막혀 있을 수 있습니다.');
       return;
@@ -98,7 +99,11 @@ export function NewPatient() {
           <span className="text-sm">환자 목록으로 돌아가기</span>
         </button>
         <h1 className="text-xl sm:text-2xl font-bold text-ink">신규 환자 등록</h1>
-        <p className="text-sm text-muted mt-1">등록한 환자는 이 브라우저에 저장됩니다</p>
+        <p className="text-sm text-muted mt-1">
+          {isDemoAccount()
+            ? '예시 계정에서 등록한 환자는 이 브라우저에만 저장됩니다'
+            : '등록한 환자는 한의원 계정에 저장되어 다른 기기에서도 볼 수 있습니다'}
+        </p>
       </div>
 
       <div className="p-4 sm:p-8 max-w-[900px] mx-auto">
