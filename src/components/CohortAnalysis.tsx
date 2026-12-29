@@ -25,7 +25,7 @@ function cellColor(rate: number | null) {
   const alpha = Math.round((0.12 + strength * 0.5) * 255)
     .toString(16)
     .padStart(2, '0');
-  return rate >= 0 ? `#E8A878${alpha}` : `#D4537E${alpha}`;
+  return rate >= 0 ? `#B97A4C${alpha}` : `#B23A48${alpha}`;
 }
 
 export function CohortAnalysis({ patients, records }: Props) {
@@ -128,7 +128,7 @@ export function CohortAnalysis({ patients, records }: Props) {
             <span className="text-3xl font-medium text-navy">{samples.length}</span>
             <span className="text-sm text-muted">/ {MODEL_TARGET_SAMPLES}명</span>
           </div>
-          <div className="h-2 bg-white rounded-full overflow-hidden mb-1">
+          <div className="h-2 bg-surface rounded-full overflow-hidden mb-1">
             <div className="h-full bg-apricot rounded-full" style={{ width: `${Math.max(progress * 100, 2)}%` }} />
           </div>
           <p className="text-[11px] text-muted mb-4">

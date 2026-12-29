@@ -8,6 +8,7 @@ import {
   Trophy,
   Settings
 } from 'lucide-react';
+import emblem from '../assets/emblem.svg';
 
 const menuItems = [
   { path: '/', label: '대시보드', icon: LayoutDashboard },
@@ -22,23 +23,24 @@ export function Sidebar() {
 
   return (
     <>
-    <aside className="hidden lg:flex w-[220px] bg-white border-r border-border h-screen flex-col fixed left-0 top-0">
+    <aside className="hidden lg:flex w-[220px] bg-white border-r border-border h-screen flex-col fixed left-0 top-0 overflow-hidden">
+      {/* 패키지 아래쪽의 돋을새김 원 */}
+      <div aria-hidden="true" className="emboss w-[400px] h-[400px] left-4 -bottom-[190px]" />
+
       {/* 로고 영역 */}
-      <div className="p-6 border-b border-border">
+      <div className="relative p-6">
         <div className="flex items-center gap-3">
-          {/* PW 원형 로고 */}
-          <div className="w-10 h-10 rounded-full bg-navy flex items-center justify-center">
-            <span className="text-white font-medium text-sm">PW</span>
-          </div>
+          {/* PlainWhite 원형 문양 */}
+          <img src={emblem} alt="" className="w-9 h-9" />
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-navy">PlainWhite</span>
-            <span className="text-xs text-muted">단백질 관리 시스템</span>
+            <span className="text-[10px] font-medium tracking-[0.18em] text-ink">PLAINWHITE</span>
+            <span className="text-lg leading-6 font-bold tracking-tight text-ink">담백보감</span>
           </div>
         </div>
       </div>
 
       {/* 메뉴 */}
-      <nav className="flex-1 p-4">
+      <nav className="relative flex-1 p-4">
         <ul className="space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
@@ -48,16 +50,19 @@ export function Sidebar() {
               <li key={item.path}>
                 <Link
                   to={item.path}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`
                     flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors
                     ${isActive
-                      ? 'bg-apricot text-apricot-ink font-medium'
+                      ? 'text-ink font-bold'
                       : 'text-muted hover:text-ink hover:bg-surface'
                     }
                   `}
                 >
                   <Icon size={18} />
                   <span className="text-sm">{item.label}</span>
+                  {/* 현재 화면 표시: 패키지의 짧은 선 */}
+                  {isActive && <span aria-hidden="true" className="ml-auto w-4 h-0.5 bg-navy" />}
                 </Link>
               </li>
             );
@@ -66,7 +71,7 @@ export function Sidebar() {
       </nav>
 
       {/* 하단 한의원 정보 */}
-      <div className="p-4 border-t border-border">
+      <div className="relative p-6">
         <div className="text-xs text-muted">
           <p className="font-medium text-ink mb-1">서울 한의원</p>
           <p>김한의 원장</p>
