@@ -41,49 +41,73 @@ export function calculateDashboardStats(
 
 // 평균 단백질량 추이 데이터 (월별)
 export interface ProteinTrendData {
-  month: string;
-  takingGroup: number; // 복용군 평균
-  nonTakingGroup: number; // 비복용군 평균
+  month: string; // 화면 표시용 (예: '24.6월')
+  takingGroup: number | null; // 복용군 평균 kg (그 달 검사가 없으면 null)
+  nonTakingGroup: number | null; // 비복용군 평균 kg (그 달 검사가 없으면 null)
+  takingCount: number; // 평균에 들어간 복용군 환자 수
+  nonTakingCount: number; // 평균에 들어간 비복용군 환자 수
 }
 
+// 그래프에 보여줄 개월 수
+const TREND_MONTHS = 6;
+
+// 검사일을 달 번호(연 × 12 + 월)로 바꾼다. 날짜가 잘못됐으면 null
+function toMonthIndex(testedAt: string): number | null {
+  // '2024-06-01'처럼 날짜만 있으면 시간대 때문에 달이 밀리지 않도록 글자 그대로 읽는다
+  const dateOnly = /^(\d{4})-(\d{2})-\d{2}$/.exec(testedAt);
+  if (dateOnly) return Number(dateOnly[1]) * 12 + Number(dateOnly[2]) - 1;
+  const date = new Date(testedAt);
+  return Number.isNaN(date.getTime()) ? null : date.getFullYear() * 12 + date.getMonth();
+}
+
+function averageProtein(records: InbodyRecord[]): number | null {
+  if (records.length === 0) return null;
+  const sum = records.reduce((total, r) => total + r.protein, 0);
+  return Math.round((sum / records.length) * 10) / 10;
+}
+
+// 저장된 인바디 기록을 월별로 평균낸다.
+// - 마지막 검사가 있는 달까지 6개월을 보여준다.
+// - 한 환자가 한 달에 여러 번 검사했으면 그 달의 마지막 검사만 쓴다.
+// - 검사가 없는 달은 값을 만들지 않고 null로 둔다.
+// - 복용 여부는 과거 이력이 저장되지 않으므로 환자의 현재 상태로 나눈다.
 export function calculateProteinTrend(
   patients: Patient[],
   inbodyRecords: InbodyRecord[]
 ): ProteinTrendData[] {
-  // 간단한 예시: 최근 6개월 데이터
-  // 실제로는 월별로 집계해야 하지만, 여기서는 mock
-  const months = ['1월', '2월', '3월', '4월', '5월', '6월'];
+  const statusById = new Map(patients.map(p => [p.id, p.status]));
 
-  // 복용군과 비복용군의 평균 단백질량 계산
-  const takingPatients = patients.filter(p => p.status === '복용중');
-  const nonTakingPatients = patients.filter(p => p.status !== '복용중');
+  // 달 → 환자 → 그 달의 마지막 검사
+  const byMonth = new Map<number, Map<string, InbodyRecord>>();
+  for (const record of inbodyRecords) {
+    const month = toMonthIndex(record.testedAt);
+    if (month === null || !statusById.has(record.patientId) || !(record.protein > 0)) continue;
 
-  const takingAvg = takingPatients.length > 0
-    ? takingPatients.reduce((sum, p) => {
-        const records = inbodyRecords.filter(r => r.patientId === p.id);
-        const latestProtein = records.length > 0
-          ? records[records.length - 1].protein
-          : 0;
-        return sum + latestProtein;
-      }, 0) / takingPatients.length
-    : 0;
+    const monthRecords = byMonth.get(month) ?? new Map<string, InbodyRecord>();
+    const saved = monthRecords.get(record.patientId);
+    if (!saved || new Date(record.testedAt) >= new Date(saved.testedAt)) {
+      monthRecords.set(record.patientId, record);
+    }
+    byMonth.set(month, monthRecords);
+  }
+  if (byMonth.size === 0) return [];
 
-  const nonTakingAvg = nonTakingPatients.length > 0
-    ? nonTakingPatients.reduce((sum, p) => {
-        const records = inbodyRecords.filter(r => r.patientId === p.id);
-        const latestProtein = records.length > 0
-          ? records[records.length - 1].protein
-          : 0;
-        return sum + latestProtein;
-      }, 0) / nonTakingPatients.length
-    : 0;
+  const lastMonth = Math.max(...byMonth.keys());
+  return Array.from({ length: TREND_MONTHS }, (_, i) => {
+    const month = lastMonth - TREND_MONTHS + 1 + i;
+    const records = [...(byMonth.get(month)?.values() ?? [])];
+    const taking = records.filter(r => statusById.get(r.patientId) === '복용중');
+    const nonTaking = records.filter(r => statusById.get(r.patientId) !== '복용중');
+    const year = String(Math.floor(month / 12)).slice(-2);
 
-  // Mock 추이 (실제로는 월별 데이터 필요)
-  return months.map((month, idx) => ({
-    month,
-    takingGroup: Math.round((takingAvg - 2 + idx * 0.4) * 10) / 10,
-    nonTakingGroup: Math.round((nonTakingAvg - 2 + idx * 0.2) * 10) / 10,
-  }));
+    return {
+      month: `${year}.${(month % 12) + 1}월`,
+      takingGroup: averageProtein(taking),
+      nonTakingGroup: averageProtein(nonTaking),
+      takingCount: taking.length,
+      nonTakingCount: nonTaking.length,
+    };
+  });
 }
 
 // 단백질 표준값 도달 여부 계산

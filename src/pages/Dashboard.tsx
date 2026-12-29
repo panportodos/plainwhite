@@ -78,9 +78,15 @@ export function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
           {/* 전체 환자 평균 단백질량 추이 (2칸) */}
           <div className="lg:col-span-2 bg-white border border-border rounded-card p-4 sm:p-6">
-            <h2 className="text-lg font-medium text-ink mb-4">
+            <h2 className="text-lg font-medium text-ink">
               전체 환자 평균 단백질량 추이
             </h2>
+            <p className="text-xs text-muted mt-1 mb-4">
+              저장된 인바디 기록의 월별 평균입니다. 검사가 없는 달은 비워 두며, 복용군은 현재 복용 상태로 나눕니다.
+            </p>
+            {trendData.length === 0 ? (
+              <p className="text-sm text-muted">저장된 인바디 기록이 없습니다.</p>
+            ) : (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={trendData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#ECE9E2" />
@@ -95,6 +101,12 @@ export function Dashboard() {
                   label={{ value: '단백질 (kg)', angle: -90, position: 'insideLeft', style: { fontSize: '12px', fill: '#A89B76' } }}
                 />
                 <Tooltip
+                  formatter={(value, name, item) => {
+                    const count = item.dataKey === 'takingGroup'
+                      ? item.payload.takingCount
+                      : item.payload.nonTakingCount;
+                    return [`${value}kg (${count}명)`, name];
+                  }}
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
                     border: '1px solid #ECE9E2',
@@ -120,10 +132,11 @@ export function Dashboard() {
                   stroke="#A89B76"
                   strokeWidth={2}
                   strokeDasharray="5 5"
-                  dot={{ fill: '#A89B76', r: 3 }}
+                  dot={{ fill: '#A89B76', r: 3, strokeDasharray: '0' }}
                 />
               </LineChart>
             </ResponsiveContainer>
+            )}
           </div>
 
           {/* 오늘 일정 (1칸) */}
