@@ -110,7 +110,7 @@ export function DietManagement() {
           {/* 왼쪽: 체질별 식이 가이드 */}
           <div className="space-y-6">
             {/* 식이 원칙 */}
-            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
+            <div className="bg-white rounded-card border border-border p-4 sm:p-6">
               <h2 className="text-lg font-bold text-ink mb-4">
                 {patient.constitution} 식이 원칙
               </h2>
@@ -120,7 +120,7 @@ export function DietManagement() {
             </div>
 
             {/* 권장 음식 */}
-            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
+            <div className="bg-white rounded-card border border-border p-4 sm:p-6">
               <h3 className="text-base font-bold text-ink mb-3 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-diet-good"></div>
                 권장 음식
@@ -138,7 +138,7 @@ export function DietManagement() {
             </div>
 
             {/* 절제 음식 */}
-            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
+            <div className="bg-white rounded-card border border-border p-4 sm:p-6">
               <h3 className="text-base font-bold text-ink mb-3 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-diet-caution"></div>
                 절제 음식
@@ -171,7 +171,7 @@ export function DietManagement() {
             )}
 
             {/* 평균 단백질 섭취량 */}
-            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
+            <div className="bg-white rounded-card border border-border p-4 sm:p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 mb-4">
                 <h2 className="text-lg font-bold text-ink">평균 단백질 섭취량</h2>
                 {proteinAverages.firstDate && (
@@ -214,7 +214,7 @@ export function DietManagement() {
             </div>
 
             {/* 영양소 요약 */}
-            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
+            <div className="bg-white rounded-card border border-border p-4 sm:p-6">
               <h2 className="text-lg font-bold text-ink mb-4">오늘의 영양소</h2>
 
               <div className="space-y-4">
@@ -275,7 +275,7 @@ export function DietManagement() {
             </div>
 
             {/* 식단 기록 목록 */}
-            <div className="bg-white rounded-lg border border-border p-4 sm:p-6">
+            <div className="bg-white rounded-card border border-border p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold text-ink">식단 기록</h2>
                 <button

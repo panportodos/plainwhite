@@ -14,9 +14,9 @@
   --color-hanja-red: #A0341E;
 
   /* 배경 및 표면 */
-  --color-border: #E7DFDC;
-  --color-surface: #F5F1F0;
-  --color-canvas: #F3EEEC; /* 카드 뒤 바탕: 제품 사진의 배경색 */
+  --color-border: #ECE8E6;
+  --color-surface: #F6F4F3; /* 막대 빈칸·마우스 올렸을 때 */
+  --color-canvas: #FFFFFF; /* 화면 바탕: 순백 */
 
   /* 텍스트 */
   --color-ink: #2E1A12;
@@ -41,9 +41,9 @@
   --color-diet-caution: #B23A48;
 
   /* 라운드 */
-  --radius-card: 6px;
-  --radius-inner: 4px;
-  --radius-lg: 4px;
+  --radius-card: 16px;
+  --radius-inner: 10px;
+  --radius-lg: 10px;
 }
 
 /* 담백보감 기본 스타일 */
@@ -89,8 +89,47 @@ h2 {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  background: linear-gradient(160deg, #FFFFFF 0%, #FAF7F6 55%, #F6F1EF 100%);
-  box-shadow: 0 -3px 10px rgb(94 62 48 / 0.12), inset 0 2px 3px #FFFFFF;
+  background: #FFFFFF;
+  box-shadow: 0 0 28px rgb(46 26 18 / 0.09), 0 0 2px rgb(46 26 18 / 0.08);
+}
+
+/* 흰 바탕 위의 흰 카드: 색 대신 얇은 선과 옅은 그림자로 구분 */
+.rounded-card {
+  box-shadow: 0 1px 2px rgb(46 26 18 / 0.03), 0 14px 32px -20px rgb(46 26 18 / 0.16);
+}
+
+/* 회색으로 채우던 바탕·작은 칸·표 머리글도 흰색으로 */
+.min-h-screen.bg-surface,
+thead.bg-surface {
+  background-color: #FFFFFF;
+}
+
+.bg-surface.rounded-inner,
+.bg-surface.rounded-lg,
+.bg-surface.rounded-card {
+  background-color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+/* 살구색으로 채우던 안내 상자도 흰색으로 */
+.bg-apricot\/10.rounded-lg {
+  background-color: #FFFFFF;
+}
+
+/* 숫자 폭을 맞춰 표와 카드의 숫자가 가지런하게 보이도록 */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 그래프: 세로 눈금선과 축 선을 없애고 가로선만 옅게 */
+.recharts-cartesian-grid-vertical,
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  display: none;
+}
+
+.recharts-cartesian-grid-horizontal line {
+  stroke-dasharray: none;
 }
 
 /* 휴대폰에서 입력칸을 누를 때 화면이 확대되지 않도록 글자를 16px로 */
@@ -119,4 +158,11 @@ h2 {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #A39089;
+}
+
+/* 입력칸은 누를 곳이 분명하도록 카드보다 진한 테두리 */
+input,
+select,
+textarea {
+  border-color: #D5CCC8;
 }

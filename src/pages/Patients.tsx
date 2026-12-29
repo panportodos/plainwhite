@@ -65,7 +65,7 @@ export function Patients() {
                 className={`flex-1 sm:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   statusFilter === status
                     ? 'bg-navy text-white'
-                    : 'bg-white text-muted hover:bg-border'
+                    : 'bg-white border border-border text-muted hover:text-ink hover:bg-surface'
                 }`}
               >
                 {status}

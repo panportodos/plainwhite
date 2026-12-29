@@ -50,16 +50,19 @@ export function Sidebar() {
               <li key={item.path}>
                 <Link
                   to={item.path}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`
                     flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors
                     ${isActive
-                      ? 'bg-navy text-white font-medium'
+                      ? 'text-ink font-bold'
                       : 'text-muted hover:text-ink hover:bg-surface'
                     }
                   `}
                 >
                   <Icon size={18} />
                   <span className="text-sm">{item.label}</span>
+                  {/* 현재 화면 표시: 패키지의 짧은 선 */}
+                  {isActive && <span aria-hidden="true" className="ml-auto w-4 h-0.5 bg-navy" />}
                 </Link>
               </li>
             );

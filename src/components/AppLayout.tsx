@@ -13,8 +13,12 @@ export function AppLayout({ children }: AppLayoutProps) {
       <Sidebar />
 
       {/* 본문 영역 (메뉴 자리만큼 PC는 왼쪽, 휴대폰은 아래쪽을 비움) */}
-      <main className="flex-1 min-w-0 pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:ml-[220px]">
-        {children}
+      <main className="relative flex-1 min-w-0 pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:ml-[220px]">
+        {/* 상자 앞면의 큰 돋을새김 원 (장식) */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[360px] overflow-hidden pointer-events-none">
+          <div className="emboss w-[300px] h-[300px] -top-[170px] -right-[90px] sm:w-[560px] sm:h-[560px] sm:-top-[330px] sm:-right-[150px]" />
+        </div>
+        <div className="relative">{children}</div>
       </main>
     </div>
   );

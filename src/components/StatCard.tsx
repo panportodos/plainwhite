@@ -14,12 +14,12 @@ export function StatCard({ label, value, unit, trend, highlightColor }: StatCard
       <div className="text-sm text-muted mb-2">{label}</div>
       <div className="flex items-baseline gap-2">
         <span
-          className="text-3xl font-medium"
+          className="text-4xl font-bold tracking-tight"
           style={{ color: highlightColor || 'var(--color-ink)' }}
         >
           {value}
         </span>
-        {unit && <span className="text-lg text-muted">{unit}</span>}
+        {unit && <span className="text-sm text-muted">{unit}</span>}
       </div>
       {trend && (
         <div className={`text-xs mt-2 ${
