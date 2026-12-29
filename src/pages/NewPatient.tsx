@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, UserPlus } from 'lucide-react';
 import { getAllPatients, savePatient } from '../lib/storage';
 import { isDemoAccount } from '../lib/auth';
-import { CONSTITUTION_MAP } from '../lib/constants';
+import { CONSTITUTION_MAP, NO_CONSTITUTION } from '../lib/constants';
 import {
   createPatient,
   suggestChartNumber,
@@ -139,6 +139,7 @@ export function NewPatient() {
                     {c} ({CONSTITUTION_MAP[c].productName})
                   </option>
                 ))}
+                <option value={NO_CONSTITUTION}>{NO_CONSTITUTION}</option>
               </select>
             </Field>
           </div>

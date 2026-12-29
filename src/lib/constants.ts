@@ -1,6 +1,6 @@
 // 담백보감 전역 상수
 
-import type { Constitution, ConstitutionHanja } from './types';
+import type { Constitution, ConstitutionHanja, Patient } from './types';
 
 // 체질 ↔ 한자 ↔ 제품명 ↔ 테마색 매핑
 export const CONSTITUTION_MAP = {
@@ -29,6 +29,19 @@ export const CONSTITUTION_MAP = {
     description: '드묾, 담백·가벼운 단백 위주',
   },
 } as const;
+
+// 체질 입력란의 '선택 안함'. 아직 고르지 않은 상태(빈 값)와 구분함
+export const NO_CONSTITUTION = '선택 안함';
+export type ConstitutionChoice = Constitution | typeof NO_CONSTITUTION;
+
+// 체질 입력란에서 고른 값 → 환자 정보에 저장할 값
+export function constitutionFields(
+  choice: ConstitutionChoice
+): Pick<Patient, 'constitution' | 'constitutionSkipped' | 'productName'> {
+  return choice === NO_CONSTITUTION
+    ? { constitution: '', constitutionSkipped: true, productName: '' }
+    : { constitution: choice, constitutionSkipped: false, productName: CONSTITUTION_MAP[choice].productName };
+}
 
 // 한자 → 체질 역매핑
 export const HANJA_TO_CONSTITUTION: Record<ConstitutionHanja, Constitution> = {

@@ -37,7 +37,7 @@ export function NewPatientsCard({ patients }: { patients: Patient[] }) {
                   {monthDay(patient.registeredAt)} {patient.registeredBy === 'qr' ? 'QR 등록' : '등록'}
                 </p>
                 <p className={`mt-1 text-xs font-medium ${needsConstitution(patient) ? 'text-apricot' : 'text-muted'}`}>
-                  {needsConstitution(patient) ? '성별, 체질 입력 필요' : patient.constitution}
+                  {needsConstitution(patient) ? '성별, 체질 입력 필요' : patient.constitution || '체질 선택 안함'}
                 </p>
               </Link>
             </li>

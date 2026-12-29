@@ -3,20 +3,22 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
-import { CONSTITUTION_MAP } from '../lib/constants';
+import { CONSTITUTION_MAP, NO_CONSTITUTION, constitutionFields, type ConstitutionChoice } from '../lib/constants';
 import { deletePatient, savePatient } from '../lib/storage';
-import type { Constitution, Patient } from '../lib/types';
+import type { Patient } from '../lib/types';
 
 const SELECT = 'px-3 py-2 border border-border rounded-lg text-sm';
 
 export function QrPatientCard({ patient, onSaved }: { patient: Patient; onSaved: () => void }) {
   const navigate = useNavigate();
   const [gender, setGender] = useState(patient.gender);
-  const [constitution, setConstitution] = useState(patient.constitution);
+  const [constitution, setConstitution] = useState<ConstitutionChoice | ''>(
+    patient.constitutionSkipped ? NO_CONSTITUTION : patient.constitution
+  );
 
   const save = () => {
     if (!constitution) return;
-    savePatient({ ...patient, gender, constitution, productName: CONSTITUTION_MAP[constitution].productName });
+    savePatient({ ...patient, gender, ...constitutionFields(constitution) });
     onSaved();
   };
   const remove = () => {
@@ -38,7 +40,7 @@ export function QrPatientCard({ patient, onSaved }: { patient: Patient; onSaved:
         <select
           aria-label="체질"
           value={constitution}
-          onChange={(e) => setConstitution(e.target.value as Constitution | '')}
+          onChange={(e) => setConstitution(e.target.value as ConstitutionChoice | '')}
           className={SELECT}
         >
           <option value="">체질</option>
@@ -47,6 +49,7 @@ export function QrPatientCard({ patient, onSaved }: { patient: Patient; onSaved:
               {c}
             </option>
           ))}
+          <option value={NO_CONSTITUTION}>{NO_CONSTITUTION}</option>
         </select>
         <button
           type="button"

@@ -42,8 +42,8 @@ const muscleRecords = (records: InbodyRecord[]) =>
 
 // ---------- 신규 환자 ----------
 
-// QR로 등록했지만 체질을 아직 정하지 않은 환자
-export const needsConstitution = (p: Patient) => p.registeredBy === 'qr' && !p.constitution;
+// QR로 등록했지만 체질을 아직 정하지 않은 환자 ('선택 안함'으로 저장했으면 정한 것으로 봄)
+export const needsConstitution = (p: Patient) => p.registeredBy === 'qr' && !p.constitution && !p.constitutionSkipped;
 
 // 최근에 등록한 환자. 체질을 정하지 않은 환자는 날짜가 지나도 남겨 둠. 나중에 등록한 환자가 앞
 export function getNewPatients(patients: Patient[], today: string): Patient[] {
