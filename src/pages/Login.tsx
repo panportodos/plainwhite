@@ -1,6 +1,7 @@
 // 로그인 페이지 - 로그인 / 회원가입 / 비밀번호 재설정
 
 import { useState } from 'react';
+import { LoginFrame } from '../components/LoginFrame';
 import {
   DEMO_ACCOUNT,
   MIN_PASSWORD_LENGTH,
@@ -187,19 +188,6 @@ export function Login() {
 }
 
 const PRIMARY_BUTTON = 'w-full px-4 py-3 bg-navy text-white rounded-lg text-sm font-medium disabled:opacity-60';
-
-function LoginFrame({ title, hint, children }: { title: string; hint: string; children?: React.ReactNode }) {
-  return (
-    <main className="min-h-screen bg-surface flex items-center justify-center p-4">
-      <div className="w-full max-w-[420px] bg-white border border-border rounded-card p-6 sm:p-8">
-        <p className="text-sm font-medium text-apricot-ink">담백보감</p>
-        <h1 className="text-2xl font-medium text-ink mt-1">{title}</h1>
-        <p className="text-sm text-apricot-ink mt-1 mb-6">{hint}</p>
-        {children}
-      </div>
-    </main>
-  );
-}
 
 function Field({
   label,
