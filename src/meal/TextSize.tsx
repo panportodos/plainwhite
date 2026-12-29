@@ -1,42 +1,46 @@
-// 글자 크기 조절. 화면 전체가 함께 커지고, 고른 크기는 이 휴대폰이 기억함
+// 상단의 "큰글씨" 버튼. 켜면 화면 전체가 커지고, 다음 화면과 다음 방문에도 유지됨
 
 import { useLayoutEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 
-const SIZES = [112.5, 137.5, 162.5]; // 브라우저 기본 글자 크기의 몇 %
-const KEY = 'meal_text_size';
+const NORMAL = '112.5%'; // 브라우저 기본 글자 크기 기준
+const BIG = '150%';
+const KEY = 'meal_big_text';
 
-function load(): number {
+function load(): boolean {
   try {
-    const saved = Number(localStorage.getItem(KEY));
-    return SIZES[saved] ? saved : 0;
+    return localStorage.getItem(KEY) === '1';
   } catch {
-    return 0;
+    return false;
   }
 }
 
 export function TextSize() {
-  const [size, setSize] = useState(load);
+  const [big, setBig] = useState(load);
   useLayoutEffect(() => {
-    document.documentElement.style.fontSize = `${SIZES[size]}%`;
-  }, [size]);
+    document.documentElement.style.fontSize = big ? BIG : NORMAL;
+  }, [big]);
 
-  const change = (next: number) => {
-    setSize(next);
+  const toggle = () => {
+    setBig(!big);
     try {
-      localStorage.setItem(KEY, String(next));
+      localStorage.setItem(KEY, big ? '0' : '1');
     } catch {
       // 기억하지 못해도 지금 화면에는 적용됨
     }
   };
-  const button = 'min-h-12 px-3 border-2 border-ink rounded-lg font-bold text-ink disabled:opacity-30';
+  // 켜고 꺼도 버튼이 같은 자리에 있도록 버튼 크기는 px로 고정
   return (
-    <div role="group" aria-label="글자 크기" className="flex gap-2">
-      <button type="button" onClick={() => change(size - 1)} disabled={size === 0} className={button}>
-        작게
-      </button>
-      <button type="button" onClick={() => change(size + 1)} disabled={size === SIZES.length - 1} className={button}>
-        글자 크게
-      </button>
-    </div>
+    <button
+      type="button"
+      aria-pressed={big}
+      onClick={toggle}
+      className={`flex h-[52px] shrink-0 items-center gap-[4px] rounded-lg border-2 border-ink px-[12px] text-[20px] font-bold ${
+        big ? 'bg-navy text-white' : 'bg-white text-ink'
+      }`}
+    >
+      {big && <Check className="h-[20px] w-[20px] shrink-0" />}
+      큰글씨
+    </button>
   );
 }
