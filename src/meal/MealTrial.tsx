@@ -12,7 +12,7 @@ export function MealTrial() {
           <img src={emblem} alt="" className="w-9 h-9" />
           <div className="flex flex-col">
             <span className="text-[10px] font-medium tracking-[0.18em] text-ink">PLAINWHITE</span>
-            <span className="text-lg leading-6 font-bold tracking-tight text-ink">담백보감</span>
+            <span className="text-lg leading-6 font-bold tracking-tight text-ink">식단 사진 분석</span>
           </div>
         </header>
         <main className="mt-8">

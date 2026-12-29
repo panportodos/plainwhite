@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rolldownOptions: {
-      // meal/ 은 로그인 없이 쓰는 식단 사진 체험 화면 (QR 주소: /solution/meal/)
+      // meal/ 은 로그인 없이 쓰는 식단 사진 체험 화면 (QR 주소: www.plainwhite.co.kr/meal/, deploy.yml에서 복사)
       input: ['index.html', 'meal/index.html'],
     },
   },
