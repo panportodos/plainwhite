@@ -166,3 +166,14 @@ select,
 textarea {
   border-color: #D5CCC8;
 }
+
+/* 어르신용 식단 입력 화면(src/meal)의 큰 입력칸. 위의 입력칸 규칙보다 뒤에 있어야 함 */
+.big-field {
+  border-color: var(--color-ink);
+}
+input.big-field {
+  font-size: 2.25rem;
+}
+select.big-field {
+  font-size: 1.25rem;
+}

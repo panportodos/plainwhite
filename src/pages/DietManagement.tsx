@@ -1,7 +1,7 @@
 // 식이 관리 페이지 - 환자별 체질 맞춤 식단 가이드 및 기록
 
-import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useMemo } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { ArrowLeft, Camera, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { getPatientById, getMealRecords, deleteMealRecord, saveMealRecord } from '../lib/storage';
 import { getProteinTarget, todayString } from '../lib/careList';
@@ -16,7 +16,14 @@ import type { MealRecord } from '../lib/types';
 export function DietManagement() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [selectedDate, setSelectedDate] = useState(todayString());
+  const [searchParams] = useSearchParams();
+  const [selectedDate, setSelectedDate] = useState(searchParams.get('date') ?? todayString());
+  // 대시보드의 '새로 입력된 식단'에서 왔으면 식단 사진이 바로 보이도록 이동
+  const recordsRef = useRef<HTMLDivElement>(null);
+  const fromDashboard = searchParams.has('date');
+  useEffect(() => {
+    if (fromDashboard) recordsRef.current?.scrollIntoView();
+  }, [fromDashboard]);
   const [showUploader, setShowUploader] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0); // 저장·삭제 후 목록 새로고침용
 
@@ -285,9 +292,9 @@ export function DietManagement() {
             </div>
 
             {/* 식단 기록 목록 */}
-            <div className="bg-white rounded-card border border-border p-4 sm:p-6">
+            <div ref={recordsRef} className="scroll-mt-4 bg-white rounded-card border border-border p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-bold text-ink">식단 기록</h2>
+                <h2 className="text-lg font-bold text-ink">{patient.name} 님 식단 기록</h2>
                 <button
                   onClick={() => setShowUploader(true)}
                   className="flex items-center gap-2 px-3 py-1.5 bg-navy text-white rounded-lg hover:bg-opacity-90 text-sm"
@@ -329,12 +336,13 @@ function MealRecordCard({ record, onDelete }: { record: MealRecord; onDelete: ()
     <div className="border border-border rounded-lg p-4 hover:bg-surface transition-colors">
       <div className="flex items-start justify-between mb-2">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="text-xs font-medium text-muted">{record.mealType}</span>
             <span className="text-xs text-muted">{time}</span>
             {(record.people ?? 1) > 1 && (
               <span className="text-xs text-muted">{record.people}명 식사</span>
             )}
+            {record.registeredAt && <span className="text-xs text-muted">환자 입력</span>}
             {record.source === 'ai-photo' && (
               <span className="flex items-center gap-1 text-[11px] text-apricot">
                 <Sparkles size={11} /> AI 추정
@@ -350,7 +358,7 @@ function MealRecordCard({ record, onDelete }: { record: MealRecord; onDelete: ()
         </div>
         <div className="flex items-start gap-2 shrink-0">
           {record.imageUrl?.startsWith('data:') ? (
-            <img src={record.imageUrl} alt="" className="w-16 h-16 object-cover rounded-lg" />
+            <img src={record.imageUrl} alt="" className="w-28 h-28 object-cover rounded-lg" />
           ) : record.imageUrl ? (
             <div className="w-16 h-16 bg-surface rounded-lg flex items-center justify-center">
               <Camera size={20} className="text-muted" />

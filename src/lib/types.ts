@@ -45,6 +45,8 @@ export interface MealRecord {
   micros?: Micros; // 비타민·미네랄 추정값 (사진 분석 기록에만 있음)
   source?: 'manual' | 'ai-photo'; // 기록 방식 (AI 사진 분석이면 'ai-photo')
   aiFoods?: { name: string; amount: string; protein: number }[]; // AI가 찾은 음식 목록
+  registeredAt?: string; // 환자가 QR로 직접 입력한 시각 (원장님이 넣은 기록에는 없음)
+  seenAt?: string; // 환자가 입력한 식단을 원장님이 처음 연 시각
   people?: number; // 함께 먹은 총 인원 (환자 포함, 없으면 혼자)
 }
 

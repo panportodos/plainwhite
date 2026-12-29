@@ -5,7 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { Topbar } from '../components/Topbar';
 import { StatCard } from '../components/StatCard';
 import { CareListCard, LowProteinCard } from '../components/CareLists';
-import { getAllPatients, getInbodyRecords, getMealRecords } from '../lib/storage';
+import { NewMealsCard } from '../components/NewMealsCard';
+import { getAllPatients, getInbodyRecords, getMealRecords, markMealsSeen } from '../lib/storage';
+import { useMealIntake } from '../lib/mealIntake';
+import { groupNewMeals } from '../lib/newMeals';
 import { getCareList, getLowProtein, todayString } from '../lib/careList';
 import { calculateDashboardStats } from '../lib/stats';
 import { UserPlus } from 'lucide-react';
@@ -13,10 +16,17 @@ import { UserPlus } from 'lucide-react';
 export function Dashboard() {
   const navigate = useNavigate();
 
+  // 환자가 QR로 식단을 입력하면 version이 바뀌어 식단을 다시 읽음
+  const { version, status: intakeStatus } = useMealIntake();
+
   // 데이터 로드
   const patients = useMemo(() => getAllPatients(), []);
   const inbodyRecords = useMemo(() => getInbodyRecords(), []);
-  const mealRecords = useMemo(() => getMealRecords(), []);
+  const mealRecords = useMemo(() => {
+    void version;
+    return getMealRecords();
+  }, [version]);
+  const newMeals = useMemo(() => groupNewMeals(mealRecords, patients), [mealRecords, patients]);
 
   // 통계 계산
   const stats = useMemo(
@@ -56,6 +66,15 @@ export function Dashboard() {
       />
 
       <div className="p-4 sm:p-8 max-w-[1440px]">
+        {/* 환자가 새로 입력한 식단 */}
+        <div className="mb-4 lg:mb-6">
+          <NewMealsCard
+            groups={newMeals}
+            status={intakeStatus}
+            onOpen={(group) => markMealsSeen(group.meals.map((m) => m.id))}
+          />
+        </div>
+
         {/* 요약 카드 4개 */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6 mb-8">
           <StatCard

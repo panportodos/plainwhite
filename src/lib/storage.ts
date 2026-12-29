@@ -101,6 +101,13 @@ export function saveMealRecord(meal: MealRecord): void {
   localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(meals));
 }
 
+// 환자가 입력한 식단을 원장님이 열어 봄 (대시보드의 '새로 입력된 식단'에서 빠짐)
+export function markMealsSeen(ids: string[]): void {
+  const seenAt = new Date().toISOString();
+  const meals = getMealRecords().map(m => (ids.includes(m.id) ? { ...m, seenAt } : m));
+  localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(meals));
+}
+
 export function deleteMealRecord(id: string): void {
   const meals = getMealRecords().filter(m => m.id !== id);
   localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(meals));

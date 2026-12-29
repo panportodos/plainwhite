@@ -48,7 +48,11 @@ export function refreshDemoDates(saved: DemoData, today: string): DemoData {
   };
 
   const inbody = update(saved.inbody, fresh.inbody, 'testedAt');
-  const patients = update(saved.patients, fresh.patients, 'registeredAt').map((patient) => {
+  // 전에 저장된 예시 환자의 옛 차트번호(CH-2024-001 등)도 지금 번호로 바꿈
+  const charts = new Map(fresh.patients.map((p) => [p.id, p.chartNumber]));
+  const patients = update(saved.patients, fresh.patients, 'registeredAt').map((saved) => {
+    const chartNumber = saved.chartNumber.startsWith('CH-2024-') ? charts.get(saved.id) : undefined;
+    const patient = chartNumber ? { ...saved, chartNumber } : saved;
     const lastTestDate = inbody
       .filter((r) => r.patientId === patient.id)
       .reduce((latest, r) => (r.testedAt > latest ? r.testedAt : latest), '');

@@ -12,18 +12,6 @@ const DEMO_SESSION_KEY = 'dambaek_demo_session';
 const LAST_ACTIVE_KEY = 'dambaek_last_active';
 const LOGOUT_SIGNAL_KEY = 'dambaek_logout_signal';
 const IDLE_LIMIT_MS = 30 * 60 * 1000; // 30분 동안 쓰지 않으면 자동 로그아웃
-const LIVE_LIMIT_MS = 10 * 60 * 60 * 1000; // 실시간 화면(식단 접수)을 켜 둔 동안은 10시간
-
-let liveScreens = 0;
-const idleLimit = () => (liveScreens > 0 ? LIVE_LIMIT_MS : IDLE_LIMIT_MS);
-
-// 켜 두고 보는 화면이 열려 있는 동안 자동 로그아웃을 늦춤. 정리 함수를 돌려줌
-export function keepSessionForLiveScreen(): () => void {
-  liveScreens++;
-  return () => {
-    liveScreens--;
-  };
-}
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const serverReady = supabase !== null;
@@ -272,12 +260,12 @@ export function watchSession(): () => void {
   let lastSaved = lastActive;
 
   const check = async () => {
-    if (state.status !== 'ready' || Date.now() - lastActive <= idleLimit()) return;
+    if (state.status !== 'ready' || Date.now() - lastActive <= IDLE_LIMIT_MS) return;
     // 저장하지 못한 기록이 있으면 잃지 않도록 저장될 때까지 기다림
     if (await flushChanges()) await closeSession();
   };
   const onActivity = () => {
-    if (Date.now() - lastActive > idleLimit()) return void check();
+    if (Date.now() - lastActive > IDLE_LIMIT_MS) return void check();
     lastActive = Date.now();
     if (lastActive - lastSaved > 10_000) {
       lastSaved = lastActive;

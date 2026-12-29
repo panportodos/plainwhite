@@ -12,7 +12,6 @@ import { InbodyScan } from './pages/InbodyScan';
 import { Analytics } from './pages/Analytics';
 import { Settings } from './pages/Settings';
 import { Engagement } from './pages/Engagement';
-import { MealInbox } from './pages/MealInbox';
 import { Login } from './pages/Login';
 import { SaveStatusBanner } from './components/SaveStatusBanner';
 import { restoreSession, useAccount, watchSession } from './lib/auth';
@@ -39,7 +38,7 @@ function ClinicApp() {
 }
 
 // 입력 중인 내용이 사라지지 않도록, 이런 화면에서는 새 기록이 와도 화면을 다시 그리지 않음
-const FORM_PAGE = /\/(new|inbody|diet|settings|intake)$/;
+const FORM_PAGE = /\/(new|inbody|diet|settings)$/;
 
 function ClinicRoutes() {
   const { pathname } = useLocation();
@@ -69,7 +68,6 @@ function ClinicRoutes() {
           <Route path="/patients/:id" element={<PatientDetail />} />
           <Route path="/patients/:id/diet" element={<DietManagement />} />
           <Route path="/patients/:id/inbody" element={<InbodyScan />} />
-          <Route path="/intake" element={<MealInbox />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/engagement" element={<Engagement />} />
           <Route path="/settings" element={<Settings />} />

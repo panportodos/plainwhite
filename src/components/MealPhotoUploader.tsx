@@ -11,14 +11,12 @@ import {
   type MealAnalysis,
 } from '../lib/mealPhotoAnalysis';
 import type { MealRecord } from '../lib/types';
+import { guessMealType, mealDateTime, MEAL_TYPES, toLocalDate, type MealType } from '../lib/mealTime';
 import { FoodList } from './FoodList';
 import { MicroList } from './MicroList';
 
-type MealType = MealRecord['mealType'];
-const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
 const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8]; // 함께 먹은 총 인원 (환자 포함)
 const MAX_PARALLEL = 3; // 동시에 분석할 최대 사진 수
-const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
 
 interface PhotoItem {
   id: string;
@@ -31,22 +29,6 @@ interface PhotoItem {
   analysis?: MealAnalysis;
   protein: number; // 원장님이 수정할 수 있는 최종 단백질 값
   error?: string;
-}
-
-// 브라우저 기준 날짜 (YYYY-MM-DD)
-function toLocalDate(d: Date): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
-
-// 사진 파일의 시각으로 끼니를 짐작 (나중에 직접 바꿀 수 있음)
-function guessMealType(d: Date): MealType {
-  const h = d.getHours();
-  if (h >= 5 && h < 10) return '아침';
-  if (h >= 11 && h < 15) return '점심';
-  if (h >= 17 && h < 21) return '저녁';
-  return '간식';
 }
 
 // AI가 적은 참고 사항을 한 줄씩 나눔 (줄 앞의 기호는 뺌)
@@ -64,17 +46,12 @@ export function MealPhotoUploader({
   analyzePhoto,
   startOnClick = false,
   saveLabel = '기록 저장',
-  savingLabel = '저장 중…',
-  photoSide,
 }: {
   patientId?: string;
-  // false를 돌려주면 저장하지 못한 것으로 보고 사진을 그대로 둠
-  onSave?: (records: MealRecord[]) => void | Promise<boolean>; // 없으면 저장 버튼을 보이지 않음 (체험 화면)
+  onSave?: (records: MealRecord[]) => void; // 없으면 저장 버튼을 보이지 않음 (체험 화면)
   onClose?: () => void;
   analyzePhoto?: typeof analyzeMealPhoto; // 없으면 이 브라우저에 저장된 키로 분석
   saveLabel?: string;
-  savingLabel?: string;
-  photoSide?: number; // 기록에 넣을 사진의 긴 변 (픽셀)
   startOnClick?: boolean; // true면 사진을 넣어도 기다렸다가 버튼을 눌러야 분석
 }) {
   const [items, setItems] = useState<PhotoItem[]>([]);
@@ -216,10 +193,10 @@ export function MealPhotoUploader({
       records.push({
         id: `M-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         patientId,
-        recordedAt: `${it.date}T${MEAL_HOUR[it.mealType]}:00:00`,
+        recordedAt: mealDateTime(it.date, it.mealType),
         mealType: it.mealType,
         foodName: a.mealName,
-        imageUrl: await makeThumbnail(it.file, photoSide),
+        imageUrl: await makeThumbnail(it.file),
         nutrition: { ...a.nutrition, protein: it.protein },
         micros: a.micros,
         source: 'ai-photo',
@@ -227,9 +204,8 @@ export function MealPhotoUploader({
         people: it.people,
       });
     }
-    const saved = await onSave(records);
+    onSave(records);
     setSaving(false);
-    if (saved === false) return;
     // 저장한 사진만 목록에서 빼고, 아직 분석하지 않은 사진은 남겨 둠
     const savedIds = new Set(doneItems.map((it) => it.id));
     doneItems.forEach((it) => URL.revokeObjectURL(it.previewUrl));
@@ -455,7 +431,7 @@ export function MealPhotoUploader({
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy text-white rounded-lg text-sm disabled:opacity-40"
             >
               <Check size={16} />
-              {saving ? savingLabel : `${saveLabel} (${doneItems.length}건)`}
+              {saving ? '저장 중…' : `${saveLabel} (${doneItems.length}건)`}
             </button>
           )}
         </div>

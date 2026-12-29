@@ -161,7 +161,7 @@ export function PatientDetail() {
             <div>
               <div className="text-xs text-muted mb-2">나이·성별</div>
               <div className="text-lg font-medium text-ink">
-                {patient.age}세 · {patient.gender}
+                차트 {patient.chartNumber} · {patient.age}세 · {patient.gender}
               </div>
             </div>
 

@@ -1,6 +1,7 @@
 // 신규 환자 등록: 입력값 검사와 환자 데이터 만들기
 
 import type { Constitution, Patient } from './types';
+import { chartDigits } from './chartNumber';
 import { CONSTITUTION_MAP } from './constants';
 
 export interface NewPatientForm {
@@ -30,11 +31,20 @@ function maxNumber(values: string[], pattern: RegExp): number {
   }, 0);
 }
 
-// 다음 차트번호 추천 (예: CH-2026-001)
+// 다음 차트번호 추천. 환자가 휴대폰 숫자판으로 입력하므로 숫자로만 만듦.
+// CH-2026-001 같은 번호만 쓰던 한의원은 쓰던 방식을 이어감
 export function suggestChartNumber(patients: Patient[]): string {
+  const lastNumber = maxNumber(patients.map((p) => p.chartNumber), /^(\d+)$/);
+  if (lastNumber > 0 || patients.length === 0) return String(lastNumber + 1);
   const year = new Date().getFullYear();
   const last = maxNumber(patients.map((p) => p.chartNumber), new RegExp(`^CH-${year}-(\\d+)$`));
   return `CH-${year}-${String(last + 1).padStart(3, '0')}`;
+}
+
+// 숫자가 같으면(12와 A-12) QR 화면에서 누구인지 구분할 수 없음
+function isUsed(patients: Patient[], chartNumber: string): boolean {
+  const digits = chartDigits(chartNumber);
+  return patients.some((p) => p.chartNumber === chartNumber || (digits !== '' && chartDigits(p.chartNumber) === digits));
 }
 
 export function validateNewPatient(form: NewPatientForm, patients: Patient[]): NewPatientErrors {
@@ -46,7 +56,7 @@ export function validateNewPatient(form: NewPatientForm, patients: Patient[]): N
 
   if (!form.name.trim()) errors.name = '이름을 입력해 주세요.';
   if (!chartNumber) errors.chartNumber = '차트번호를 입력해 주세요.';
-  else if (patients.some((p) => p.chartNumber === chartNumber)) errors.chartNumber = '이미 쓰고 있는 차트번호입니다.';
+  else if (isUsed(patients, chartNumber)) errors.chartNumber = '이미 쓰고 있는 차트번호입니다.';
   if (!form.gender) errors.gender = '성별을 선택해 주세요.';
   if (!form.age || !Number.isInteger(age) || age < 1 || age > 120) errors.age = '나이를 1~120 사이의 숫자로 입력해 주세요.';
   if (!form.constitution) errors.constitution = '체질을 선택해 주세요.';

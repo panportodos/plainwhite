@@ -114,6 +114,29 @@ export async function refreshFromServer(): Promise<boolean> {
   }
 }
 
+// 환자가 QR로 방금 입력한 식단만 가져옴. 새로 온 것이 있으면 true
+// 번호만 먼저 받고 처음 보는 식단만 내용을 받음 (사진이 커서)
+export async function fetchNewMeals(): Promise<boolean> {
+  if (mode !== 'server') return false;
+  const before = edits;
+  const list = await supabase!
+    .from(TABLE)
+    .select('id')
+    .eq('kind', 'meal')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (list.error) throw list.error;
+  const missing = list.data.map((row) => row.id as string).filter((id) => !tables.get('meal')?.has(id));
+  if (missing.length === 0) return false;
+  const rows = await supabase!.from(TABLE).select('id, data').eq('kind', 'meal').in('id', missing);
+  if (rows.error) throw rows.error;
+  // 받는 사이에 이 화면에서 지운 기록이 되살아나지 않도록, 바뀐 것이 있으면 다음 확인 때 다시 받음
+  if (mode !== 'server' || edits !== before) return false;
+  if (!tables.has('meal')) tables.set('meal', new Map());
+  for (const row of rows.data) tables.get('meal')!.set(row.id, JSON.stringify(row.data));
+  return rows.data.length > 0;
+}
+
 // ---------- 서버에 저장 ----------
 
 async function sendChanges(changes: Change[]): Promise<void> {
@@ -222,9 +245,7 @@ export async function clearClinicRecords(): Promise<void> {
   if (mode !== 'server') throw new Error('로그인이 필요합니다.');
   if (!(await flushChanges())) throw new Error('저장하지 못한 변경이 있어 초기화할 수 없습니다.');
   const { error } = await supabase!.from(TABLE).delete().neq('id', '');
-  // 환자가 QR로 보낸 식단도 함께 지움
-  const intake = error ? null : await supabase!.from('meal_submissions').delete().neq('visit_label', '');
-  if (error || intake?.error) throw new Error('서버에 연결하지 못해 초기화하지 못했습니다. 다시 시도해 주세요.');
+  if (error) throw new Error('서버에 연결하지 못해 초기화하지 못했습니다. 다시 시도해 주세요.');
   tables = new Map();
 }
 
