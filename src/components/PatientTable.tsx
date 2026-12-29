@@ -54,14 +54,7 @@ export function PatientTable({ patients, inbodyRecords }: PatientTableProps) {
                 className="border-b border-border hover:bg-surface cursor-pointer transition-colors"
               >
                 <td className="px-3 sm:px-6 py-4">
-                  <div className="text-sm font-medium text-ink">
-                    {patient.name}
-                    {latest?.isRandom && (
-                      <span className="ml-1.5 whitespace-nowrap text-[11px] font-normal px-1.5 py-0.5 rounded bg-pink/10 text-pink">
-                        랜덤 기록
-                      </span>
-                    )}
-                  </div>
+                  <div className="text-sm font-medium text-ink">{patient.name}</div>
                   <div className="text-xs text-muted mt-0.5">{patient.age}세 · {patient.gender}</div>
                   {/* 휴대폰에서는 숨긴 칸의 내용을 이름 아래에 표시 */}
                   <div className="md:hidden text-xs text-muted mt-0.5">
