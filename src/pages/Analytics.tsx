@@ -17,13 +17,13 @@ export function Analytics() {
   const stats = useMemo(() => {
     const totalPatients = allPatients.length;
     const activePatients = allPatients.filter((p) => p.status === '복용중').length;
-    const avgAdherence = allPatients.reduce((sum, p) => sum + p.adherenceRate, 0) / Math.max(totalPatients, 1);
+    const avgAdherence = allPatients.reduce((sum, p) => sum + p.adherenceRate, 0) / totalPatients;
     const proteinImproving = allPatients.filter((p) => p.proteinChange > 0).length;
 
     return {
       totalPatients,
       activePatients,
-      avgAdherence: avgAdherence.toFixed(1),
+      avgAdherence: totalPatients > 0 ? avgAdherence.toFixed(1) : '0.0',
       proteinImproving,
       improvingRate: ((proteinImproving / Math.max(totalPatients, 1)) * 100).toFixed(1),
     };
