@@ -23,7 +23,7 @@ export function LoginFrame({ title, hint, children }: { title: string; hint: str
       </header>
 
       {/* 휴대폰: 문구 → 로그인 → 그림 → 기능 / PC: 왼쪽 소개, 오른쪽 로그인 */}
-      <div className="relative flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-[1fr_1.15fr_380px] lg:grid-rows-[1fr_auto] lg:content-center gap-x-8 xl:gap-x-12 gap-y-8 lg:gap-y-12">
+      <div className="relative flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-[1fr_1.15fr_380px] lg:grid-rows-[auto_auto] lg:content-center gap-x-8 xl:gap-x-12 gap-y-8 lg:gap-y-12">
         <section className="self-center max-lg:text-center">
           <p className="text-3xl sm:text-4xl xl:text-[44px] leading-tight xl:leading-tight font-bold tracking-tight text-ink">
             체질에 맞는
