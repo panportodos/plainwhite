@@ -8,6 +8,7 @@ import type { Person } from '../lib/qrPatient';
 import { BigButton } from './BigButton';
 import { MealPhotos } from './MealPhotos';
 import { MealResult } from './MealResult';
+import { PageTitle } from './PageTitle';
 import { PersonForm } from './PersonForm';
 import { createIntake, type IntakeMeal } from './intake';
 
@@ -40,7 +41,7 @@ export function MealIntake({ code }: { code: string }) {
 
   if (error) {
     return (
-      <p role="alert" className="text-xl font-bold text-pink">
+      <p role="alert" className="text-xl font-semibold text-pink">
         {error}
       </p>
     );
@@ -82,8 +83,8 @@ export function MealIntake({ code }: { code: string }) {
   }
   if (step === 'refused') {
     return (
-      <div className="space-y-6">
-        <p className="text-2xl leading-relaxed font-bold text-ink">식사 내용은 원장님께 직접 말씀해 주세요.</p>
+      <div className="space-y-8">
+        <PageTitle>식사 내용은 원장님께 직접 말씀해 주세요</PageTitle>
         <BigButton plain onClick={restart}>
           처음으로
         </BigButton>
@@ -92,21 +93,29 @@ export function MealIntake({ code }: { code: string }) {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl leading-snug font-bold text-ink">식사 사진으로 단백질이 충분한지 알려 드립니다</h1>
-      <ul className="space-y-4 text-xl leading-relaxed text-ink">
-        <li>
+    <div className="space-y-8">
+      <PageTitle>
+        식사 사진으로
+        <br />
+        단백질이 충분한지
+        <br />
+        알려 드립니다
+      </PageTitle>
+      <ul className="divide-y divide-border border-y border-border text-lg leading-relaxed text-ink">
+        <li className="py-4">
           이름, 생년월일, 키, 몸무게, 식사 사진과 분석 결과를 <strong>{clinic} 진료 기록에 저장</strong>하고 상담에 씁니다.
         </li>
-        <li>
+        <li className="py-4">
           사진은 <strong>해외 AI 회사(Anthropic)로 보내</strong> 분석합니다.
         </li>
-        <li>동의하지 않아도 진료를 받으실 수 있습니다.</li>
+        <li className="py-4">동의하지 않아도 진료를 받으실 수 있습니다.</li>
       </ul>
-      <BigButton onClick={() => go('person')}>동의하고 시작</BigButton>
-      <BigButton plain onClick={() => go('refused')}>
-        동의하지 않습니다
-      </BigButton>
+      <div className="space-y-3">
+        <BigButton onClick={() => go('person')}>동의하고 시작</BigButton>
+        <BigButton plain onClick={() => go('refused')}>
+          동의하지 않습니다
+        </BigButton>
+      </div>
     </div>
   );
 }

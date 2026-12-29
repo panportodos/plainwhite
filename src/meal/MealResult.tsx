@@ -1,9 +1,13 @@
 // 환자에게 보여주는 결과: 하루 권장량, 부족한 양, 동글단백 포수, 사진별 분석
 
+import { ChevronDown } from 'lucide-react';
+import stick from '../assets/donggle-stick.webp';
 import { MICRO_LABELS } from '../lib/micros';
 import { adviseProtein, PACK_PROTEIN } from '../lib/proteinAdvice';
 import type { Person } from '../lib/qrPatient';
 import { BigButton } from './BigButton';
+import { PageTitle } from './PageTitle';
+import { ProteinGraph } from './ProteinGraph';
 import type { IntakeMeal } from './intake';
 
 export function MealResult({ person, age, meals, onMore, onFinish }: {
@@ -19,82 +23,112 @@ export function MealResult({ person, age, meals, onMore, onFinish }: {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl leading-snug font-bold text-ink">{person.name} 님의 결과</h1>
+      <PageTitle>{person.name} 님의 결과</PageTitle>
 
-      <section className="space-y-4">
-        <dl className="space-y-3 text-xl text-ink">
-          <Row label="하루에 필요한 단백질" value={`${advice.target}g`} />
-          {advice.perDay !== null && <Row label="이렇게 하루 세 끼를 드시면" value={`${advice.perDay}g`} />}
-        </dl>
-        {advice.perDay !== null && (
-          <p className="rounded-lg bg-navy p-4 text-2xl leading-snug font-bold text-white">
-            {advice.enough ? '단백질을 잘 드시고 있습니다' : `하루에 ${advice.shortage}g 부족합니다`}
-          </p>
-        )}
+      <section className="space-y-3">
+        <div className="rounded-card border border-border p-5">
+          {advice.perDay !== null && (
+            <>
+              <p className="text-lg text-muted">이렇게 세 끼 드시면 단백질</p>
+              <p className="mt-1 text-5xl font-bold tracking-tight text-ink">
+                {advice.perDay}
+                <span className="ml-1 text-2xl font-semibold">g</span>
+              </p>
+              <div className="mt-6 mb-5">
+                <ProteinGraph perDay={advice.perDay} target={advice.target} />
+              </div>
+            </>
+          )}
+          <dl className="divide-y divide-border text-lg">
+            <Row label="하루에 필요한 양" value={`${advice.target}g`} />
+            {advice.shortage > 0 && <Row label="부족한 양" value={`${advice.shortage}g`} />}
+          </dl>
+        </div>
         {advice.packs > 0 && (
-          <div className="rounded-lg border-2 border-ink p-4 text-ink">
-            <p className="text-2xl leading-snug font-bold">동글단백 하루 {advice.packs}포</p>
-            <p className="mt-2 text-xl leading-relaxed">
-              1포에 단백질 {PACK_PROTEIN}g입니다.
-              {rest > 0 && ` 나머지 ${rest}g은 음식으로 드세요.`}
-            </p>
+          <div className="flex items-center justify-between gap-3 rounded-card border border-border p-5">
+            <div>
+              <p className="text-lg font-semibold text-ink">동글단백</p>
+              <p className="mt-1 text-5xl font-bold tracking-tight whitespace-nowrap text-ink">
+                +{advice.packs}
+                <span className="ml-1 text-2xl font-semibold">포</span>
+              </p>
+              <p className="mt-3 text-base text-muted">단백질 {advice.packs * PACK_PROTEIN}g</p>
+              {rest > 0 && <p className="text-base text-muted">나머지 {rest}g은 음식으로</p>}
+            </div>
+            <div aria-hidden="true" className="flex shrink-0">
+              {Array.from({ length: advice.packs }, (_, i) => (
+                <img key={i} src={stick} alt="" width={240} height={713} className="h-44 w-auto" />
+              ))}
+            </div>
           </div>
         )}
-        <p className="text-xl leading-relaxed text-ink">
-          <strong>콩팥병이 있거나 단백질을 줄이라는 말을 들으셨다면</strong> 늘리기 전에 의료진과 상의하세요.
-        </p>
       </section>
 
       {sorted.map((meal) => (
-        <section key={meal.key} className="border-t-2 border-border pt-6 text-xl text-ink">
-          <h2 className="text-2xl font-bold">
-            {Number(meal.recordedAt.slice(8, 10))}일 {meal.mealType}
-          </h2>
-          <img src={meal.imageUrl} alt="" className="mt-3 w-full max-h-56 object-cover rounded-lg" />
-          <ul className="mt-4 list-disc space-y-1 pl-6">
-            {(meal.aiFoods ?? []).map((food, i) => (
-              <li key={i}>
-                {food.name} {food.amount}
-              </li>
-            ))}
-          </ul>
-          <dl className="mt-4 space-y-2">
-            <Row label="탄수화물" value={`${meal.nutrition.carbs}g`} />
-            <Row label="단백질" value={`${meal.nutrition.protein}g`} />
-            <Row label="지방" value={`${meal.nutrition.fat}g`} />
-            <Row label="열량" value={`${meal.nutrition.calories}kcal`} />
-          </dl>
-          {meal.micros && (
-            <details className="mt-4">
-              <summary className="min-h-12 cursor-pointer py-2 font-bold underline">비타민·미네랄 보기</summary>
-              <dl className="mt-2 space-y-2">
-                {MICRO_LABELS.map(({ key, label, unit }) => (
-                  <Row key={key} label={label} value={`약 ${meal.micros![key].toLocaleString('ko-KR')}${unit}`} />
-                ))}
-              </dl>
-            </details>
-          )}
+        <section key={meal.key} className="overflow-hidden rounded-card border border-border text-lg text-ink">
+          <img src={meal.imageUrl} alt="" className="h-44 w-full object-cover" />
+          <div className="p-5">
+            <h2 className="text-2xl">
+              {Number(meal.recordedAt.slice(5, 7))}월 {Number(meal.recordedAt.slice(8, 10))}일 {meal.mealType}
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {(meal.aiFoods ?? []).map((food, i) => (
+                <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span>{food.name}</span>
+                  <span className="text-base text-muted">{food.amount}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-5">
+              <Cell label="단백질" value={`${meal.nutrition.protein}g`} />
+              <Cell label="탄수화물" value={`${meal.nutrition.carbs}g`} />
+              <Cell label="지방" value={`${meal.nutrition.fat}g`} />
+              <Cell label="열량" value={`${meal.nutrition.calories}kcal`} />
+            </dl>
+            {meal.micros && (
+              <details className="group mt-5 border-t border-border pt-2">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
+                  비타민·미네랄
+                  <ChevronDown className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <dl className="divide-y divide-border">
+                  {MICRO_LABELS.map(({ key, label, unit }) => (
+                    <Row key={key} label={label} value={`약 ${meal.micros![key].toLocaleString('ko-KR')}${unit}`} />
+                  ))}
+                </dl>
+              </details>
+            )}
+          </div>
         </section>
       ))}
 
-      <p className="text-base leading-relaxed text-ink">
-        AI가 사진을 보고 추정한 값이라 실제와 다를 수 있습니다. 필요한 단백질은 나이에 맞춰 몸무게 1kg에 {advice.perKg.toFixed(2)}g으로 계산했습니다.
-      </p>
-      <div className="space-y-4">
+      <div className="space-y-3">
         <BigButton onClick={onMore}>사진 더 넣기</BigButton>
         <BigButton plain onClick={onFinish}>
           마치기
         </BigButton>
       </div>
+      <p className="text-sm leading-relaxed text-muted">
+        AI가 사진을 보고 추정한 값이라 실제와 다를 수 있습니다. 필요한 단백질은 나이에 맞춰 몸무게 1kg에 {advice.perKg.toFixed(2)}g으로 계산했습니다.
+      </p>
     </div>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-      <dt>{label}</dt>
-      <dd className="font-bold whitespace-nowrap">{value}</dd>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 py-3 last:pb-0">
+      <dt className="text-muted">{label}</dt>
+      <dd className="font-semibold whitespace-nowrap text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function Cell({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-base text-muted">{label}</dt>
+      <dd className="mt-0.5 text-xl font-semibold">{value}</dd>
     </div>
   );
 }

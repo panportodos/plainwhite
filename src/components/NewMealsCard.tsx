@@ -2,7 +2,7 @@
 
 import { Link } from 'react-router-dom';
 import { Camera, ChevronRight, ExternalLink } from 'lucide-react';
-import { isDemoAccount } from '../lib/auth';
+import { currentServer } from '../lib/clinicStorage';
 import { DEMO_INTAKE_URL, type IntakeStatus } from '../lib/mealIntake';
 import type { NewMealGroup } from '../lib/newMeals';
 
@@ -73,7 +73,7 @@ export function NewMealsCard({ groups, status, onOpen }: {
         </ul>
       )}
 
-      {isDemoAccount() ? (
+      {!currentServer() ? (
         <a
           href={DEMO_INTAKE_URL}
           target="_blank"
