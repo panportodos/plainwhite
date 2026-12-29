@@ -23,9 +23,9 @@ export function Analytics() {
     return {
       totalPatients,
       activePatients,
-      avgAdherence: avgAdherence.toFixed(1),
+      avgAdherence: totalPatients > 0 ? avgAdherence.toFixed(1) : '0.0',
       proteinImproving,
-      improvingRate: ((proteinImproving / totalPatients) * 100).toFixed(1),
+      improvingRate: ((proteinImproving / Math.max(totalPatients, 1)) * 100).toFixed(1),
     };
   }, [allPatients]);
 
@@ -128,27 +128,27 @@ export function Analytics() {
 
           <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-pink/10 flex items-center justify-center">
-                <TrendingUp size={20} className="text-pink" />
+              <div className="w-10 h-10 rounded-full bg-diet-good/10 flex items-center justify-center">
+                <TrendingUp size={20} className="text-diet-good" />
               </div>
               <div>
                 <div className="text-xs text-muted">단백질 증가</div>
-                <div className="text-2xl font-bold text-pink">{stats.proteinImproving}명</div>
+                <div className="text-2xl font-bold text-diet-good">{stats.proteinImproving}명</div>
               </div>
             </div>
             <div className="text-xs text-muted">
-              개선율: <span className="text-pink font-medium">{stats.improvingRate}%</span>
+              개선율: <span className="text-diet-good font-medium">{stats.improvingRate}%</span>
             </div>
           </div>
 
           <div className="bg-white border border-border rounded-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-diet-good/10 flex items-center justify-center">
-                <Award size={20} className="text-diet-good" />
+              <div className="w-10 h-10 rounded-full bg-navy/10 flex items-center justify-center">
+                <Award size={20} className="text-navy" />
               </div>
               <div>
                 <div className="text-xs text-muted">총 검사 횟수</div>
-                <div className="text-2xl font-bold text-diet-good">{allInbodyRecords.length}회</div>
+                <div className="text-2xl font-bold text-navy">{allInbodyRecords.length}회</div>
               </div>
             </div>
             <div className="text-xs text-muted">인바디 누적 데이터</div>
@@ -188,31 +188,31 @@ export function Analytics() {
             <h2 className="text-lg font-medium text-ink mb-4">복용 순응도 분포</h2>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={adherenceDistribution}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ECE9E2" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                 <XAxis
                   dataKey="name"
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   style={{ fontSize: '12px' }}
                 />
                 <YAxis
-                  stroke="#A89B76"
+                  stroke="var(--color-muted)"
                   style={{ fontSize: '12px' }}
                   label={{
                     value: '환자 수',
                     angle: -90,
                     position: 'insideLeft',
-                    style: { fontSize: '11px', fill: '#A89B76' },
+                    style: { fontSize: '11px', fill: 'var(--color-muted)' },
                   }}
                 />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #ECE9E2',
+                    border: '1px solid var(--color-border)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="count" fill="#E8A878" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" fill="var(--color-apricot)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -223,26 +223,26 @@ export function Analytics() {
           <h2 className="text-lg font-medium text-ink mb-4">체질별 평균 단백질 증감</h2>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={proteinChangeByConstitution}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#ECE9E2" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis
                 dataKey="name"
-                stroke="#A89B76"
+                stroke="var(--color-muted)"
                 style={{ fontSize: '12px' }}
               />
               <YAxis
-                stroke="#A89B76"
+                stroke="var(--color-muted)"
                 style={{ fontSize: '12px' }}
                 label={{
                   value: '평균 증감 (kg)',
                   angle: -90,
                   position: 'insideLeft',
-                  style: { fontSize: '11px', fill: '#A89B76' },
+                  style: { fontSize: '11px', fill: 'var(--color-muted)' },
                 }}
               />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#FFFFFF',
-                  border: '1px solid #ECE9E2',
+                  border: '1px solid var(--color-border)',
                   borderRadius: '8px',
                   fontSize: '12px',
                 }}
@@ -257,7 +257,7 @@ export function Analytics() {
         </div>
 
         {/* 인사이트 섹션 */}
-        <div className="mt-6 bg-apricot/10 border border-apricot/30 rounded-lg p-6">
+        {allPatients.length > 0 && <div className="mt-6 bg-apricot/10 border border-apricot/30 rounded-lg p-6">
           <h3 className="text-base font-bold text-apricot-ink mb-3">주요 인사이트</h3>
           <ul className="space-y-2 text-sm text-ink">
             <li className="flex items-start gap-2">
@@ -279,7 +279,7 @@ export function Analytics() {
               </span>
             </li>
           </ul>
-        </div>
+        </div>}
 
         {/* 근육량 예측 모델 · 코호트 분석 */}
         <CohortAnalysis patients={allPatients} records={allInbodyRecords} />
