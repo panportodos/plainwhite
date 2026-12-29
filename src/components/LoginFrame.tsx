@@ -1,6 +1,6 @@
 // 로그인 화면의 틀: 소개 문구·체질 그림·기능 소개 + 로그인 카드
 
-import { Activity, BarChart3, Pill, Utensils } from 'lucide-react';
+import { Activity, Pill, Target, Utensils } from 'lucide-react';
 import emblem from '../assets/emblem.svg';
 import { ConstitutionWheel } from './ConstitutionWheel';
 
@@ -8,7 +8,7 @@ const FEATURES = [
   { icon: Activity, label: '인바디 기록' },
   { icon: Utensils, label: '체질별 식단' },
   { icon: Pill, label: '복용 관리' },
-  { icon: BarChart3, label: '데이터 분석' },
+  { icon: Target, label: '단백질 섭취량 추천' },
 ];
 
 export function LoginFrame({ title, hint, children }: { title: string; hint: string; children?: React.ReactNode }) {
@@ -50,7 +50,7 @@ export function LoginFrame({ title, hint, children }: { title: string; hint: str
           {FEATURES.map(({ icon: Icon, label }) => (
             <li key={label} className="flex flex-col items-center justify-center gap-3 bg-white border border-border rounded-card px-2 py-6">
               <Icon size={28} strokeWidth={1.5} className="text-ink" aria-hidden="true" />
-              <span className="text-sm font-medium text-ink">{label}</span>
+              <span className="text-sm font-medium text-ink text-center text-balance">{label}</span>
             </li>
           ))}
         </ul>
