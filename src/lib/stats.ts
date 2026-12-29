@@ -81,8 +81,8 @@ export function calculateProteinTrend(
   // Mock 추이 (실제로는 월별 데이터 필요)
   return months.map((month, idx) => ({
     month,
-    takingGroup: Math.round((takingAvg - 2 + idx * 0.4) * 10) / 10,
-    nonTakingGroup: Math.round((nonTakingAvg - 2 + idx * 0.2) * 10) / 10,
+    takingGroup: takingAvg && Math.round((takingAvg - 2 + idx * 0.4) * 10) / 10,
+    nonTakingGroup: nonTakingAvg && Math.round((nonTakingAvg - 2 + idx * 0.2) * 10) / 10,
   }));
 }
 

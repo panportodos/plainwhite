@@ -6,10 +6,15 @@ import { Topbar } from '../components/Topbar';
 import { DIET_BY_CONSTITUTION } from '../lib/dietByConstitution';
 import { Building2, Users as UsersIcon, Database, AlertCircle, Sparkles } from 'lucide-react';
 import { getApiKey, setApiKey } from '../lib/mealPhotoAnalysis';
+import { PasswordCard } from '../components/PasswordCard';
+import { isDemoAccount, useAccount } from '../lib/auth';
+import { secureStorage } from '../lib/secureStorage';
+import { getAllInbodyRecords, getAllPatients, getMealRecords } from '../lib/storage';
 import type { ConstitutionDiet } from '../lib/types';
 import { CONSTITUTION_MAP } from '../lib/constants';
 
 export function Settings() {
+  const account = useAccount();
   const [searchParams] = useSearchParams();
   const [selectedTab, setSelectedTab] = useState<'clinic' | 'diet' | 'data' | 'ai'>(
     searchParams.get('tab') === 'ai' ? 'ai' : 'clinic'
@@ -92,7 +97,7 @@ export function Settings() {
                 <label className="block text-sm font-medium text-ink mb-2">한의원명</label>
                 <input
                   type="text"
-                  defaultValue="담백보감 한의원"
+                  defaultValue={account?.clinicName}
                   className="w-full px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
                 />
               </div>
@@ -101,7 +106,7 @@ export function Settings() {
                 <label className="block text-sm font-medium text-ink mb-2">대표 한의사</label>
                 <input
                   type="text"
-                  defaultValue="홍길동 원장"
+                  defaultValue={account?.doctorName}
                   className="w-full px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
                 />
               </div>
@@ -142,6 +147,8 @@ export function Settings() {
             </div>
           </div>
         )}
+
+        {selectedTab === 'clinic' && !isDemoAccount() && <PasswordCard />}
 
         {/* 체질별 음식 탭 */}
         {selectedTab === 'diet' && (
@@ -184,15 +191,15 @@ export function Settings() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                   <div className="bg-surface rounded-lg p-4">
                     <div className="text-xs text-muted mb-1">환자 데이터</div>
-                    <div className="text-2xl font-bold text-navy">8명</div>
+                    <div className="text-2xl font-bold text-navy">{getAllPatients().length}명</div>
                   </div>
                   <div className="bg-surface rounded-lg p-4">
                     <div className="text-xs text-muted mb-1">인바디 기록</div>
-                    <div className="text-2xl font-bold text-apricot">24회</div>
+                    <div className="text-2xl font-bold text-apricot">{getAllInbodyRecords().length}회</div>
                   </div>
                   <div className="bg-surface rounded-lg p-4">
                     <div className="text-xs text-muted mb-1">식단 기록</div>
-                    <div className="text-2xl font-bold text-pink">10건</div>
+                    <div className="text-2xl font-bold text-pink">{getMealRecords().length}건</div>
                   </div>
                 </div>
               </div>
@@ -221,8 +228,8 @@ export function Settings() {
                 <h3 className="text-sm font-medium text-ink mb-3">초기화</h3>
                 <button
                   onClick={() => {
-                    if (confirm('정말로 모든 데이터를 초기화하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
-                      localStorage.clear();
+                    if (confirm('정말로 이 한의원의 모든 데이터를 초기화하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
+                      secureStorage.clear();
                       window.location.reload();
                     }
                   }}

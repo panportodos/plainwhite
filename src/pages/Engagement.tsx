@@ -13,6 +13,7 @@ import {
   getEngagementSettings,
   saveEngagementSettings,
 } from '../lib/storage';
+import { isDemoAccount } from '../lib/auth';
 import {
   BADGES,
   POINT_RULES,
@@ -55,6 +56,9 @@ function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange
 }
 
 export function Engagement() {
+  // 예시 글과 챌린지는 예시 한의원 계정에서만 보여줌
+  const posts = isDemoAccount() ? SAMPLE_POSTS : [];
+  const challenges = isDemoAccount() ? SAMPLE_CHALLENGES : [];
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = (searchParams.get('tab') as Tab) || 'ranking';
@@ -194,7 +198,7 @@ export function Engagement() {
                   <button className="px-4 py-2 bg-navy text-white rounded-lg text-sm">+ 챌린지 만들기</button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {SAMPLE_CHALLENGES.map((c) => (
+                  {challenges.map((c) => (
                     <div key={c.id} className="border border-border rounded-inner p-4 flex flex-col">
                       <div className="flex items-center gap-2 mb-1">
                         <Flame size={16} className="text-apricot" />
@@ -290,7 +294,7 @@ export function Engagement() {
                 <span className="text-xs text-muted">{settings.communityEnabled ? '환자 앱에서 운영 중' : '운영 꺼짐'}</span>
               </div>
               <div className="space-y-3">
-                {SAMPLE_POSTS.map((post) => {
+                {posts.map((post) => {
                   const author = patients.find((p) => p.id === post.patientId);
                   return (
                     <div
@@ -332,11 +336,11 @@ export function Engagement() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-surface rounded-inner p-3">
                     <div className="text-xs text-muted">이번 주 글</div>
-                    <div className="text-2xl font-medium text-ink">{SAMPLE_POSTS.length}</div>
+                    <div className="text-2xl font-medium text-ink">{posts.length}</div>
                   </div>
                   <div className="bg-apricot/15 rounded-inner p-3">
                     <div className="text-xs text-apricot-ink">답변 대기</div>
-                    <div className="text-2xl font-medium text-apricot-ink">{SAMPLE_POSTS.filter((p) => p.needsDoctorReply).length}</div>
+                    <div className="text-2xl font-medium text-apricot-ink">{posts.filter((p) => p.needsDoctorReply).length}</div>
                   </div>
                 </div>
                 <div className="mt-4">

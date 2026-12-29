@@ -1,9 +1,10 @@
 // 식단 사진 AI 분석 - Claude API로 사진 속 음식의 단백질량을 추정
 //
 // 이 사이트는 서버가 없는 정적 웹사이트이므로, 원장님이 설정 화면에 입력한
-// Claude API 키를 이 브라우저(localStorage)에만 저장하고, 브라우저에서 바로 호출합니다.
+// Claude API 키를 이 브라우저에만 (한의원 계정별로 암호화해서) 저장하고, 브라우저에서 바로 호출합니다.
 // 키는 GitHub 코드나 다른 곳에 저장되지 않습니다.
 
+import { secureStorage as localStorage } from './secureStorage';
 import type { MealRecord } from './types';
 
 const API_KEY_STORAGE = 'dambaek_claude_api_key';

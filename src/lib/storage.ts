@@ -1,6 +1,9 @@
 // localStorage 래퍼
 // 나중에 실제 API로 교체할 때 이 파일만 수정하면 됨
 
+import { isDemoAccount } from './auth';
+// 아래 코드의 localStorage는 '로그인한 한의원의 암호화 저장소'를 뜻함
+import { secureStorage as localStorage } from './secureStorage';
 import type { Patient, InbodyRecord, MealRecord, ScheduleItem } from './types';
 import { DEFAULT_ENGAGEMENT_SETTINGS, type EngagementSettings } from './engagement';
 import { MOCK_PATIENTS, MOCK_INBODY_RECORDS, MOCK_MEAL_RECORDS, MOCK_SCHEDULE } from './mockData';
@@ -12,8 +15,9 @@ const STORAGE_KEYS = {
   SCHEDULE: 'dambaek_schedule',
 } as const;
 
-// 초기 데이터 로드
+// 초기 데이터 로드 (예시 환자는 예시 한의원 계정에만 넣음)
 function initStorage() {
+  if (!isDemoAccount()) return;
   if (!localStorage.getItem(STORAGE_KEYS.PATIENTS)) {
     localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(MOCK_PATIENTS));
   }
