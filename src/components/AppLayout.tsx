@@ -18,13 +18,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[360px] overflow-hidden pointer-events-none">
           <div className="emboss w-[300px] h-[300px] -top-[170px] -right-[90px] sm:w-[560px] sm:h-[560px] sm:-top-[330px] sm:-right-[150px]" />
         </div>
-        <div className="relative">
-          {/* 로그인 기능이 생기기 전까지 보이는 체험용 안내 */}
-          <p className="px-4 sm:px-8 py-2 text-xs text-center text-ink bg-surface border-b border-border">
-            체험용 화면입니다. 기본으로 보이는 환자는 가상의 예시이니, 실제 환자 정보는 입력하지 마세요.
-          </p>
-          {children}
-        </div>
+        <div className="relative">{children}</div>
       </main>
     </div>
   );

@@ -848,6 +848,21 @@
             text-align: center;
         }
 
+        .product-photos {
+            display: grid;
+            grid-template-columns: 1777fr 734fr;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .product-photos img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
         .first-step .section-header {
             margin-left: auto;
             margin-right: auto;
@@ -1005,6 +1020,10 @@
                 padding: 10px 16px;
             }
 
+            .product-photos img {
+                height: auto;
+            }
+
             .cta-box {
                 padding: 32px 20px;
             }
@@ -1039,6 +1058,7 @@
             }
 
             .principle-grid,
+            .product-photos,
             .step-product-grid,
             .ingredient-grid,
             .vision-steps,
@@ -1184,7 +1204,7 @@
                     <a href="#pilot" class="btn btn-primary">도입 안내 보기</a>
                     <a href="solution/" class="btn btn-outline">담백보감 체험하기</a>
                 </div>
-                <p class="button-note">체험 화면의 환자 정보는 모두 가상의 예시입니다.</p>
+                <p class="button-note">로그인 화면에서 '예시 계정으로 로그인'을 누르면 가상의 환자로 둘러보실 수 있습니다.</p>
             </div>
         </div>
     </section>
@@ -1193,7 +1213,7 @@
     <section id="product" class="product-visual" style="background: #fff;">
         <div class="container">
             <figure class="fade-in" style="margin: 0; border-radius: 8px; overflow: hidden; display: block;">
-                <img src="images/product-solution.webp" width="1536" height="1024" alt="동글단백(제품)과 담백보감(솔루션)" style="display: block; width: 100%; height: auto;">
+                <img src="images/product-solution.webp" width="1536" height="900" alt="흰색 동글단백 상자와, 노트북과 휴대폰에 띄운 담백보감 화면" style="display: block; width: 100%; height: auto;">
             </figure>
         </div>
     </section>
@@ -1325,9 +1345,10 @@
                 <p class="section-description">완두·쌀 단백을 작고 동그란 환으로 빚었습니다.</p>
             </div>
             <div class="step-product-grid">
-                <figure class="fade-in" style="margin: 0 auto var(--spacing-48); width: 100%; max-width: 760px; border-radius: 8px; overflow: hidden;">
-                    <img src="images/donggle-package.webp" width="1520" height="855" loading="lazy" alt="동글단백 패키지 및 스틱" style="display: block; width: 100%; height: auto;">
-                </figure>
+                <div class="product-photos fade-in">
+                    <img src="images/donggle-package.webp" width="1672" height="941" loading="lazy" alt="동글단백 상자와 10g 스틱, 환이 담긴 백자 항아리">
+                    <img src="images/donggle-stick.webp" width="800" height="1090" loading="lazy" alt="동글단백 10g 스틱의 앞면과 뒷면">
+                </div>
                 <div class="step-product-info fade-in">
                     <ul class="check-list">
                         <li>물에 타거나 흔들 필요 없이 바로 먹는 환(丸) 형태입니다.</li>
@@ -1419,7 +1440,7 @@
                 <p class="section-description">담백 PlainWhite의 철학은 한 제품에 머물지 않습니다. 담백함·순수함·함께함의 원칙 위에서 체질 맞춤 건강이라는 새로운 여정을 준비합니다.</p>
             </div>
             <figure class="vision-dashboard fade-in" style="margin: 0 0 var(--spacing-48); border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 10px; overflow: hidden; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12); background: #fff;">
-                <img src="images/dashboard.webp" width="1921" height="1031" loading="lazy" alt="담백보감 한의원 관리 웹서비스 대시보드 화면" style="display: block; width: 100%; height: auto;">
+                <img src="images/dashboard.webp" width="1920" height="1200" loading="lazy" alt="담백보감 한의원 관리 웹서비스 대시보드 화면" style="display: block; width: 100%; height: auto;">
             </figure>
             <div class="vision-steps">
                 <article class="vision-step fade-in">
@@ -1443,7 +1464,7 @@
             <div class="vision-tagline-wrap fade-in">
                 <div style="margin-top: 24px;">
                     <a href="solution/" class="btn btn-primary">담백보감 체험하기</a>
-                    <p class="button-note">체험 화면의 환자 정보는 모두 가상의 예시입니다.</p>
+                    <p class="button-note">로그인 화면에서 '예시 계정으로 로그인'을 누르면 가상의 환자로 둘러보실 수 있습니다.</p>
                 </div>
             </div>
         </div>
