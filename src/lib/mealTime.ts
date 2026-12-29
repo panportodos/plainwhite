@@ -4,7 +4,7 @@ import type { MealRecord } from './types';
 
 export type MealType = MealRecord['mealType'];
 export const MEAL_TYPES: MealType[] = ['아침', '점심', '저녁', '간식'];
-const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
+export const MEAL_HOUR: Record<MealType, string> = { 아침: '08', 점심: '12', 저녁: '18', 간식: '15' };
 
 export const mealDateTime = (date: string, mealType: MealType) => `${date}T${MEAL_HOUR[mealType]}:00:00`;
 
@@ -22,4 +22,9 @@ export function guessMealType(d: Date): MealType {
   if (h >= 11 && h < 15) return '점심';
   if (h >= 17 && h < 21) return '저녁';
   return '간식';
+}
+
+export function monthDay(date: string): string {
+  const [, month, day] = date.slice(0, 10).split('-').map(Number);
+  return `${month}월 ${day}일`;
 }

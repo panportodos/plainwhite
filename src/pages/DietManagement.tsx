@@ -2,14 +2,16 @@
 
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { ArrowLeft, Camera, Plus, Sparkles, Trash2 } from 'lucide-react';
-import { getPatientById, getMealRecords, deleteMealRecord, saveMealRecord } from '../lib/storage';
+import { ArrowLeft, Camera, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { getPatientById, getMealRecords, deleteMealRecord, saveMealRecord, updateMealRecord } from '../lib/storage';
 import { todayString } from '../lib/careList';
 import { proteinTarget as getProteinTarget } from '../lib/proteinAdvice';
 import { calcProteinAverages } from '../lib/mealPhotoAnalysis';
 import { sumMicros } from '../lib/micros';
 import { MealPhotoUploader } from '../components/MealPhotoUploader';
+import { MealEditForm } from '../components/MealEditForm';
 import { MicroList } from '../components/MicroList';
+import { monthDay } from '../lib/mealTime';
 import { getDietByConstitution } from '../lib/dietByConstitution';
 import { ConstitutionBadge } from '../components/ConstitutionBadge';
 import type { MealRecord } from '../lib/types';
@@ -25,6 +27,12 @@ export function DietManagement() {
   useEffect(() => {
     if (fromDashboard) recordsRef.current?.scrollIntoView();
   }, [fromDashboard]);
+  const today = todayString();
+  const [movedTo, setMovedTo] = useState<string | null>(null); // 방금 고친 식단이 옮겨 간 날짜
+  const selectDate = (date: string) => {
+    setSelectedDate(date);
+    setMovedTo(null);
+  };
   const [showUploader, setShowUploader] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0); // 저장·삭제 후 목록 새로고침용
 
@@ -59,6 +67,13 @@ export function DietManagement() {
   const handleDelete = (recordId: string) => {
     if (!window.confirm('이 식단 기록을 삭제할까요?')) return;
     deleteMealRecord(recordId);
+    setRefreshKey((k) => k + 1);
+  };
+
+  const handleUpdate = (record: MealRecord) => {
+    updateMealRecord(record);
+    const date = record.recordedAt.slice(0, 10);
+    setMovedTo(date === selectedDate ? null : date);
     setRefreshKey((k) => k + 1);
   };
 
@@ -110,7 +125,7 @@ export function DietManagement() {
           <input
             type="date"
             value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
+            onChange={(e) => selectDate(e.target.value)}
             className="px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
           />
         </div>
@@ -313,6 +328,15 @@ export function DietManagement() {
                 </button>
               </div>
 
+              {movedTo && (
+                <p role="status" className="mb-3 flex items-center justify-between gap-3 text-sm text-ink">
+                  식단을 {monthDay(movedTo)}로 옮겼습니다.
+                  <button onClick={() => selectDate(movedTo)} className="shrink-0 underline">
+                    {monthDay(movedTo)} 보기
+                  </button>
+                </p>
+              )}
+
               {mealRecords.length === 0 ? (
                 <div className="text-center py-12 text-muted">
                   <Camera size={48} className="mx-auto mb-3 opacity-30" />
@@ -322,7 +346,13 @@ export function DietManagement() {
               ) : (
                 <div className="space-y-3">
                   {mealRecords.map((record) => (
-                    <MealRecordCard key={record.id} record={record} onDelete={() => handleDelete(record.id)} />
+                    <MealRecordCard
+                      key={record.id}
+                      record={record}
+                      today={today}
+                      onUpdate={handleUpdate}
+                      onDelete={() => handleDelete(record.id)}
+                    />
                   ))}
                 </div>
               )}
@@ -335,7 +365,18 @@ export function DietManagement() {
 }
 
 // 식단 기록 카드 컴포넌트
-function MealRecordCard({ record, onDelete }: { record: MealRecord; onDelete: () => void }) {
+function MealRecordCard({
+  record,
+  today,
+  onUpdate,
+  onDelete,
+}: {
+  record: MealRecord;
+  today: string;
+  onUpdate: (record: MealRecord) => void;
+  onDelete: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
   const time = new Date(record.recordedAt).toLocaleTimeString('ko-KR', {
     hour: '2-digit',
     minute: '2-digit',
@@ -375,11 +416,33 @@ function MealRecordCard({ record, onDelete }: { record: MealRecord; onDelete: ()
               <Camera size={20} className="text-muted" />
             </div>
           ) : null}
-          <button onClick={onDelete} className="text-muted hover:text-pink" aria-label="기록 삭제">
-            <Trash2 size={14} />
-          </button>
+          <div className="flex flex-col gap-1">
+            <button
+              onClick={() => setEditing(!editing)}
+              aria-expanded={editing}
+              className="p-1.5 text-muted hover:text-ink"
+              aria-label="날짜, 시간, 인원 고치기"
+            >
+              <Pencil size={16} />
+            </button>
+            <button onClick={onDelete} className="p-1.5 text-muted hover:text-pink" aria-label="기록 삭제">
+              <Trash2 size={16} />
+            </button>
+          </div>
         </div>
       </div>
+
+      {editing && (
+        <MealEditForm
+          record={record}
+          today={today}
+          onCancel={() => setEditing(false)}
+          onSave={(next) => {
+            setEditing(false);
+            onUpdate(next);
+          }}
+        />
+      )}
 
       <div className="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-border">
         <div className="text-center">

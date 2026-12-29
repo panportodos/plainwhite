@@ -128,6 +128,11 @@ export function saveMealRecord(meal: MealRecord): void {
   localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(meals));
 }
 
+export function updateMealRecord(meal: MealRecord): void {
+  const meals = getMealRecords().map(m => (m.id === meal.id ? meal : m));
+  localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(meals));
+}
+
 // 환자가 입력한 식단을 원장님이 열어 봄 (대시보드의 '새로 입력된 식단'에서 빠짐)
 export function markMealsSeen(ids: string[]): void {
   const seenAt = new Date().toISOString();
