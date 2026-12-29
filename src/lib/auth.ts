@@ -1,21 +1,21 @@
 // 한의원 계정(원장 1명) 로그인
 //
-// 이 사이트는 서버가 없는 정적 웹사이트입니다. 그래서 계정과 환자 기록은 모두 이 브라우저 안에만 있습니다.
-// 대신 환자 기록을 '데이터 열쇠'로 암호화해 두고, 비밀번호(또는 복구 코드)가 있어야만 그 열쇠를 꺼낼 수 있게 합니다.
-// 비밀번호 자체는 어디에도 저장하지 않습니다.
+// - 실제 한의원: 이메일과 비밀번호로 서버(Supabase)에 로그인. 여러 기기에서 같은 기록을 봄
+// - 예시 한의원: 누구나 아는 계정이라 서버를 쓰지 않음. 가상 환자를 각자의 브라우저에서 둘러봄
 
 import { useSyncExternalStore } from 'react';
-import { gcm } from '@noble/ciphers/aes.js';
+import type { User } from '@supabase/supabase-js';
+import { closeStorage, flushChanges, openDemoStorage, openServerStorage } from './clinicStorage';
+import { openedFromBadLink, openedFromResetLink, supabase } from './supabase';
 
-const ACCOUNTS_KEY = 'dambaek_accounts';
-const SESSION_KEY = 'dambaek_session';
+const DEMO_SESSION_KEY = 'dambaek_demo_session';
+const LAST_ACTIVE_KEY = 'dambaek_last_active';
 const LOGOUT_SIGNAL_KEY = 'dambaek_logout_signal';
-const PBKDF2_ITERATIONS = 600_000;
 const IDLE_LIMIT_MS = 30 * 60 * 1000; // 30분 동안 쓰지 않으면 자동 로그아웃
 
 export const MIN_PASSWORD_LENGTH = 8;
+export const serverReady = supabase !== null;
 
-// 예시 한의원 계정. 저장소가 공개되어 있어 비밀번호가 비밀이 아니므로, 가상의 예시 환자만 담습니다.
 export const DEMO_ACCOUNT = {
   id: 'demo',
   password: 'demo1234',
@@ -24,217 +24,234 @@ export const DEMO_ACCOUNT = {
 } as const;
 
 export interface Account {
-  id: string; // 로그인 아이디
+  id: string;
   clinicName: string;
   doctorName: string;
 }
 
-interface LockedKey {
-  salt: string;
-  iterations: number;
-  data: string; // 비밀번호나 복구 코드로 잠근 데이터 열쇠
-}
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'signedOut'; notice?: string }
+  | { status: 'loadFailed' } // 로그인은 됐지만 기록을 불러오지 못함
+  | { status: 'newPassword' } // 재설정 메일의 링크로 들어옴
+  | { status: 'ready'; account: Account };
 
-interface StoredAccount extends Account {
-  byPassword: LockedKey;
-  byRecovery: LockedKey;
-}
-
-interface Session {
-  account: Account;
-  key: Uint8Array;
-}
-
-// ---------- 암호화 도구 ----------
-
-function toBase64(bytes: Uint8Array): string {
-  let text = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(text);
-}
-
-function fromBase64(text: string): Uint8Array {
-  return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-}
-
-function randomBytes(length: number) {
-  return crypto.getRandomValues(new Uint8Array(length));
-}
-
-function encryptBytes(key: Uint8Array, plain: Uint8Array, label: string): string {
-  const nonce = randomBytes(12);
-  const cipher = gcm(key, nonce, new TextEncoder().encode(label)).encrypt(plain);
-  const out = new Uint8Array(nonce.length + cipher.length);
-  out.set(nonce);
-  out.set(cipher, nonce.length);
-  return toBase64(out);
-}
-
-// 열쇠가 틀리거나 내용이 바뀌었으면 오류가 남
-function decryptBytes(key: Uint8Array, data: string, label: string): Uint8Array {
-  const bytes = fromBase64(data);
-  return gcm(key, bytes.subarray(0, 12), new TextEncoder().encode(label)).decrypt(bytes.subarray(12));
-}
-
-export function encryptText(key: Uint8Array, text: string, label: string): string {
-  return encryptBytes(key, new TextEncoder().encode(text), label);
-}
-
-export function decryptText(key: Uint8Array, data: string, label: string): string {
-  return new TextDecoder().decode(decryptBytes(key, data, label));
-}
-
-async function deriveKey(secret: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<Uint8Array> {
-  const material = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(secret.normalize('NFC')),
-    'PBKDF2',
-    false,
-    ['deriveBits'],
-  );
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, material, 256);
-  return new Uint8Array(bits);
-}
-
-async function lockKey(dataKey: Uint8Array, secret: string, id: string): Promise<LockedKey> {
-  const salt = randomBytes(16);
-  const derived = await deriveKey(secret, salt, PBKDF2_ITERATIONS);
-  return { salt: toBase64(salt), iterations: PBKDF2_ITERATIONS, data: encryptBytes(derived, dataKey, `key:${id}`) };
-}
-
-async function unlockKey(locked: LockedKey, secret: string, id: string): Promise<Uint8Array | null> {
-  const derived = await deriveKey(secret, new Uint8Array(fromBase64(locked.salt)), locked.iterations);
-  try {
-    return decryptBytes(derived, locked.data, `key:${id}`);
-  } catch {
-    return null; // 비밀번호(복구 코드)가 틀림
-  }
-}
-
-// ---------- 계정 목록 ----------
-
-function readAccounts(): StoredAccount[] {
-  const data = localStorage.getItem(ACCOUNTS_KEY);
-  return data ? JSON.parse(data) : [];
-}
-
-function writeAccount(account: StoredAccount): void {
-  const others = readAccounts().filter((a) => a.id !== account.id);
-  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...others, account]));
-}
-
-const normalizeId = (id: string) => id.trim().toLowerCase();
-
-// 복구 코드: 헷갈리는 글자(0/O, 1/I/L)를 뺀 20자리
-const RECOVERY_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-
-function makeRecoveryCode(): string {
-  let code = '';
-  while (code.length < 20) {
-    const n = randomBytes(1)[0];
-    // 모든 글자가 같은 확률로 나오도록 남는 구간은 버림
-    if (n < 256 - (256 % RECOVERY_LETTERS.length)) code += RECOVERY_LETTERS[n % RECOVERY_LETTERS.length];
-  }
-  return code.match(/.{5}/g)!.join('-');
-}
-
-const normalizeRecovery = (code: string) => code.toUpperCase().replace(/[^0-9A-Z]/g, '');
-
-async function buildAccount(info: Account, password: string) {
-  const key = randomBytes(32);
-  const recoveryCode = makeRecoveryCode();
-  const [byPassword, byRecovery] = await Promise.all([
-    lockKey(key, password, info.id),
-    lockKey(key, normalizeRecovery(recoveryCode), info.id),
-  ]);
-  const stored: StoredAccount = { ...info, byPassword, byRecovery };
-  return { stored, key, recoveryCode };
-}
-
-function checkNewPassword(password: string): void {
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    throw new Error(`비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상으로 정해 주세요.`);
-  }
-}
-
-// ---------- 로그인 상태 ----------
-
-let session: Session | null = restoreSession();
+let state: AuthState = { status: 'loading' };
 const listeners = new Set<() => void>();
 
-// 새로고침해도 로그인이 유지되도록 이 탭에만 보관 (탭을 닫으면 사라짐)
-function restoreSession(): Session | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw);
-    const account = readAccounts().find((a) => a.id === saved.id);
-    if (!account || Date.now() - saved.lastActive > IDLE_LIMIT_MS) {
-      sessionStorage.removeItem(SESSION_KEY);
-      return null;
-    }
-    return { account: toPublic(account), key: fromBase64(saved.key) };
-  } catch {
-    return null;
-  }
-}
-
-function toPublic({ id, clinicName, doctorName }: Account): Account {
-  return { id, clinicName, doctorName };
-}
-
-function touchSession(): void {
-  if (!session) return;
-  sessionStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify({ id: session.account.id, key: toBase64(session.key), lastActive: Date.now() }),
-  );
-}
-
-export interface PendingLogin {
-  account: Account;
-  key: Uint8Array;
-}
-
-// 로그인 화면을 닫고 앱을 엶
-export function openSession({ account, key }: PendingLogin): void {
-  session = { account: toPublic(account), key };
-  touchSession();
+function setState(next: AuthState): void {
+  state = next;
   listeners.forEach((l) => l());
 }
 
-export function getSession(): Session | null {
-  return session;
-}
-
-export function isDemoAccount(): boolean {
-  return session?.account.id === DEMO_ACCOUNT.id;
-}
-
-export function useAccount(): Account | null {
+export function useAuth(): AuthState {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    () => session?.account ?? null,
+    () => state,
   );
 }
 
-// 이 탭을 잠그고 첫 화면으로 이동 (메모리에 남은 환자 정보도 함께 비워짐)
-function closeSession(): void {
-  session = null;
-  sessionStorage.removeItem(SESSION_KEY);
+export function useAccount(): Account | null {
+  const auth = useAuth();
+  return auth.status === 'ready' ? auth.account : null;
+}
+
+export function isDemoAccount(): boolean {
+  return state.status === 'ready' && state.account.id === DEMO_ACCOUNT.id;
+}
+
+// ---------- 들어가기 ----------
+
+const touch = () => sessionStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+
+function openDemo(): void {
+  sessionStorage.setItem(DEMO_SESSION_KEY, '1');
+  touch();
+  openDemoStorage();
+  const { id, clinicName, doctorName } = DEMO_ACCOUNT;
+  setState({ status: 'ready', account: { id, clinicName, doctorName } });
+}
+
+async function openClinic(user: User): Promise<void> {
+  setState({ status: 'loading' });
+  try {
+    await openServerStorage();
+  } catch {
+    setState({ status: 'loadFailed' });
+    return;
+  }
+  touch();
+  setState({
+    status: 'ready',
+    account: {
+      id: user.id,
+      clinicName: String(user.user_metadata.clinic_name ?? '우리 한의원'),
+      doctorName: String(user.user_metadata.doctor_name ?? ''),
+    },
+  });
+}
+
+// 새로고침했을 때 이어서 쓰기
+// (개발 모드에서 두 번 불려도 한 번만 실행)
+let restoring: Promise<void> | null = null;
+export function restoreSession(): Promise<void> {
+  return (restoring ??= doRestore().catch(() => setState({ status: 'loadFailed' })));
+}
+
+async function doRestore(): Promise<void> {
+  const idle = Date.now() - Number(sessionStorage.getItem(LAST_ACTIVE_KEY) ?? Date.now()) > IDLE_LIMIT_MS;
+  if (sessionStorage.getItem(DEMO_SESSION_KEY)) {
+    if (!idle) return openDemo();
+    sessionStorage.removeItem(DEMO_SESSION_KEY);
+  }
+  if (!supabase) return setState({ status: 'signedOut' });
+
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) {
+    const notice = openedFromBadLink ? '메일의 링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.' : undefined;
+    return setState({ status: 'signedOut', notice });
+  }
+  if (openedFromResetLink) return setState({ status: 'newPassword' });
+  if (idle) {
+    await supabase.auth.signOut({ scope: 'local' });
+    return setState({ status: 'signedOut' });
+  }
+  await openClinic(data.session.user);
+}
+
+supabase?.auth.onAuthStateChange((event) => {
+  // 로그인이 서버에서 끊긴 경우 (예: 비밀번호를 바꿔 다른 기기가 로그아웃됨)
+  if (event === 'SIGNED_OUT' && state.status === 'ready' && !isDemoAccount()) leave();
+});
+
+// ---------- 가입 · 로그인 · 비밀번호 ----------
+
+const ERROR_TEXT: Record<string, string> = {
+  invalid_credentials: '이메일 또는 비밀번호가 맞지 않습니다.',
+  email_not_confirmed: '가입 확인 메일의 링크를 먼저 눌러 주세요.',
+  user_already_exists: '이미 가입한 이메일입니다. 로그인해 주세요.',
+  email_exists: '이미 가입한 이메일입니다. 로그인해 주세요.',
+  weak_password: '비밀번호가 너무 쉽습니다. 더 길고 어려운 비밀번호로 정해 주세요.',
+  same_password: '지금과 다른 비밀번호로 정해 주세요.',
+  current_password_invalid: '현재 비밀번호가 맞지 않습니다.',
+  email_address_invalid: '이메일 주소를 확인해 주세요.',
+  validation_failed: '이메일 주소를 확인해 주세요.',
+  signup_disabled: '지금은 새로 가입할 수 없습니다.',
+  email_address_not_authorized: '아직 이 주소로는 메일을 보낼 수 없습니다. 담백보감 운영자에게 문의해 주세요.',
+  over_email_send_rate_limit: '메일을 너무 자주 보냈습니다. 한 시간 뒤 다시 시도해 주세요.',
+  over_request_rate_limit: '시도가 너무 많았습니다. 잠시 뒤 다시 시도해 주세요.',
+};
+
+function fail(error: { code?: string; status?: number }): never {
+  const known = error.code && ERROR_TEXT[error.code];
+  throw new Error(known || '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.', { cause: error });
+}
+
+function requireServer() {
+  if (!supabase) throw new Error('회원가입과 로그인은 준비 중입니다. 지금은 예시 한의원으로 둘러봐 주세요.');
+  return supabase;
+}
+
+export function checkNewPassword(password: string): void {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(`비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상으로 정해 주세요.`);
+  }
+}
+
+export async function login(id: string, password: string): Promise<void> {
+  const email = id.trim().toLowerCase();
+  if (email === DEMO_ACCOUNT.id) {
+    if (password !== DEMO_ACCOUNT.password) throw new Error(ERROR_TEXT.invalid_credentials);
+    return openDemo();
+  }
+  const { data, error } = await requireServer().auth.signInWithPassword({ email, password });
+  if (error) fail(error);
+  await openClinic(data.user);
+}
+
+// 바로 시작하면 null, 메일 확인이 필요하면 안내 문구를 돌려줌
+export async function register(form: {
+  email: string;
+  password: string;
+  clinicName: string;
+  doctorName: string;
+}): Promise<string | null> {
+  const clinic_name = form.clinicName.trim();
+  const doctor_name = form.doctorName.trim();
+  if (!clinic_name || !doctor_name) throw new Error('한의원명과 원장 이름을 입력해 주세요.');
+  checkNewPassword(form.password);
+  const { data, error } = await requireServer().auth.signUp({
+    email: form.email.trim().toLowerCase(),
+    password: form.password,
+    options: { data: { clinic_name, doctor_name }, emailRedirectTo: appUrl() },
+  });
+  if (error) fail(error);
+  if (!data.session || !data.user) return '확인 메일을 보냈습니다. 메일의 링크를 누르면 가입이 끝납니다.';
+  await openClinic(data.user);
+  return null;
+}
+
+const appUrl = () => window.location.origin + import.meta.env.BASE_URL;
+
+export async function sendResetMail(email: string): Promise<void> {
+  const { error } = await requireServer().auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    redirectTo: appUrl(),
+  });
+  if (error) fail(error);
+}
+
+// 재설정 메일로 들어와 새 비밀번호를 정함
+export async function setNewPassword(password: string): Promise<void> {
+  checkNewPassword(password);
+  const { data, error } = await requireServer().auth.updateUser({ password });
+  if (error) fail(error);
+  await openClinic(data.user);
+}
+
+export async function changePassword(currentPassword: string, password: string): Promise<void> {
+  checkNewPassword(password);
+  const server = requireServer();
+  const { data } = await server.auth.getUser();
+  if (!data.user?.email) throw new Error('다시 로그인한 뒤 시도해 주세요.');
+  // 자리를 비운 사이 다른 사람이 바꾸지 못하도록 현재 비밀번호를 먼저 확인
+  const check = await server.auth.signInWithPassword({ email: data.user.email, password: currentPassword });
+  if (check.error?.code === 'invalid_credentials') throw new Error(ERROR_TEXT.current_password_invalid);
+  if (check.error) fail(check.error);
+  const { error } = await server.auth.updateUser({ password });
+  if (error) fail(error);
+  await server.auth.signOut({ scope: 'others' });
+}
+
+// ---------- 나가기 ----------
+
+// 첫 화면으로 이동하면서 메모리에 남은 환자 정보를 비움
+function leave(): void {
+  sessionStorage.removeItem(DEMO_SESSION_KEY);
+  sessionStorage.removeItem(LAST_ACTIVE_KEY);
+  closeStorage();
   window.location.replace(import.meta.env.BASE_URL);
 }
 
-export function logout(): void {
-  if (!session) return;
-  // 다른 탭에 열어 둔 같은 계정도 함께 로그아웃
-  localStorage.setItem(LOGOUT_SIGNAL_KEY, `${session.account.id}:${Date.now()}`);
-  closeSession();
+async function closeSession(): Promise<void> {
+  const demo = isDemoAccount();
+  setState({ status: 'loading' });
+  if (!demo) await supabase?.auth.signOut({ scope: 'local' });
+  leave();
+}
+
+export async function logout(): Promise<void> {
+  if (state.status === 'ready') {
+    const saved = await flushChanges();
+    if (!saved && !confirm('아직 서버에 저장하지 못한 기록이 있습니다. 로그아웃하면 그 기록이 사라집니다. 그래도 로그아웃할까요?')) {
+      return;
+    }
+    // 이 브라우저의 다른 탭에 열어 둔 같은 계정도 함께 로그아웃
+    if (state.status === 'ready') localStorage.setItem(LOGOUT_SIGNAL_KEY, `${state.account.id}:${Date.now()}`);
+  }
+  await closeSession();
 }
 
 // 자동 로그아웃 감시. 정리 함수를 돌려줌
@@ -242,92 +259,34 @@ export function watchSession(): () => void {
   let lastActive = Date.now();
   let lastSaved = lastActive;
 
-  const check = () => {
-    if (session && Date.now() - lastActive > IDLE_LIMIT_MS) closeSession();
+  const check = async () => {
+    if (state.status !== 'ready' || Date.now() - lastActive <= IDLE_LIMIT_MS) return;
+    // 저장하지 못한 기록이 있으면 잃지 않도록 저장될 때까지 기다림
+    if (await flushChanges()) await closeSession();
   };
   const onActivity = () => {
-    check();
+    if (Date.now() - lastActive > IDLE_LIMIT_MS) return void check();
     lastActive = Date.now();
     if (lastActive - lastSaved > 10_000) {
       lastSaved = lastActive;
-      touchSession();
+      touch();
     }
   };
   const onStorage = (e: StorageEvent) => {
-    if (session && e.key === LOGOUT_SIGNAL_KEY && e.newValue?.startsWith(`${session.account.id}:`)) closeSession();
+    if (state.status !== 'ready' || e.key !== LOGOUT_SIGNAL_KEY) return;
+    if (e.newValue?.startsWith(`${state.account.id}:`)) void flushChanges().then(closeSession);
   };
+  const onVisible = () => void check();
 
   const events = ['pointerdown', 'keydown', 'scroll'] as const;
-  touchSession();
   events.forEach((name) => window.addEventListener(name, onActivity, { passive: true, capture: true }));
   window.addEventListener('storage', onStorage);
-  document.addEventListener('visibilitychange', check);
-  const timer = window.setInterval(check, 30_000);
+  document.addEventListener('visibilitychange', onVisible);
+  const timer = window.setInterval(onVisible, 30_000);
   return () => {
     events.forEach((name) => window.removeEventListener(name, onActivity, { capture: true }));
     window.removeEventListener('storage', onStorage);
-    document.removeEventListener('visibilitychange', check);
+    document.removeEventListener('visibilitychange', onVisible);
     window.clearInterval(timer);
   };
-}
-
-// ---------- 가입 · 로그인 · 비밀번호 ----------
-
-export async function register(
-  info: Account,
-  password: string,
-): Promise<PendingLogin & { recoveryCode: string }> {
-  const account = {
-    id: normalizeId(info.id),
-    clinicName: info.clinicName.trim(),
-    doctorName: info.doctorName.trim(),
-  };
-  if (!/^[a-z0-9._-]{3,30}$/.test(account.id)) {
-    throw new Error('아이디는 영문, 숫자로 3자 이상 30자 이하로 정해 주세요.');
-  }
-  if (!account.clinicName || !account.doctorName) throw new Error('한의원명과 원장 이름을 입력해 주세요.');
-  checkNewPassword(password);
-  const taken = () => account.id === DEMO_ACCOUNT.id || readAccounts().some((a) => a.id === account.id);
-  if (taken()) throw new Error('이미 쓰고 있는 아이디입니다.');
-
-  const { stored, key, recoveryCode } = await buildAccount(account, password);
-  // 만드는 사이 다른 탭에서 같은 아이디를 만들었으면 덮어쓰지 않음
-  if (taken()) throw new Error('이미 쓰고 있는 아이디입니다.');
-  writeAccount(stored);
-  return { account, key, recoveryCode };
-}
-
-export async function login(id: string, password: string): Promise<PendingLogin> {
-  const loginId = normalizeId(id);
-  const stored = readAccounts().find((a) => a.id === loginId);
-
-  // 예시 한의원은 처음 로그인할 때 이 브라우저에 만들어짐
-  if (!stored && loginId === DEMO_ACCOUNT.id && password === DEMO_ACCOUNT.password) {
-    const demo = toPublic(DEMO_ACCOUNT);
-    const created = await buildAccount(demo, password);
-    writeAccount(created.stored);
-    return { account: demo, key: created.key };
-  }
-
-  const key = stored && (await unlockKey(stored.byPassword, password, loginId));
-  if (!stored || !key) throw new Error('아이디 또는 비밀번호가 맞지 않습니다.');
-  return { account: toPublic(stored), key };
-}
-
-export async function resetPassword(id: string, recoveryCode: string, newPassword: string): Promise<PendingLogin> {
-  checkNewPassword(newPassword);
-  const loginId = normalizeId(id);
-  const stored = readAccounts().find((a) => a.id === loginId);
-  const key = stored && (await unlockKey(stored.byRecovery, normalizeRecovery(recoveryCode), loginId));
-  if (!stored || !key) throw new Error('아이디 또는 복구 코드가 맞지 않습니다.');
-  writeAccount({ ...stored, byPassword: await lockKey(key, newPassword, loginId) });
-  return { account: toPublic(stored), key };
-}
-
-export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
-  checkNewPassword(newPassword);
-  const stored = readAccounts().find((a) => a.id === session?.account.id);
-  const key = stored && (await unlockKey(stored.byPassword, currentPassword, stored.id));
-  if (!stored || !key) throw new Error('현재 비밀번호가 맞지 않습니다.');
-  writeAccount({ ...stored, byPassword: await lockKey(key, newPassword, stored.id) });
 }

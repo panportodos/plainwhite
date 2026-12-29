@@ -1,9 +1,8 @@
-// localStorage 래퍼
-// 나중에 실제 API로 교체할 때 이 파일만 수정하면 됨
+// 환자 기록 읽기와 쓰기
 
 import { isDemoAccount } from './auth';
-// 아래 코드의 localStorage는 '로그인한 한의원의 암호화 저장소'를 뜻함
-import { secureStorage as localStorage } from './secureStorage';
+// 아래 코드의 localStorage는 '로그인한 한의원의 저장소'를 뜻함 (실제 한의원의 기록은 서버에 저장됨)
+import { clinicStorage as localStorage } from './clinicStorage';
 import type { Patient, InbodyRecord, MealRecord, ScheduleItem } from './types';
 import { DEFAULT_ENGAGEMENT_SETTINGS, type EngagementSettings } from './engagement';
 import { MOCK_PATIENTS, MOCK_INBODY_RECORDS, MOCK_MEAL_RECORDS, MOCK_SCHEDULE } from './mockData';

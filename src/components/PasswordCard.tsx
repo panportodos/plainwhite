@@ -17,7 +17,7 @@ export function PasswordCard() {
       await changePassword(current, next);
       setCurrent('');
       setNext('');
-      setMessage({ ok: true, text: '비밀번호를 바꿨습니다. 복구 코드는 그대로 쓸 수 있습니다.' });
+      setMessage({ ok: true, text: '비밀번호를 바꿨습니다. 다른 기기에서는 새 비밀번호로 다시 로그인해 주세요.' });
     } catch (e) {
       setMessage({ ok: false, text: e instanceof Error ? e.message : '비밀번호를 바꾸지 못했습니다.' });
     } finally {

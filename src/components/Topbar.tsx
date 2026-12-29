@@ -40,7 +40,7 @@ export function Topbar({ title, subtitle, actions }: TopbarProps) {
           </div>
 
           <button
-            onClick={logout}
+            onClick={() => void logout()}
             className="flex items-center gap-1.5 px-3 py-2 border border-border rounded-lg text-sm text-ink hover:bg-surface whitespace-nowrap"
           >
             <LogOut size={16} />
@@ -51,7 +51,7 @@ export function Topbar({ title, subtitle, actions }: TopbarProps) {
 
       {isDemoAccount() && (
         <p className="mb-3 px-3 py-2 bg-apricot/15 text-apricot-ink text-xs rounded-lg">
-          예시 한의원 계정입니다. 비밀번호가 공개되어 있으니 실제 환자 정보는 입력하지 마세요.
+          예시 한의원 계정입니다. 누구나 쓸 수 있는 계정이니 실제 환자 정보는 입력하지 마세요.
         </p>
       )}
 

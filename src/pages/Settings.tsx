@@ -8,7 +8,7 @@ import { Building2, Users as UsersIcon, Database, AlertCircle, Sparkles } from '
 import { getApiKey, setApiKey } from '../lib/mealPhotoAnalysis';
 import { PasswordCard } from '../components/PasswordCard';
 import { isDemoAccount, useAccount } from '../lib/auth';
-import { secureStorage } from '../lib/secureStorage';
+import { clearClinicRecords } from '../lib/clinicStorage';
 import { getAllInbodyRecords, getAllPatients, getMealRecords } from '../lib/storage';
 import type { ConstitutionDiet } from '../lib/types';
 import { CONSTITUTION_MAP } from '../lib/constants';
@@ -227,10 +227,13 @@ export function Settings() {
               <div className="pt-4 border-t border-border">
                 <h3 className="text-sm font-medium text-ink mb-3">초기화</h3>
                 <button
-                  onClick={() => {
-                    if (confirm('정말로 이 한의원의 모든 데이터를 초기화하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
-                      secureStorage.clear();
+                  onClick={async () => {
+                    if (!confirm('정말로 이 한의원의 모든 데이터를 초기화하시겠습니까?\n모든 기기에서 지워지며 되돌릴 수 없습니다.')) return;
+                    try {
+                      await clearClinicRecords();
                       window.location.reload();
+                    } catch (e) {
+                      alert(e instanceof Error ? e.message : '초기화하지 못했습니다.');
                     }
                   }}
                   className="px-4 py-2 bg-pink text-white rounded-lg hover:bg-opacity-90 text-sm font-medium"
