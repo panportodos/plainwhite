@@ -619,7 +619,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 8,
       calories: 245,
     },
-    micros: { fiber: 4, calcium: 60, iron: 1.8, magnesium: 65, sodium: 480, vitaminC: 35, vitaminD: 0.1, vitaminB12: 0.4 },
   },
   {
     id: 'M002',
@@ -633,7 +632,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 12,
       calories: 425,
     },
-    micros: { fiber: 9, calcium: 260, iron: 4.5, magnesium: 120, sodium: 1350, vitaminC: 18, vitaminD: 0, vitaminB12: 0.1 },
   },
   {
     id: 'M003',
@@ -647,7 +645,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 9,
       calories: 395,
     },
-    micros: { fiber: 7, calcium: 90, iron: 2.4, magnesium: 95, sodium: 980, vitaminC: 12, vitaminD: 4.5, vitaminB12: 1.6 },
   },
 
   // 이승호 (P002) - 2024-06-17 (오늘)
@@ -663,7 +660,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 10,
       calories: 285,
     },
-    micros: { fiber: 5, calcium: 85, iron: 3.4, magnesium: 75, sodium: 260, vitaminC: 0, vitaminD: 2.2, vitaminB12: 1.1 },
   },
   {
     id: 'M005',
@@ -677,7 +673,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 14,
       calories: 405,
     },
-    micros: { fiber: 6, calcium: 55, iron: 3.8, magnesium: 70, sodium: 720, vitaminC: 28, vitaminD: 0.2, vitaminB12: 0.5 },
   },
 
   // 박지은 (P003) - 2024-06-17 (오늘)
@@ -693,7 +688,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 6,
       calories: 280,
     },
-    micros: { fiber: 1.5, calcium: 60, iron: 2, magnesium: 35, sodium: 890, vitaminC: 3, vitaminD: 1.8, vitaminB12: 0.9 },
   },
   {
     id: 'M007',
@@ -707,7 +701,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 12,
       calories: 425,
     },
-    micros: { fiber: 2, calcium: 55, iron: 2.6, magnesium: 50, sodium: 1280, vitaminC: 4, vitaminD: 0.3, vitaminB12: 0.5 },
   },
   {
     id: 'M008',
@@ -721,7 +714,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 8,
       calories: 145,
     },
-    micros: { fiber: 3, calcium: 45, iron: 1.1, magnesium: 60, sodium: 10, vitaminC: 2, vitaminD: 0, vitaminB12: 0 },
   },
 
   // 최정우 (P004) - 2024-06-17 (오늘)
@@ -737,7 +729,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 7,
       calories: 325,
     },
-    micros: { fiber: 4, calcium: 75, iron: 3.6, magnesium: 85, sodium: 1420, vitaminC: 8, vitaminD: 0.2, vitaminB12: 5.2 },
   },
   {
     id: 'M010',
@@ -751,7 +742,6 @@ export const MOCK_MEAL_RECORDS: MealRecord[] = [
       fat: 10,
       calories: 355,
     },
-    micros: { fiber: 5, calcium: 110, iron: 3.1, magnesium: 80, sodium: 760, vitaminC: 30, vitaminD: 0.8, vitaminB12: 4.4 },
   },
 ];
 

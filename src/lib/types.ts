@@ -1,7 +1,5 @@
 import type { Micros } from '../../supabase/functions/meal-photo/analysis';
 
-export type { NutrientKey } from '../../supabase/functions/meal-photo/analysis';
-
 // 담백보감 타입 정의
 
 // 사상체질 타입

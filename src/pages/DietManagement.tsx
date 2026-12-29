@@ -9,12 +9,9 @@ import { proteinTarget as getProteinTarget } from '../lib/proteinAdvice';
 import { calcProteinAverages } from '../lib/mealPhotoAnalysis';
 import { sumMicros } from '../lib/micros';
 import { MealPhotoUploader } from '../components/MealPhotoUploader';
-import { MealAdviceCard } from '../components/MealAdviceCard';
-import { MealCalendar } from '../components/MealCalendar';
 import { MealEditForm } from '../components/MealEditForm';
 import { MicroList } from '../components/MicroList';
-import { adviseMeals } from '../lib/mealAdvice';
-import { monthDay } from '../lib/mealCalendar';
+import { monthDay } from '../lib/mealTime';
 import { getDietByConstitution } from '../lib/dietByConstitution';
 import { ConstitutionBadge } from '../components/ConstitutionBadge';
 import type { MealRecord } from '../lib/types';
@@ -99,11 +96,6 @@ export function DietManagement() {
   // 하루 단백질 목표량 (대시보드의 섭취 부족 목록과 같은 계산)
   const proteinTarget = useMemo(() => (patient ? getProteinTarget(patient.weight, patient.age) : 0), [patient]);
 
-  const advice = useMemo(
-    () => (patient ? adviseMeals(mealRecords, patient, dietGuide ?? undefined) : null),
-    [mealRecords, patient, dietGuide]
-  );
-
   if (!patient) {
     return <div className="p-8 text-muted">환자를 찾을 수 없습니다.</div>;
   }
@@ -128,21 +120,21 @@ export function DietManagement() {
               <p className="text-sm text-muted mt-1">체질 맞춤 식단 가이드 및 기록</p>
             </div>
           </div>
+
+          {/* 날짜 선택 */}
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={(e) => selectDate(e.target.value)}
+            className="px-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-apricot"
+          />
         </div>
       </div>
 
-      <div className="p-4 sm:p-8 max-w-[1200px] mx-auto space-y-4 lg:space-y-6">
-        <MealCalendar
-          meals={allMealRecords}
-          selected={selectedDate}
-          today={today}
-          proteinTarget={proteinTarget}
-          onSelect={selectDate}
-        />
+      <div className="p-4 sm:p-8 max-w-[1200px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
-          {/* 왼쪽: 섭취 제안과 체질별 식이 가이드 */}
+          {/* 왼쪽: 체질별 식이 가이드 */}
           <div className="space-y-6">
-            <MealAdviceCard dateLabel={monthDay(selectedDate)} advice={advice} />
             {!dietGuide ? (
               <p className="bg-white rounded-card border border-border p-4 sm:p-6 text-sm text-muted">
                 체질을 정하면 체질에 맞는 식이 원칙이 나옵니다.
@@ -198,7 +190,7 @@ export function DietManagement() {
             )}
           </div>
 
-          {/* 오른쪽: 고른 날의 식단 기록 (휴대폰에서는 먼저 보이도록 위로) */}
+          {/* 오른쪽: 오늘의 식단 기록 (휴대폰에서는 먼저 보이도록 위로) */}
           <div className="space-y-6 order-first lg:order-none">
             {/* 사진 업로드 (AI 분석) */}
             {showUploader && id && (
@@ -258,7 +250,7 @@ export function DietManagement() {
 
             {/* 영양소 요약 */}
             <div className="bg-white rounded-card border border-border p-4 sm:p-6">
-              <h2 className="text-lg font-bold text-ink mb-4">{monthDay(selectedDate)} 영양소</h2>
+              <h2 className="text-lg font-bold text-ink mb-4">오늘의 영양소</h2>
 
               <div className="space-y-4">
                 {/* 단백질 */}
@@ -326,7 +318,7 @@ export function DietManagement() {
             {/* 식단 기록 목록 */}
             <div ref={recordsRef} className="scroll-mt-4 bg-white rounded-card border border-border p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-bold text-ink">{monthDay(selectedDate)} 식단 기록</h2>
+                <h2 className="text-lg font-bold text-ink">{patient.name} 님 식단 기록</h2>
                 <button
                   onClick={() => setShowUploader(true)}
                   className="flex items-center gap-2 px-3 py-1.5 bg-navy text-white rounded-lg hover:bg-opacity-90 text-sm"
@@ -348,7 +340,7 @@ export function DietManagement() {
               {mealRecords.length === 0 ? (
                 <div className="text-center py-12 text-muted">
                   <Camera size={48} className="mx-auto mb-3 opacity-30" />
-                  <p className="text-sm">이 날에 기록된 식단이 없습니다.</p>
+                  <p className="text-sm">아직 기록된 식단이 없습니다.</p>
                   <p className="text-xs mt-1">식단을 촬영하여 기록해 보세요.</p>
                 </div>
               ) : (

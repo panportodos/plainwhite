@@ -23,3 +23,8 @@ export function guessMealType(d: Date): MealType {
   if (h >= 17 && h < 21) return '저녁';
   return '간식';
 }
+
+export function monthDay(date: string): string {
+  const [, month, day] = date.slice(0, 10).split('-').map(Number);
+  return `${month}월 ${day}일`;
+}
