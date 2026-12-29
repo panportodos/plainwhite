@@ -4,7 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>동글단백 | 한의원 진료 흐름 안에서 이어지는 단백질 섭취 관리</title>
-    <meta name="description" content="한의원 내원 고령층의 단백질 섭취 습관을 제품과 관리 서비스로 함께 돕는 B2B2C 단백질 관리 솔루션">
+    <meta name="description" content="식물성 단백 환 '동글단백'과 관리 웹서비스 '담백보감'으로 한의원의 단백질 섭취 상담을 돕습니다.">
+    <link rel="canonical" href="https://www.plainwhite.co.kr/">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.plainwhite.co.kr/">
+    <meta property="og:title" content="동글단백 | 진료실에서 시작되는 단백질 섭취 관리">
+    <meta property="og:description" content="식물성 단백 환 '동글단백'과 관리 웹서비스 '담백보감'으로 한의원의 단백질 섭취 상담을 돕습니다.">
+    <meta property="og:image" content="https://www.plainwhite.co.kr/images/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
     <style>
@@ -48,6 +58,8 @@
             letter-spacing: -0.2px;
             color: var(--text);
             background: var(--bg);
+            word-break: keep-all;
+            overflow-wrap: break-word;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -115,6 +127,58 @@
 
         .nav-links a:hover {
             color: var(--accent);
+        }
+
+        section[id] {
+            scroll-margin-top: 72px;
+        }
+
+        /* 휴대폰 메뉴 */
+        .mobile-menu {
+            display: none;
+        }
+
+        .mobile-menu summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 12px 4px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .mobile-menu summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .mobile-menu ul {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 72px;
+            list-style: none;
+            background: var(--bg);
+            border-bottom: 1px solid var(--neutral-50);
+            padding: 8px 16px 16px;
+        }
+
+        .mobile-menu li a {
+            display: block;
+            padding: 14px 0;
+            font-size: 16px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .button-note {
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
         }
 
         /* Button System - thesoo.co style */
@@ -453,7 +517,7 @@
 
         .metrics-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 18px;
         }
 
@@ -933,6 +997,18 @@
                 display: none;
             }
 
+            .mobile-menu {
+                display: block;
+            }
+
+            .nav-actions .btn {
+                padding: 10px 16px;
+            }
+
+            .cta-box {
+                padding: 32px 20px;
+            }
+
             .hero h1 {
                 font-size: 30px;
                 line-height: 1.33;
@@ -1071,14 +1147,27 @@
                     동글단백
                 </div>
                 <ul class="nav-links">
-                    <li><a href="#story">Company</a></li>
-                    <li><a href="#brand">Brand</a></li>
-                    <li><a href="#rnd">R&amp;D</a></li>
-                    <li><a href="#product">Product</a></li>
-                    <li><a href="#solution">Solution</a></li>
-                    <li><a href="#contact">News</a></li>
+                    <li><a href="#story">브랜드</a></li>
+                    <li><a href="#solution">솔루션</a></li>
+                    <li><a href="#product-detail">제품</a></li>
+                    <li><a href="#howto">먹는 방법</a></li>
+                    <li><a href="#pilot">도입 안내</a></li>
+                    <li><a href="#contact">문의</a></li>
                 </ul>
-                <a href="#contact" class="btn btn-outline">한의원 도입 문의</a>
+                <div class="nav-actions">
+                    <a href="#contact" class="btn btn-outline">도입 문의</a>
+                    <details class="mobile-menu">
+                        <summary>메뉴</summary>
+                        <ul>
+                            <li><a href="#story">브랜드</a></li>
+                            <li><a href="#solution">솔루션</a></li>
+                            <li><a href="#product-detail">제품</a></li>
+                            <li><a href="#howto">먹는 방법</a></li>
+                            <li><a href="#pilot">도입 안내</a></li>
+                            <li><a href="#contact">문의</a></li>
+                        </ul>
+                    </details>
+                </div>
             </nav>
         </div>
     </header>
@@ -1087,19 +1176,15 @@
     <section class="hero">
         <div class="container">
             <div class="hero-content fade-in">
-                <span class="eyebrow">B2B2C Protein Care Solution</span>
+                <span class="eyebrow">한의원 단백질 섭취 관리</span>
                 <h1>진료실에서 시작되는
 단백질 섭취 관리</h1>
                 <p class="lead">동글단백은 한의원 내원 고령층의 식사·소화 상태를 살피고, 식물성 단백 환과 관리 웹서비스를 통해 꾸준한 섭취 습관을 돕는 한의원 연계 단백질 관리 솔루션입니다.</p>
                 <div class="hero-buttons">
-                    <!-- TODO(솔루션 연동): 이 "솔루션 보기" 버튼은 실제 구동되는 담백보감 솔루션
-                         (Claude Code로 빌드한 app.tsx 기반 앱)이 열리도록 연결되어야 함.
-                         배포 시 아래 href를 솔루션 앱 경로/URL로 교체할 것
-                         (예: href="solution/index.html" 또는 별도 배포 주소, 필요 시 target="_blank").
-                         현재는 임시로 페이지 내 #solution 섹션으로 스크롤됨. -->
-                    <a href="solution/" class="btn btn-primary">솔루션 보기</a>
-                    <a href="#pilot" class="btn btn-outline">파일럿 도입 안내</a>
+                    <a href="#pilot" class="btn btn-primary">도입 안내 보기</a>
+                    <a href="solution/" class="btn btn-outline">담백보감 체험하기</a>
                 </div>
+                <p class="button-note">체험 화면의 환자 정보는 모두 가상의 예시입니다.</p>
             </div>
         </div>
     </section>
@@ -1108,7 +1193,7 @@
     <section id="product" class="product-visual" style="background: #fff;">
         <div class="container">
             <figure class="fade-in" style="margin: 0; border-radius: 8px; overflow: hidden; display: block;">
-                <img src="images/product-solution.png" alt="동글단백(제품)과 담백보감(솔루션)" style="display: block; width: 100%; height: auto;">
+                <img src="images/product-solution.webp" width="1536" height="1024" alt="동글단백(제품)과 담백보감(솔루션)" style="display: block; width: 100%; height: auto;">
             </figure>
         </div>
     </section>
@@ -1133,7 +1218,7 @@
                 <div class="section-kicker">WHY PLAINWHITE</div>
                 <h2 class="section-title">왜 PlainWhite인가?</h2>
             </div>
-            <div class="why-story fade-in" style="text-align: justify">
+            <div class="why-story fade-in">
                 <p style="text-align: left">어느 날 친구가 물었습니다. 
 "부모님께 드릴 단백질, 뭐가 좋을까?" 
 그 단순한 질문 앞에서 우리는 쉽게 답하지 못했습니다.</p>
@@ -1145,7 +1230,7 @@
 오늘의 삶에 맞게 풀어내어, 누구나 오래도록 함께할 수 있는 건강을 만들고자 합니다.</p>
             </div>
             <figure class="why-photo fade-in" style="margin: 0 auto var(--spacing-64); max-width: 680px; border-radius: 8px; overflow: hidden;">
-                <img src="images/brand-story.png" alt="한의원 약재실에서 동글단백 원료를 함께 살펴보는 한의사들" style="display: block; width: 100%; height: auto; object-fit: cover;">
+                <img src="images/brand-story.webp" width="1360" height="1028" loading="lazy" alt="한의원 약재실에서 동글단백 원료를 함께 살펴보는 한의사들" style="display: block; width: 100%; height: auto; object-fit: cover;">
             </figure>
             <div class="principle-grid">
                 <article class="principle-card fade-in">
@@ -1171,7 +1256,7 @@
     <section id="problem" class="problem-section">
         <div class="container">
             <div class="section-header fade-in">
-                <div class="section-kicker">WHY DANBAEKHWAN</div>
+                <div class="section-kicker">WHY DONGGLE</div>
                 <h2 class="section-title">단백질이 필요하다는 말만으로는
 섭취가 이어지지 않았습니다.</h2>
                 <p class="section-description">진료 현장에서 확인한 문제는 지식의 부족이 아니라, 실제로 먹을 수 있고 지속할 수 있으며 누군가 확인해주는 구조의 부재였습니다.</p>
@@ -1201,23 +1286,23 @@
         <div class="container">
             <div class="section-header fade-in">
                 <div class="section-kicker">SOLUTION</div>
-                <h2 class="section-title">제품과 관리 서비스를 함께 설계한
-한의원 연계 단백질 관리 모델</h2>
-                <p class="section-description">동글단백은 제품 판매에 그치지 않고, 식이·체성분·상담 정보를 바탕으로 섭취 상태를 기록하고 재방문 상담에 연결하는 구조를 지향합니다.</p>
+                <h2 class="section-title">제품과 관리 서비스를 함께,
+한의원에 맞춘 단백질 관리</h2>
+                <p class="section-description">환자가 무엇을 얼마나 먹고 있는지 기록하고, 다음 내원 때 그 기록을 보며 상담할 수 있도록 돕습니다.</p>
             </div>
             <div class="solution-grid">
                 <article class="solution-card fade-in">
-                    <span class="solution-tag">P1 · MVP</span>
+                    <span class="solution-tag">제품</span>
                     <h3>동글단백</h3>
-                    <p>시장 진입성과 고령층 섭취 반응을 확인하기 위한 식물성 단백 환 테스트 제품입니다.</p>
+                    <p>완두·쌀 단백으로 만든 환입니다. 분말이나 음료가 번거로운 분도 간편하게 드실 수 있습니다.</p>
                 </article>
                 <article class="solution-card fade-in">
-                    <span class="solution-tag">P2 · LINE-UP</span>
+                    <span class="solution-tag">준비 중</span>
                     <h3>체질 상담 기반 라인업</h3>
-                    <p>향후 식사 패턴, 소화 상태, 상담 정보를 반영해 선택지를 세분화하는 제품 라인으로 확장합니다.</p>
+                    <p>식사 패턴과 상담 내용에 따라 고를 수 있도록 제품 종류를 넓혀 갈 예정입니다.</p>
                 </article>
                 <article class="solution-card fade-in">
-                    <span class="solution-tag">P3 · WEB SERVICE</span>
+                    <span class="solution-tag">웹서비스</span>
                     <h3>담백보감</h3>
                     <p>한의원에서 환자의 식이·체성분·섭취 상태를 기록하고 상담 흐름에 활용하는 관리 웹서비스입니다.</p>
                 </article>
@@ -1232,25 +1317,25 @@
     </section>
 
     <!-- Brand Story: First Step (moved below Solution) -->
-    <section class="first-step">
+    <section id="product-detail" class="first-step">
         <div class="container">
             <div class="section-header fade-in">
                 <div class="section-kicker">FIRST STEP · 현재 제품</div>
                 <h2 class="section-title">첫걸음 — 동글단백</h2>
-                <p class="section-description">단백질에 기와 혈을 조화롭게 보충하는 쌍화탕의 기운을 더했습니다.</p>
+                <p class="section-description">완두·쌀 단백을 작고 동그란 환으로 빚었습니다.</p>
             </div>
             <div class="step-product-grid">
-                <figure class="fade-in" style="margin: 0 auto var(--spacing-48); max-width: 760px; border-radius: 8px; overflow: hidden;">
-                    <img src="images/donggle-package.png" alt="동글단백 패키지 및 스틱" style="display: block; width: 100%; height: auto;">
+                <figure class="fade-in" style="margin: 0 auto var(--spacing-48); width: 100%; max-width: 760px; border-radius: 8px; overflow: hidden;">
+                    <img src="images/donggle-package.webp" width="1520" height="855" loading="lazy" alt="동글단백 패키지 및 스틱" style="display: block; width: 100%; height: auto;">
                 </figure>
                 <div class="step-product-info fade-in">
                     <ul class="check-list">
-                        <li>환(丸) 제형으로 불필요한 합성첨가물을 제거하여 오래 먹어도 부담이 적습니다.</li>
-                        <li>한방 소화효소를 함유하여 부모님부터 젊은 세대까지 누구나 속 편하게 즐길 수 있습니다.</li>
+                        <li>물에 타거나 흔들 필요 없이 바로 먹는 환(丸) 형태입니다.</li>
+                        <li>10g씩 스틱으로 나누어 담아 가지고 다니며 챙기기 좋습니다.</li>
                     </ul>
                     <div class="hero-buttons" style="justify-content: flex-start;">
-                        <a href="#contact" class="btn btn-primary">제품 상세 보기</a>
-                        <a href="#contact" class="btn btn-outline">구매하기</a>
+                        <a href="mailto:panportodos@gmail.com?subject=%5B%EB%8F%99%EA%B8%80%EB%8B%A8%EB%B0%B1%5D%20%EA%B5%AC%EB%A7%A4%20%EB%AC%B8%EC%9D%98&amp;body=%EC%9D%B4%EB%A6%84%3A%20%0D%0A%EC%97%B0%EB%9D%BD%EC%B2%98%3A%20%0D%0A%EC%9B%90%ED%95%98%EB%8A%94%20%EC%88%98%EB%9F%89%3A%20%0D%0A%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20%0D%0A" class="btn btn-primary">구매 문의하기</a>
+                        <a href="donggle/protein/" class="btn btn-outline">단백질 가이드 보기</a>
                     </div>
                 </div>
             </div>
@@ -1287,7 +1372,7 @@
             <div class="howto-note fade-in">
                 <strong>참고</strong>처음 씹어 먹을 때는 다소 퍽퍽하다고 느껴질 수 있으니 물이나 차와 함께 섭취해주세요
             </div>
-            <p class="howto-closing fade-in">꾸준한 섭취가 건강한 체질과 근육 생성에 도움이 됩니다.</p>
+            <p class="howto-closing fade-in">매일 비슷한 시간에 챙기면 습관으로 이어 가기 쉽습니다.</p>
         </div>
     </section>
 
@@ -1310,14 +1395,14 @@
                         <span class="feature-dot"></span>
                         <div>
                             <h4>식물성 단백 설계</h4>
-                            <p>완두·쌀 단백 기반으로 고령층의 섭취 부담을 줄이는 방향의 테스트 제품</p>
+                            <p>유청이나 대두 대신 완두·쌀 단백을 사용</p>
                         </div>
                     </div>
                     <div class="feature-item fade-in">
                         <span class="feature-dot"></span>
                         <div>
                             <h4>한의원 운영 도구</h4>
-                            <p>상담, 추천, 섭취 확인, 재구매 안내를 하나의 흐름으로 연결</p>
+                            <p>상담 내용과 섭취 기록을 한곳에서 확인</p>
                         </div>
                     </div>
                 </div>
@@ -1334,7 +1419,7 @@
                 <p class="section-description">담백 PlainWhite의 철학은 한 제품에 머물지 않습니다. 담백함·순수함·함께함의 원칙 위에서 체질 맞춤 건강이라는 새로운 여정을 준비합니다.</p>
             </div>
             <figure class="vision-dashboard fade-in" style="margin: 0 0 var(--spacing-48); border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 10px; overflow: hidden; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12); background: #fff;">
-                <img src="images/dashboard.png" alt="담백보감 한의원 관리 웹서비스 대시보드 화면" style="display: block; width: 100%; height: auto;">
+                <img src="images/dashboard.webp" width="1921" height="1031" loading="lazy" alt="담백보감 한의원 관리 웹서비스 대시보드 화면" style="display: block; width: 100%; height: auto;">
             </figure>
             <div class="vision-steps">
                 <article class="vision-step fade-in">
@@ -1357,53 +1442,9 @@
             </div>
             <div class="vision-tagline-wrap fade-in">
                 <div style="margin-top: 24px;">
-                    <!-- TODO(솔루션 연동): 이 "이용해보기" 버튼은 실제 구동되는 담백보감 솔루션
-                         (Claude Code로 빌드한 app.tsx 기반 앱)이 열리도록 연결되어야 함.
-                         배포 시 아래 href를 솔루션 앱 경로/URL로 교체할 것
-                         (예: href="solution/index.html" 또는 별도 배포 주소, 필요 시 target="_blank").
-                         현재는 임시로 #contact 섹션으로 스크롤됨. -->
-                    <a href="solution/" class="btn btn-primary">이용해보기</a>
+                    <a href="solution/" class="btn btn-primary">담백보감 체험하기</a>
+                    <p class="button-note">체험 화면의 환자 정보는 모두 가상의 예시입니다.</p>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Roadmap Section (moved above Pilot) -->
-    <section class="roadmap-section">
-        <div class="container">
-            <div class="section-header fade-in">
-                <div class="section-kicker">ROADMAP</div>
-                <h2 class="section-title">P1 판매 데이터로 P2와 P3를 고도화합니다.</h2>
-            </div>
-            <div class="roadmap-grid">
-                <article class="roadmap-step fade-in">
-                    <div class="step-label">STEP 1</div>
-                    <div>
-                        <h3>동글단백 최종 양산</h3>
-                        <p>품질검사, 패키지 보완, 한의원 복용 가이드와 운영 매뉴얼 제작</p>
-                    </div>
-                </article>
-                <article class="roadmap-step fade-in">
-                    <div class="step-label">STEP 2</div>
-                    <div>
-                        <h3>10개 한의원 파일럿</h3>
-                        <p>구매전환율, 재구매율, 섭취 지속률, 중단 사유, 운영 편의성 확인</p>
-                    </div>
-                </article>
-                <article class="roadmap-step fade-in">
-                    <div class="step-label">STEP 3</div>
-                    <div>
-                        <h3>담백보감 고도화</h3>
-                        <p>식이 분석, 섭취 기록, 상담 메모, 재구매 안내 기능 개선</p>
-                    </div>
-                </article>
-                <article class="roadmap-step fade-in">
-                    <div class="step-label">STEP 4</div>
-                    <div>
-                        <h3>한의원 네트워크 확장</h3>
-                        <p>30개소, 70개소, 150개소로 단계적 확장하며 반복구매 모델 검증</p>
-                    </div>
-                </article>
             </div>
         </div>
     </section>
@@ -1412,28 +1453,53 @@
     <section id="pilot" class="pilot-section">
         <div class="container">
             <div class="section-header fade-in">
-                <div class="section-kicker">PILOT PLAN</div>
-                <h2 class="section-title">10개 한의원 파일럿으로
-구매와 지속 섭취 데이터를 검증합니다.</h2>
-                <p class="section-description">초기 도입 의향과 구매 의향을 실제 매출·재구매·운영 편의성 데이터로 전환하는 것이 1차 목표입니다.</p>
+                <div class="section-kicker">FOR CLINICS · 도입 안내</div>
+                <h2 class="section-title">처음 함께할 한의원 10곳을 찾습니다.</h2>
+                <p class="section-description">동글단백과 담백보감을 진료에 먼저 활용해 보고, 의견을 들려주실 한의원을 모십니다.</p>
             </div>
-            <div class="metrics-grid">
-                <div class="metric-card fade-in">
-                    <span class="metric-value">10</span>
-                    <div class="metric-label">초기 파일럿 한의원</div>
-                </div>
-                <div class="metric-card fade-in">
-                    <span class="metric-value">72%</span>
-                    <div class="metric-label">원내 단백질 개발 시 구매의향</div>
-                </div>
-                <div class="metric-card fade-in">
-                    <span class="metric-value">5개</span>
-                    <div class="metric-label">핵심 검증 지표</div>
-                </div>
-                <div class="metric-card fade-in">
-                    <span class="metric-value">150</span>
-                    <div class="metric-label">단계적 확장 목표</div>
-                </div>
+            <div class="problem-grid" style="margin-bottom: var(--spacing-48);">
+                <article class="problem-card fade-in">
+                    <h3>상담이 이어집니다</h3>
+                    <p>지난 섭취 기록을 보며 다음 상담을 시작할 수 있습니다.</p>
+                </article>
+                <article class="problem-card fade-in">
+                    <h3>변화를 한눈에 봅니다</h3>
+                    <p>체성분 검사 결과의 흐름을 그래프로 확인합니다.</p>
+                </article>
+                <article class="problem-card fade-in">
+                    <h3>권하기 쉽습니다</h3>
+                    <p>환자에게 바로 보여 줄 수 있는 먹는 방법과 단백질 가이드가 있습니다.</p>
+                </article>
+            </div>
+            <div class="roadmap-grid">
+                <article class="roadmap-step fade-in">
+                    <div class="step-label">STEP 1</div>
+                    <div>
+                        <h3>도입 문의</h3>
+                        <p>이메일로 한의원명과 연락처를 보내 주세요.</p>
+                    </div>
+                </article>
+                <article class="roadmap-step fade-in">
+                    <div class="step-label">STEP 2</div>
+                    <div>
+                        <h3>상담</h3>
+                        <p>한의원의 진료 흐름과 환자층에 맞는 활용 방법을 함께 정합니다.</p>
+                    </div>
+                </article>
+                <article class="roadmap-step fade-in">
+                    <div class="step-label">STEP 3</div>
+                    <div>
+                        <h3>시작 준비</h3>
+                        <p>제품과 복용 가이드를 전달하고, 담백보감 사용법을 안내합니다.</p>
+                    </div>
+                </article>
+                <article class="roadmap-step fade-in">
+                    <div class="step-label">STEP 4</div>
+                    <div>
+                        <h3>운영과 의견 나눔</h3>
+                        <p>실제로 써 보며 불편한 점을 듣고 개선합니다.</p>
+                    </div>
+                </article>
             </div>
         </div>
     </section>
@@ -1447,9 +1513,10 @@
 지속 가능한 관리 경험으로</h2>
                 <p class="lead">동글단백은 한의원의 진료 흐름을 해치지 않으면서, 고령층의 단백질 섭취 습관을 함께 확인하고 관리하는 도구가 되고자 합니다.</p>
                 <div class="cta-buttons">
-                    <a href="mailto:panportodos@gmail.com" class="btn btn-primary">도입 문의하기</a>
-                    <a href="#" class="btn btn-outline">소개서 요청</a>
+                    <a href="mailto:panportodos@gmail.com?subject=%5B%EB%8F%99%EA%B8%80%EB%8B%A8%EB%B0%B1%5D%20%ED%95%9C%EC%9D%98%EC%9B%90%20%EB%8F%84%EC%9E%85%20%EB%AC%B8%EC%9D%98&amp;body=%ED%95%9C%EC%9D%98%EC%9B%90%EB%AA%85%3A%20%0D%0A%EB%8B%B4%EB%8B%B9%EC%9E%90%3A%20%0D%0A%EC%97%B0%EB%9D%BD%EC%B2%98%3A%20%0D%0A%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20%0D%0A" class="btn btn-primary">도입 문의하기</a>
+                    <a href="mailto:panportodos@gmail.com?subject=%5B%EB%8F%99%EA%B8%80%EB%8B%A8%EB%B0%B1%5D%20%EC%86%8C%EA%B0%9C%EC%84%9C%20%EC%9A%94%EC%B2%AD&amp;body=%ED%95%9C%EC%9D%98%EC%9B%90%EB%AA%85%3A%20%0D%0A%EB%8B%B4%EB%8B%B9%EC%9E%90%3A%20%0D%0A%EC%86%8C%EA%B0%9C%EC%84%9C%EB%A5%BC%20%EB%B0%9B%EC%9D%84%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0D%0A" class="btn btn-outline">소개서 요청</a>
                 </div>
+                <p class="button-note">버튼이 열리지 않으면 panportodos@gmail.com 으로 보내 주세요.</p>
                 <div class="notice">
                     본 페이지의 내용은 제품 및 서비스 소개를 위한 자료입니다. 동글단백은 일반식품 기반의 섭취 관리 제품으로, 질병의 예방·치료 또는 의학적 효능을 표방하지 않습니다. 개인의 건강 상태와 식이 관리는 전문가 상담 및 필요한 경우 의료적 판단에 따라 진행되어야 합니다.
                 </div>
@@ -1466,14 +1533,13 @@
                         <img src="images/logo.png" alt="PlainWhite 로고">
                         PlainWhite
                     </div>
-                    <p class="footer-tagline">PlainWhite의 첫 번째 제품 '동글단백'<br/>한의사가 개발한 체질 맞춤 건강식품</p>
+                    <p class="footer-tagline">PlainWhite의 첫 번째 제품 '동글단백'<br/>한의사가 만드는 식물성 단백 환</p>
                 </div>
                 <div class="footer-col">
                     <h4>고객 문의</h4>
                     <ul>
-                        <li>02-1234-5678</li>
-                        <li>help@plainwhite.co.kr</li>
-                        <li>서울시 강남구 한방길 123</li>
+                        <li>panportodos@gmail.com</li>
+                        <li>경상남도 양산시 물금읍</li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -1485,14 +1551,9 @@
                     </ul>
                 </div>
             </div>
-            <div class="footer-links">
-                <a href="#">개인정보처리방침</a>
-                <a href="#">이용약관</a>
-                <a href="#">교환/환불</a>
-            </div>
             <div class="footer-bottom">
-                상호명: (주)PlainWhite &nbsp;|&nbsp; 대표: 정종혁<br/>
-                사업자등록번호: 123-45-67890 &nbsp;|&nbsp; 통신판매업신고: 2024-서울강남-1234
+                상호명: 플레인화이트 &nbsp;|&nbsp; 대표: 김범수<br/>
+                사업자등록번호: 139-53-01147
                 <p class="footer-copy">© 2026 PlainWhite. All rights reserved.</p>
             </div>
         </div>
@@ -1511,6 +1572,11 @@
                     });
                 }
             });
+        });
+
+        // 휴대폰 메뉴: 항목을 누르면 닫기
+        document.querySelectorAll('.mobile-menu a').forEach(a => {
+            a.addEventListener('click', () => a.closest('details').removeAttribute('open'));
         });
 
         // Intersection Observer for fade-in animations
