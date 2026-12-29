@@ -6,7 +6,8 @@ import type { SheetReading } from '../../supabase/functions/inbody-photo/sheet';
 import emblem from '../assets/emblem.svg';
 import { BigButton } from '../meal/BigButton';
 import { SheetReview } from './SheetReview';
-import { clinicName, isTrial, readSheet, saveSheet } from './desk';
+import { readSheet } from '../lib/readSheet';
+import { clinicName, deskCode, isTrial, saveSheet } from './desk';
 import { drawSampleSheet } from './sampleSheet';
 
 interface Sheet {
@@ -98,7 +99,7 @@ function TakePhoto({ savedName, onRead }: { savedName: string; onRead: (sheet: S
     setError('');
     try {
       const file = await getFile();
-      const reading = await readSheet(file);
+      const reading = await readSheet(file, deskCode);
       onRead({ key: crypto.randomUUID(), photoUrl: URL.createObjectURL(file), reading });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -125,7 +126,7 @@ function TakePhoto({ savedName, onRead }: { savedName: string; onRead: (sheet: S
         <Images className="w-7 h-7 shrink-0" /> 앨범에서 고르기
       </BigButton>
       {isTrial && (
-        <BigButton plain disabled={busy} onClick={() => void read(drawSampleSheet)}>
+        <BigButton plain disabled={busy} onClick={() => void read(() => drawSampleSheet())}>
           <FileText className="w-7 h-7 shrink-0" /> 예시 종이로 해 보기
         </BigButton>
       )}
