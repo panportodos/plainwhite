@@ -1,4 +1,4 @@
-// 대시보드의 환자 목록 계산: 오늘 챙길 환자, 가장 좋아진 환자, 단백질 섭취 부족 환자
+// 대시보드의 환자 목록 계산: 오늘 챙길 환자, 단백질 섭취 부족 환자
 
 import { getDietByConstitution } from './dietByConstitution.ts';
 import type { InbodyRecord, MealRecord, Patient } from './types';
@@ -76,33 +76,7 @@ export function getCareList(patients: Patient[], records: InbodyRecord[], today:
     );
 }
 
-// ---------- 2. 가장 좋아진 환자 ----------
-
-export interface ImprovedItem {
-  patient: Patient;
-  gain: number; // 첫 검사 대비 늘어난 골격근량 kg
-  first: number;
-  latest: number;
-  days: number; // 첫 검사부터 최근 검사까지 일수
-}
-
-export function getMostImproved(patients: Patient[], records: InbodyRecord[]): ImprovedItem[] {
-  const byPatient = muscleRecords(records);
-  return patients
-    .flatMap((patient): ImprovedItem[] => {
-      const history = byPatient.get(patient.id) ?? [];
-      const first = history[0];
-      const latest = history.at(-1);
-      if (!first || !latest) return [];
-      const days = daysBetween(first.testedAt, latest.testedAt);
-      const gain = round1(latest.skeletalMuscle - first.skeletalMuscle);
-      if (days <= 0 || gain <= 0) return [];
-      return [{ patient, gain, first: first.skeletalMuscle, latest: latest.skeletalMuscle, days }];
-    })
-    .sort((a, b) => b.gain - a.gain);
-}
-
-// ---------- 3. 단백질 섭취 부족 환자 ----------
+// ---------- 2. 단백질 섭취 부족 환자 ----------
 
 // 하루 단백질 목표 g (체중 × 1.2 + 체질별 담백환 가산값). 식이 관리 화면과 같은 값
 export function getProteinTarget(patient: Patient): number {

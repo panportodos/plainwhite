@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getCareList, getLowProtein, getMostImproved, getProteinTarget, todayString } from '../src/lib/careList.ts';
+import { getCareList, getLowProtein, getProteinTarget, todayString } from '../src/lib/careList.ts';
 import { MOCK_INBODY_RECORDS, MOCK_MEAL_RECORDS, MOCK_PATIENTS } from '../src/lib/mockData.ts';
 import type { InbodyRecord, MealRecord, Patient, PatientStatus } from '../src/lib/types.ts';
 
@@ -40,19 +40,6 @@ test('챙길 환자: 많이 준 순, 기록 없음, 오래된 순으로 나온�
   assert.deepEqual(list.map((i) => [i.patient.id, i.muscleLoss]), [
     ['big', 1.5], ['small', 0.1], ['none', null], ['old', null],
   ]);
-});
-
-test('좋아진 환자: 첫 검사와 최근 검사를 비교해 많이 늘어난 순', () => {
-  const list = getMostImproved(MOCK_PATIENTS, MOCK_INBODY_RECORDS);
-  assert.deepEqual(list.slice(0, 3).map((i) => [i.patient.id, i.gain, i.days]), [
-    ['P003', 1.6, 80], ['P001', 1.4, 56], ['P002', 0.7, 42],
-  ]);
-  assert.ok(!list.some((i) => ['P006', 'P008'].includes(i.patient.id))); // 줄어든 환자
-});
-
-test('좋아진 환자: 검사가 한 번이거나 같은 날뿐이면 빠진다', () => {
-  const records = [test1('A', '2026-01-01', 30), test1('B', '2026-01-01', 30), test1('B', '2026-01-01', 33)];
-  assert.deepEqual(getMostImproved([patient('A'), patient('B')], records), []);
 });
 
 test('섭취 부족: 예시 데이터에서 목표의 80% 미만인 환자만 낮은 순으로', () => {

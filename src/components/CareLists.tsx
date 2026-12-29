@@ -1,15 +1,14 @@
-// 대시보드의 환자 목록 카드 3개
+// 대시보드의 환자 목록 카드
 
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, HeartPulse, TrendingUp, Utensils } from 'lucide-react';
+import { ChevronRight, HeartPulse, Utensils } from 'lucide-react';
 import { ConstitutionBadge } from './ConstitutionBadge';
 import {
   LOW_PROTEIN_PERCENT,
   RECENT_MEAL_DAYS,
   RETEST_DAYS,
   type CareItem,
-  type ImprovedItem,
   type LowProteinItem,
 } from '../lib/careList';
 import type { Patient } from '../lib/types';
@@ -111,28 +110,6 @@ export function CareListCard({ items, className }: { items: CareItem[]; classNam
   );
 }
 
-export function MostImprovedCard({ items }: { items: ImprovedItem[] }) {
-  return (
-    <ListCard
-      icon={<TrendingUp size={18} className="text-navy" />}
-      title="가장 좋아진 환자"
-      description="첫 검사와 최근 검사의 골격근량을 비교합니다."
-      items={items}
-      limit={3}
-      emptyText="인바디를 두 번 이상 검사하고 근육량이 늘어난 환자가 아직 없습니다."
-      renderItem={({ patient, gain, first, latest, days }) => (
-        <PatientRow
-          patient={patient}
-          to={`/patients/${patient.id}`}
-          value={<span className="text-lg font-bold text-green-600">+{gain.toFixed(1)}kg</span>}
-        >
-          {first.toFixed(1)}kg → {latest.toFixed(1)}kg · {days}일 동안
-        </PatientRow>
-      )}
-    />
-  );
-}
-
 export function LowProteinCard({ items }: { items: LowProteinItem[] }) {
   return (
     <ListCard
@@ -140,7 +117,7 @@ export function LowProteinCard({ items }: { items: LowProteinItem[] }) {
       title="단백질 섭취 부족 환자"
       description={`식단을 기록한 최근 ${RECENT_MEAL_DAYS}일의 하루 평균이 목표의 ${LOW_PROTEIN_PERCENT}%보다 낮은 환자입니다. 빠뜨린 끼니가 있으면 실제보다 낮게 나옵니다.`}
       items={items}
-      limit={3}
+      limit={5}
       emptyText="식단 기록이 있는 환자 중 섭취가 부족한 환자가 없습니다."
       renderItem={({ patient, perDay, target, percent, dayCount, mealCount, lastDate }) => (
         <PatientRow
@@ -148,7 +125,8 @@ export function LowProteinCard({ items }: { items: LowProteinItem[] }) {
           to={`/patients/${patient.id}/diet`}
           value={<span className="text-lg font-bold text-pink">{percent}%</span>}
         >
-          하루 {perDay}g / 목표 {target}g · {dayCount}일 {mealCount}끼 ({formatDate(lastDate)}까지)
+          <span className="block">하루 {perDay}g / 목표 {target}g</span>
+          <span className="block">{dayCount}일 {mealCount}끼 · {formatDate(lastDate)}</span>
         </PatientRow>
       )}
     />
