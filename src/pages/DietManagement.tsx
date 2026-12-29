@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Camera, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { getPatientById, getMealRecords, deleteMealRecord } from '../lib/storage';
-import { getProteinTarget } from '../lib/careList';
+import { getProteinTarget, todayString } from '../lib/careList';
 import { calcProteinAverages } from '../lib/mealPhotoAnalysis';
 import { MealPhotoUploader } from '../components/MealPhotoUploader';
 import { getDietByConstitution } from '../lib/dietByConstitution';
@@ -14,7 +14,7 @@ import type { MealRecord } from '../lib/types';
 export function DietManagement() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(todayString());
   const [showUploader, setShowUploader] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0); // 저장·삭제 후 목록 새로고침용
 
