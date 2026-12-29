@@ -1,7 +1,7 @@
 // 환자에게 보여주는 결과: 하루 권장량, 부족한 양, 동글단백 포수, 사진별 분석
 
 import { MICRO_LABELS } from '../lib/micros';
-import { adviseProtein, PACK_PROTEIN, PROTEIN_PER_KG } from '../lib/proteinAdvice';
+import { adviseProtein, PACK_PROTEIN } from '../lib/proteinAdvice';
 import type { Person } from '../lib/qrPatient';
 import { BigButton } from './BigButton';
 import type { IntakeMeal } from './intake';
@@ -29,7 +29,7 @@ export function MealResult({ person, age, meals, onMore, onFinish }: {
           </dl>
           {advice.perDay !== null && (
             <p className="rounded-lg bg-navy p-4 text-2xl leading-snug font-bold text-white">
-              {advice.packs > 0 ? `하루에 ${advice.shortage}g 부족합니다` : '단백질을 잘 드시고 있습니다'}
+              {advice.enough ? '단백질을 잘 드시고 있습니다' : `하루에 ${advice.shortage}g 부족합니다`}
             </p>
           )}
           {advice.packs > 0 && (
@@ -81,7 +81,7 @@ export function MealResult({ person, age, meals, onMore, onFinish }: {
 
       <p className="text-base leading-relaxed text-ink">
         AI가 사진을 보고 추정한 값이라 실제와 다를 수 있습니다.
-        {advice && ` 필요한 단백질은 몸무게 1kg에 ${PROTEIN_PER_KG}g으로 계산했습니다(대한노인병학회·한국영양학회의 노인 권고 기준).`}
+        {advice && ` 필요한 단백질은 나이에 맞춰 몸무게 1kg에 ${advice.perKg.toFixed(2)}g으로 계산했습니다.`}
       </p>
       <div className="space-y-4">
         <BigButton onClick={onMore}>사진 더 넣기</BigButton>

@@ -1,10 +1,10 @@
 // 대시보드의 환자 목록 계산: 오늘 챙길 환자, 단백질 섭취 부족 환자
 
-import { PROTEIN_PER_KG } from './proteinAdvice.ts';
 import { getDietByConstitution } from './dietByConstitution.ts';
 import type { InbodyRecord, MealRecord, Patient } from './types';
 
 // ---------- 기준값 (진료 방식에 맞게 여기만 고치면 됨) ----------
+const PROTEIN_PER_KG = 1.2; // 앱 안의 하루 단백질 목표 (몸무게 1kg에 g). 환자 QR 화면의 나이별 기준은 proteinAdvice.ts
 export const RETEST_DAYS = 30; // 마지막 검사 후 이만큼 지나면 재검사 대상
 export const LOW_PROTEIN_PERCENT = 80; // 하루 평균 섭취량이 목표의 이 비율보다 낮으면 섭취 부족
 export const NEW_PATIENT_DAYS = 7; // 등록한 지 며칠까지 신규 환자로 보여줄지

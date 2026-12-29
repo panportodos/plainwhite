@@ -3,18 +3,25 @@
 import type { MealRecord } from './types';
 
 // ---------- 기준값 (여기만 고치면 됨) ----------
-// 몸무게 1kg에 하루 1.2g: 대한노인병학회·한국영양학회의 근감소증 예방 권고 (2018)
-// https://pmc.ncbi.nlm.nih.gov/articles/PMC7387625
-export const PROTEIN_PER_KG = 1.2;
+// 나이별 하루 단백질 (몸무게 1kg에 g). 원장님이 준 생애주기 표의 범위 중 높은 쪽 값
+// 이 화면은 만 14세부터 쓰므로 그보다 어린 나이의 값은 두지 않음
+const PROTEIN_BY_AGE = [
+  { from: 65, perKg: 1.0 }, // 0.94~1.00
+  { from: 50, perKg: 0.92 }, // 0.91~0.92
+  { from: 19, perKg: 0.98 }, // 0.91~0.98
+  { from: 12, perKg: 1.18 }, // 1.02~1.18
+];
 export const PACK_PROTEIN = 8; // 동글단백 1포(10g)의 단백질 g
 export const MAX_PACKS = 2; // 하루 최대 포수 (제품 안내 페이지의 "하루에 2회, 한 번에 1포")
-const ADULT_AGE = 19; // 성인 기준이므로 이보다 어리면 계산하지 않음
+const ADULT_AGE = 19; // 동글단백은 성인에게만 권함
 
 export interface ProteinAdvice {
+  perKg: number; // 이 나이의 기준: 몸무게 1kg에 g
   target: number; // 하루 권장량 g
   perDay: number | null; // 사진처럼 하루 세 끼를 먹을 때의 섭취량 g (간식 사진만 있으면 null)
   shortage: number; // 하루 부족한 양 g
-  packs: number; // 동글단백 하루 포수 (부족하지 않으면 0)
+  enough: boolean; // 충분함 (부족한 양이 1포의 절반보다 적은 경우까지)
+  packs: number; // 동글단백 하루 포수 (충분하거나 미성년자면 0)
 }
 
 export function adviseProtein(
@@ -22,17 +29,26 @@ export function adviseProtein(
   age: number,
   meals: Pick<MealRecord, 'mealType' | 'recordedAt' | 'nutrition'>[],
 ): ProteinAdvice | null {
-  if (age < ADULT_AGE) return null;
-  const target = Math.round(weight * PROTEIN_PER_KG);
+  const perKg = PROTEIN_BY_AGE.find((row) => age >= row.from)?.perKg;
+  if (!perKg) return null;
+  const target = Math.round(weight * perKg);
   const sum = (list: typeof meals) => list.reduce((total, m) => total + m.nutrition.protein, 0);
   const days = new Set(meals.map((m) => m.recordedAt.slice(0, 10))).size;
   const snacks = meals.filter((m) => m.mealType === '간식');
   // 같은 날 같은 끼니를 여러 장 찍었으면 한 끼로 봄
   const mains = meals.filter((m) => m.mealType !== '간식');
   const mainCount = new Set(mains.map((m) => m.recordedAt.slice(0, 10) + m.mealType)).size;
-  if (mainCount === 0) return { target, perDay: null, shortage: 0, packs: 0 };
+  if (mainCount === 0) return { perKg, target, perDay: null, shortage: 0, enough: false, packs: 0 };
 
   const perDay = Math.round((sum(mains) / mainCount) * 3 + sum(snacks) / days);
   const shortage = Math.max(0, target - perDay);
-  return { target, perDay, shortage, packs: Math.min(MAX_PACKS, Math.round(shortage / PACK_PROTEIN)) };
+  const needed = Math.round(shortage / PACK_PROTEIN);
+  return {
+    perKg,
+    target,
+    perDay,
+    shortage,
+    enough: needed === 0,
+    packs: age >= ADULT_AGE ? Math.min(MAX_PACKS, needed) : 0,
+  };
 }
