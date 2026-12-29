@@ -43,7 +43,7 @@ export function PatientTable({ patients, inbodyRecords }: PatientTableProps) {
 
             // 기록이 없으면 "-"
             const proteinValue = latest ? latest.protein.toFixed(1) : '-';
-            const inbodyScore = latest ? latest.score : '-';
+            const inbodyScore = latest?.score || '-';
             const lastTestDate = latest ? new Date(latest.testedAt).toLocaleDateString('ko-KR') : '-';
 
             const statusStyle = STATUS_STYLES[patient.status];
@@ -59,7 +59,7 @@ export function PatientTable({ patients, inbodyRecords }: PatientTableProps) {
                   <div className="text-xs text-muted mt-0.5">{ageGender(patient)}</div>
                   {/* 휴대폰에서는 숨긴 칸의 내용을 이름 아래에 표시 */}
                   <div className="md:hidden text-xs text-muted mt-0.5">
-                    {patient.takingDays}일 복용 · 인바디 {latest ? `${inbodyScore}점` : '-'}
+                    {patient.takingDays}일 복용 · 인바디 {latest?.score ? `${inbodyScore}점` : '-'}
                   </div>
                   <div className="md:hidden text-xs text-muted mt-0.5">검사 {lastTestDate}</div>
                 </td>

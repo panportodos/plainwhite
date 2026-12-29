@@ -66,6 +66,9 @@ export async function makeThumbnail(file: File, maxSide = 240): Promise<string> 
 // 사진은 이 크기 이하로 줄여서 보냄 (비용·속도 절약, 정확도 영향 거의 없음)
 export const preparePhoto = (file: File) => resizeToJpeg(file, 1568, 0.85);
 
+// 인바디 종이는 작은 숫자를 읽어야 하므로 더 크게 보냄
+export const prepareSheet = (file: File) => resizeToJpeg(file, 2400, 0.85);
+
 // ---------- Claude 호출 ----------
 
 // people: 환자를 포함해 함께 먹은 총 인원 (1이면 혼자)

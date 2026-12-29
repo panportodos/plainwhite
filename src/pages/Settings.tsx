@@ -94,13 +94,18 @@ export function Settings() {
           >
             <div className="flex items-center gap-2">
               <QrCode size={16} className="hidden sm:block" />
-              <span>식단 QR</span>
+              <span>QR</span>
             </div>
           </button>
         </div>
 
-        {/* 식단 QR 탭 */}
-        {selectedTab === 'intake' && <IntakeQr />}
+        {/* QR 탭 */}
+        {selectedTab === 'intake' && (
+          <div className="space-y-6">
+            <IntakeQr kind="meal" />
+            <IntakeQr kind="inbody" />
+          </div>
+        )}
 
         {/* 한의원 정보 탭 */}
         {selectedTab === 'clinic' && (

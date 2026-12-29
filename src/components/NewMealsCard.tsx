@@ -3,7 +3,7 @@
 import { Link } from 'react-router-dom';
 import { Camera, ChevronRight, ExternalLink } from 'lucide-react';
 import { isDemoAccount } from '../lib/auth';
-import { DEMO_INTAKE_URL, type IntakeStatus } from '../lib/mealIntake';
+import { demoIntakeUrl, type IntakeStatus } from '../lib/mealIntake';
 import type { NewMealGroup } from '../lib/newMeals';
 
 const STATUS: Record<IntakeStatus, { text: string; dot: string }> = {
@@ -75,7 +75,7 @@ export function NewMealsCard({ groups, status, onOpen }: {
 
       {isDemoAccount() ? (
         <a
-          href={DEMO_INTAKE_URL}
+          href={demoIntakeUrl('meal')}
           target="_blank"
           rel="noreferrer"
           className="mt-1 inline-flex items-center gap-1 text-sm text-ink underline"

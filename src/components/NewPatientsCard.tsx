@@ -19,7 +19,7 @@ export function NewPatientsCard({ patients }: { patients: Patient[] }) {
       </div>
 
       {patients.length === 0 ? (
-        <p className="pt-4 text-sm text-muted">새로 등록된 환자가 없습니다. 환자가 QR로 정보를 입력하면 바로 나타납니다.</p>
+        <p className="pt-4 text-sm text-muted">새로 등록된 환자가 없습니다. QR로 식단이나 인바디를 올리면 바로 나타납니다.</p>
       ) : (
         <ul className="mt-4 grid max-h-96 grid-cols-1 gap-3 overflow-y-auto sm:grid-cols-2 lg:grid-cols-4">
           {patients.map((patient) => (
@@ -37,7 +37,7 @@ export function NewPatientsCard({ patients }: { patients: Patient[] }) {
                   {monthDay(patient.registeredAt)} {patient.registeredBy === 'qr' ? 'QR 등록' : '등록'}
                 </p>
                 <p className={`mt-1 text-xs font-medium ${needsConstitution(patient) ? 'text-apricot' : 'text-muted'}`}>
-                  {needsConstitution(patient) ? '성별, 체질 입력 필요' : patient.constitution}
+                  {needsConstitution(patient) ? `${patient.gender ? '' : '성별, '}체질 입력 필요` : patient.constitution}
                 </p>
               </Link>
             </li>

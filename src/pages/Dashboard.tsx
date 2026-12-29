@@ -5,10 +5,12 @@ import { useNavigate } from 'react-router-dom';
 import { Topbar } from '../components/Topbar';
 import { StatCard } from '../components/StatCard';
 import { CareListCard, LowProteinCard } from '../components/CareLists';
+import { NewInbodyCard } from '../components/NewInbodyCard';
 import { NewMealsCard } from '../components/NewMealsCard';
 import { NewPatientsCard } from '../components/NewPatientsCard';
-import { getAllPatients, getInbodyRecords, getMealRecords, markMealsSeen } from '../lib/storage';
+import { getAllPatients, getInbodyRecords, getMealRecords, markInbodySeen, markMealsSeen } from '../lib/storage';
 import { useMealIntake } from '../lib/mealIntake';
+import { getNewInbody } from '../lib/newInbody';
 import { groupNewMeals } from '../lib/newMeals';
 import { getCareList, getLowProtein, getNewPatients, todayString } from '../lib/careList';
 import { calculateDashboardStats } from '../lib/stats';
@@ -17,7 +19,7 @@ import { UserPlus } from 'lucide-react';
 export function Dashboard() {
   const navigate = useNavigate();
 
-  // 환자가 QR로 식단을 입력하면 version이 바뀌어 식단을 다시 읽음
+  // QR 화면에서 식단이나 인바디를 입력하면 version이 바뀌어 기록을 다시 읽음
   const { version, status: intakeStatus } = useMealIntake();
 
   // 데이터 로드
@@ -25,11 +27,15 @@ export function Dashboard() {
     void version;
     return getAllPatients();
   }, [version]);
-  const inbodyRecords = useMemo(() => getInbodyRecords(), []);
+  const inbodyRecords = useMemo(() => {
+    void version;
+    return getInbodyRecords();
+  }, [version]);
   const mealRecords = useMemo(() => {
     void version;
     return getMealRecords();
   }, [version]);
+  const newInbody = useMemo(() => getNewInbody(inbodyRecords, patients), [inbodyRecords, patients]);
   const newMeals = useMemo(() => groupNewMeals(mealRecords, patients), [mealRecords, patients]);
 
   // 통계 계산
@@ -71,6 +77,11 @@ export function Dashboard() {
       />
 
       <div className="p-4 sm:p-8 max-w-[1440px]">
+        {/* 데스크에서 새로 올린 인바디 */}
+        <div className="mb-4 lg:mb-6">
+          <NewInbodyCard items={newInbody} status={intakeStatus} onOpen={(item) => markInbodySeen(item.record.id)} />
+        </div>
+
         {/* 환자가 새로 입력한 식단 */}
         <div className="mb-4 lg:mb-6">
           <NewMealsCard

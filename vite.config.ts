@@ -10,7 +10,8 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       // meal/ 은 로그인 없이 쓰는 식단 사진 체험 화면 (QR 주소: www.plainwhite.co.kr/meal/, deploy.yml에서 복사)
-      input: ['index.html', 'meal/index.html'],
+      // inbody/ 는 데스크 직원이 인바디 종이를 찍어 올리는 화면 (www.plainwhite.co.kr/inbody/)
+      input: ['index.html', 'meal/index.html', 'inbody/index.html'],
     },
   },
 })

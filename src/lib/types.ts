@@ -26,6 +26,9 @@ export interface InbodyRecord {
   bodyWater: number; // 체수분 L
   visceralFat: number; // 내장지방 레벨
   score: number; // 인바디 점수
+  // 기초대사량, 체수분, 내장지방 레벨, 점수는 종이에 없으면 0
+  registeredAt?: string; // 데스크에서 종이를 찍어 올린 시각 (원장님이 직접 넣은 기록에는 없음)
+  seenAt?: string; // 데스크에서 올린 검사를 원장님이 처음 연 시각
 }
 
 // 식단 기록
@@ -98,7 +101,7 @@ export interface Patient {
   // 단백질 변화 (최근 검사 대비)
   proteinChange: number; // kg (양수: 증가, 음수: 감소, 0: 정체)
 
-  registeredBy?: 'qr'; // 환자가 QR로 직접 등록함
+  registeredBy?: 'qr'; // QR 화면(환자의 식단, 데스크의 인바디)에서 등록함
 
   // 최근 검사일
   lastTestDate: string; // ISO date string

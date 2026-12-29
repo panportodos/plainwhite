@@ -1,4 +1,4 @@
-// 환자가 QR로 직접 등록한 경우: 원장님이 성별과 체질을 정하거나, 잘못 등록된 환자를 지움
+// QR 화면에서 등록된 환자: 원장님이 성별과 체질을 정하거나, 잘못 등록된 환자를 지움
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -20,15 +20,15 @@ export function QrPatientCard({ patient, onSaved }: { patient: Patient; onSaved:
     onSaved();
   };
   const remove = () => {
-    if (!window.confirm(`${patient.name} 님과 이 환자의 식단 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) return;
+    if (!window.confirm(`${patient.name} 님과 이 환자의 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) return;
     deletePatient(patient.id);
     navigate('/patients');
   };
 
   return (
     <section className="mb-6 bg-white border border-apricot rounded-card p-4 sm:p-6">
-      <h2 className="text-lg font-medium text-ink">환자가 QR로 직접 등록했습니다</h2>
-      <p className="mt-1 text-xs text-muted">성별과 체질을 정해 주세요. 키와 몸무게는 환자가 적은 값입니다.</p>
+      <h2 className="text-lg font-medium text-ink">QR로 등록된 환자입니다</h2>
+      <p className="mt-1 text-xs text-muted">성별과 체질을 정해 주세요. 키와 몸무게는 QR 화면에서 입력한 값입니다.</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <select aria-label="성별" value={gender} onChange={(e) => setGender(e.target.value as Patient['gender'])} className={SELECT}>
           <option value="">성별</option>
