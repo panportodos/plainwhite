@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { Topbar } from '../components/Topbar';
 import { PatientTable } from '../components/PatientTable';
-import { getAllPatients } from '../lib/storage';
+import { getAllInbodyRecords, getAllPatients } from '../lib/storage';
 import { Search, UserPlus } from 'lucide-react';
 import type { PatientStatus } from '../lib/types';
 
@@ -13,6 +13,7 @@ export function Patients() {
 
   // 환자 데이터 로드
   const allPatients = useMemo(() => getAllPatients(), []);
+  const inbodyRecords = useMemo(() => getAllInbodyRecords(), []);
 
   // 검색 및 필터링
   const filteredPatients = useMemo(() => {
@@ -80,7 +81,7 @@ export function Patients() {
         </div>
 
         {/* 환자 테이블 */}
-        <PatientTable patients={filteredPatients} />
+        <PatientTable patients={filteredPatients} inbodyRecords={inbodyRecords} />
       </div>
     </div>
   );
