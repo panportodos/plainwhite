@@ -77,13 +77,9 @@ export function Dashboard() {
       />
 
       <div className="p-4 sm:p-8 max-w-[1440px]">
-        {/* 데스크에서 새로 올린 인바디 */}
-        <div className="mb-4 lg:mb-6">
+        {/* 데스크에서 새로 올린 인바디 (왼쪽) + 환자가 새로 입력한 식단 (오른쪽). 좁은 화면에서는 위아래로 */}
+        <div className="mb-4 lg:mb-6 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
           <NewInbodyCard items={newInbody} status={intakeStatus} onOpen={(item) => markInbodySeen(item.record.id)} />
-        </div>
-
-        {/* 환자가 새로 입력한 식단 */}
-        <div className="mb-4 lg:mb-6">
           <NewMealsCard
             groups={newMeals}
             status={intakeStatus}
