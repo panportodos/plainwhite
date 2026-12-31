@@ -47,7 +47,7 @@ export function NewInbodyCard({ items, status, onOpen }: {
       {items.length === 0 ? (
         <p className="py-4 text-sm text-muted">새로 입력된 인바디가 없습니다. 데스크에서 종이를 찍어 올리면 바로 나타납니다.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-border">
+        <ul className="@container mt-2 divide-y divide-border">
           {items.map((item) => {
             const { record, patient, previous } = item;
             return (
@@ -57,15 +57,15 @@ export function NewInbodyCard({ items, status, onOpen }: {
                   onClick={() => onOpen(item)}
                   className="flex items-center gap-4 py-3 -mx-2 px-2 rounded-lg hover:bg-surface transition-colors"
                 >
-                  <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-6">
-                    <div className="sm:w-44 shrink-0">
+                  <div className="min-w-0 flex-1 @xl:flex @xl:items-center @xl:gap-6">
+                    <div className="@xl:w-44 shrink-0">
                       <p className="text-base font-bold text-ink">
                         {patient.name}
                         <span className="ml-2 text-xs font-normal text-muted">{ageGender(patient)}</span>
                       </p>
                       <p className="mt-0.5 text-xs text-muted">{monthDay(record.testedAt)} 검사</p>
                     </div>
-                    <dl className="mt-2 sm:mt-0 flex-1 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2">
+                    <dl className="mt-2 @xl:mt-0 flex-1 grid grid-cols-2 @md:grid-cols-4 gap-x-4 gap-y-2">
                       <Value label="체중" value={record.weight} before={previous?.weight} unit="kg" />
                       <Value label="골격근량" value={record.skeletalMuscle} before={previous?.skeletalMuscle} unit="kg" />
                       <Value label="단백질" value={record.protein} before={previous?.protein} unit="kg" />

@@ -41,7 +41,7 @@ export function NewMealsCard({ groups, status, onOpen }: {
       {groups.length === 0 ? (
         <p className="py-4 text-sm text-muted">새로 입력된 식단이 없습니다. 환자가 입력하면 바로 나타납니다.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-border">
+        <ul className="@container mt-2 divide-y divide-border">
           {groups.map((group) => (
             <li key={group.key}>
               <Link
@@ -65,7 +65,7 @@ export function NewMealsCard({ groups, status, onOpen }: {
                     탄수화물 {sum(group, 'carbs')}g, 단백질 {sum(group, 'protein')}g, 지방 {sum(group, 'fat')}g
                   </p>
                 </div>
-                <span className="hidden sm:block shrink-0 text-xs text-muted">{time(group.lastAt)} 입력</span>
+                <span className="hidden @md:block shrink-0 text-xs text-muted">{time(group.lastAt)} 입력</span>
                 <ChevronRight size={16} className="text-muted shrink-0" />
               </Link>
             </li>
